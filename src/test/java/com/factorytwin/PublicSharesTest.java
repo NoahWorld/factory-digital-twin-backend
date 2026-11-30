@@ -16,7 +16,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 class PublicSharesTest {
   final JdbcTemplate db = mock(JdbcTemplate.class);
   final TransactionTemplate tx = mock(TransactionTemplate.class);
-  final Auth auth = new Auth(db, mock(PasswordEncoder.class), tx, "x".repeat(32), "tenant", false);
+  final Auth auth = new Auth(db, mock(PasswordEncoder.class), tx, "x".repeat(32), "tenant", false, mock(WorkbenchOAuth.class));
   final Projects projects = spy(new Projects(db, auth, tx, mock(ProjectCovers.class), mock(Contracts.class)));
   final ObjectStorage storage = mock(ObjectStorage.class);
   final Resources resources = spy(new Resources(projects, storage, mock(Contracts.class)));

@@ -1,0 +1,4362 @@
+[
+  {
+    "name": "模拟生产车间",
+    "kind": "scene",
+    "settings": {
+      "animationSpeed": 1,
+      "autoRotate": false,
+      "backgroundColor": "#152431",
+      "backgroundOpacity": 1,
+      "cameraFov": 38,
+      "cameraView": "isometric",
+      "environmentLightColor": "#e0ecf5",
+      "environmentLightIntensity": 0.62,
+      "keyLightColor": "#fff2db",
+      "keyLightIntensity": 2.1,
+      "modelScale": 1.7,
+      "playAnimations": true,
+      "rotationSpeed": 0.35,
+      "showGrid": false,
+      "preventBottomView": true
+    },
+    "items": [
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-001",
+        "label": "车间地坪 · 28 × 20 m",
+        "modelAssetId": "builtin:workshop-floor-v3",
+        "renderMode": "background",
+        "sortOrder": 0,
+        "transform": {
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-002",
+        "label": "北侧墙 -12.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 1,
+        "transform": {
+          "position": [
+            -12.5,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-003",
+        "label": "北侧墙 -10",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 2,
+        "transform": {
+          "position": [
+            -10,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-004",
+        "label": "北侧墙 -7.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 3,
+        "transform": {
+          "position": [
+            -7.5,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-005",
+        "label": "北侧墙 -5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 4,
+        "transform": {
+          "position": [
+            -5,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-006",
+        "label": "北侧墙 -2.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 5,
+        "transform": {
+          "position": [
+            -2.5,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-007",
+        "label": "北侧墙 0",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 6,
+        "transform": {
+          "position": [
+            0,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-008",
+        "label": "北侧墙 2.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 7,
+        "transform": {
+          "position": [
+            2.5,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-009",
+        "label": "北侧墙 5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 8,
+        "transform": {
+          "position": [
+            5,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-010",
+        "label": "北侧墙 7.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 9,
+        "transform": {
+          "position": [
+            7.5,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-011",
+        "label": "北侧墙 10",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 10,
+        "transform": {
+          "position": [
+            10,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-012",
+        "label": "北侧墙 12.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 11,
+        "transform": {
+          "position": [
+            12.5,
+            0,
+            -10
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8333333333333334,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-013",
+        "label": "侧墙 -14/-7.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 12,
+        "transform": {
+          "position": [
+            -14,
+            0,
+            -7.5
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1.6666666666666667,
+            0.58,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-014",
+        "label": "侧墙 -14/-2.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 13,
+        "transform": {
+          "position": [
+            -14,
+            0,
+            -2.5
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1.6666666666666667,
+            0.58,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-015",
+        "label": "侧墙 -14/2.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 14,
+        "transform": {
+          "position": [
+            -14,
+            0,
+            2.5
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1.6666666666666667,
+            0.58,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-016",
+        "label": "侧墙 -14/7.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 15,
+        "transform": {
+          "position": [
+            -14,
+            0,
+            7.5
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1.6666666666666667,
+            0.58,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-017",
+        "label": "侧墙 14/-7.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 16,
+        "transform": {
+          "position": [
+            14,
+            0,
+            -7.5
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1.6666666666666667,
+            0.58,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-018",
+        "label": "侧墙 14/-2.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 17,
+        "transform": {
+          "position": [
+            14,
+            0,
+            -2.5
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1.6666666666666667,
+            0.58,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-019",
+        "label": "侧墙 14/2.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 18,
+        "transform": {
+          "position": [
+            14,
+            0,
+            2.5
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1.6666666666666667,
+            0.58,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-020",
+        "label": "侧墙 14/7.5",
+        "modelAssetId": "builtin:workshop-wall-v2",
+        "renderMode": "background",
+        "sortOrder": 19,
+        "transform": {
+          "position": [
+            14,
+            0,
+            7.5
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1.6666666666666667,
+            0.58,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-021",
+        "label": "结构柱 -12/-8",
+        "modelAssetId": "builtin:workshop-column-v2",
+        "renderMode": "background",
+        "sortOrder": 20,
+        "transform": {
+          "position": [
+            -12,
+            0,
+            -8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-022",
+        "label": "结构柱 -12/0",
+        "modelAssetId": "builtin:workshop-column-v2",
+        "renderMode": "background",
+        "sortOrder": 21,
+        "transform": {
+          "position": [
+            -12,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-023",
+        "label": "结构柱 -12/8",
+        "modelAssetId": "builtin:workshop-column-v2",
+        "renderMode": "background",
+        "sortOrder": 22,
+        "transform": {
+          "position": [
+            -12,
+            0,
+            8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-024",
+        "label": "结构柱 12/-8",
+        "modelAssetId": "builtin:workshop-column-v2",
+        "renderMode": "background",
+        "sortOrder": 23,
+        "transform": {
+          "position": [
+            12,
+            0,
+            -8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-025",
+        "label": "结构柱 12/0",
+        "modelAssetId": "builtin:workshop-column-v2",
+        "renderMode": "background",
+        "sortOrder": 24,
+        "transform": {
+          "position": [
+            12,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-026",
+        "label": "结构柱 12/8",
+        "modelAssetId": "builtin:workshop-column-v2",
+        "renderMode": "background",
+        "sortOrder": 25,
+        "transform": {
+          "position": [
+            12,
+            0,
+            8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-027",
+        "label": "仓储货架 -10",
+        "modelAssetId": "builtin:workshop-rack-v2",
+        "renderMode": "interactive",
+        "sortOrder": 26,
+        "transform": {
+          "position": [
+            -10,
+            0,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-028",
+        "label": "货架箱 -10/0/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 27,
+        "transform": {
+          "position": [
+            -10.85,
+            0.31,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-029",
+        "label": "货架箱 -10/0/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 28,
+        "transform": {
+          "position": [
+            -9.15,
+            0.31,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-030",
+        "label": "货架箱 -10/1/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 29,
+        "transform": {
+          "position": [
+            -10.85,
+            1.18,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-031",
+        "label": "货架箱 -10/1/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 30,
+        "transform": {
+          "position": [
+            -9.15,
+            1.18,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-032",
+        "label": "货架箱 -10/2/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 31,
+        "transform": {
+          "position": [
+            -10.85,
+            2.05,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-033",
+        "label": "货架箱 -10/2/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 32,
+        "transform": {
+          "position": [
+            -9.15,
+            2.05,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-034",
+        "label": "仓储货架 -5",
+        "modelAssetId": "builtin:workshop-rack-v2",
+        "renderMode": "interactive",
+        "sortOrder": 33,
+        "transform": {
+          "position": [
+            -5,
+            0,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-035",
+        "label": "货架箱 -5/0/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 34,
+        "transform": {
+          "position": [
+            -5.85,
+            0.31,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-036",
+        "label": "货架箱 -5/0/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 35,
+        "transform": {
+          "position": [
+            -4.15,
+            0.31,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-037",
+        "label": "货架箱 -5/1/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 36,
+        "transform": {
+          "position": [
+            -5.85,
+            1.18,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-038",
+        "label": "货架箱 -5/1/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 37,
+        "transform": {
+          "position": [
+            -4.15,
+            1.18,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-039",
+        "label": "货架箱 -5/2/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 38,
+        "transform": {
+          "position": [
+            -5.85,
+            2.05,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-040",
+        "label": "货架箱 -5/2/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 39,
+        "transform": {
+          "position": [
+            -4.15,
+            2.05,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-041",
+        "label": "仓储货架 0",
+        "modelAssetId": "builtin:workshop-rack-v2",
+        "renderMode": "interactive",
+        "sortOrder": 40,
+        "transform": {
+          "position": [
+            0,
+            0,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-042",
+        "label": "货架箱 0/0/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 41,
+        "transform": {
+          "position": [
+            -0.85,
+            0.31,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-043",
+        "label": "货架箱 0/0/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 42,
+        "transform": {
+          "position": [
+            0.85,
+            0.31,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-044",
+        "label": "货架箱 0/1/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 43,
+        "transform": {
+          "position": [
+            -0.85,
+            1.18,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-045",
+        "label": "货架箱 0/1/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 44,
+        "transform": {
+          "position": [
+            0.85,
+            1.18,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-046",
+        "label": "货架箱 0/2/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 45,
+        "transform": {
+          "position": [
+            -0.85,
+            2.05,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-047",
+        "label": "货架箱 0/2/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 46,
+        "transform": {
+          "position": [
+            0.85,
+            2.05,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-048",
+        "label": "仓储货架 5",
+        "modelAssetId": "builtin:workshop-rack-v2",
+        "renderMode": "interactive",
+        "sortOrder": 47,
+        "transform": {
+          "position": [
+            5,
+            0,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-049",
+        "label": "货架箱 5/0/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 48,
+        "transform": {
+          "position": [
+            4.15,
+            0.31,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-050",
+        "label": "货架箱 5/0/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 49,
+        "transform": {
+          "position": [
+            5.85,
+            0.31,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-051",
+        "label": "货架箱 5/1/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 50,
+        "transform": {
+          "position": [
+            4.15,
+            1.18,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-052",
+        "label": "货架箱 5/1/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 51,
+        "transform": {
+          "position": [
+            5.85,
+            1.18,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-053",
+        "label": "货架箱 5/2/-0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 52,
+        "transform": {
+          "position": [
+            4.15,
+            2.05,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-054",
+        "label": "货架箱 5/2/0.85",
+        "modelAssetId": "builtin:workshop-box-v2",
+        "renderMode": "interactive",
+        "sortOrder": 53,
+        "transform": {
+          "position": [
+            5.85,
+            2.05,
+            -8.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-055",
+        "label": "产线 1-1 · 自动设备",
+        "modelAssetId": "builtin:workshop-production-machine-v2",
+        "renderMode": "interactive",
+        "sortOrder": 54,
+        "transform": {
+          "position": [
+            -6.65,
+            0,
+            -3.3
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-056",
+        "label": "产线 1-1 · 机械臂",
+        "modelAssetId": "builtin:workshop-robot-arm-v2",
+        "renderMode": "interactive",
+        "sortOrder": 55,
+        "transform": {
+          "position": [
+            -4.3,
+            0,
+            -2.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-057",
+        "label": "产线 1-1 · 工作台",
+        "modelAssetId": "builtin:workshop-workbench-v2",
+        "renderMode": "interactive",
+        "sortOrder": 56,
+        "transform": {
+          "position": [
+            -6.3,
+            0,
+            -1.2499999999999998
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-058",
+        "label": "产线 1-2 · 自动设备",
+        "modelAssetId": "builtin:workshop-production-machine-v2",
+        "renderMode": "interactive",
+        "sortOrder": 57,
+        "transform": {
+          "position": [
+            -6.65,
+            0,
+            2.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-059",
+        "label": "产线 1-2 · 机械臂",
+        "modelAssetId": "builtin:workshop-robot-arm-v2",
+        "renderMode": "interactive",
+        "sortOrder": 58,
+        "transform": {
+          "position": [
+            -4.3,
+            0,
+            3.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-060",
+        "label": "产线 1-2 · 工作台",
+        "modelAssetId": "builtin:workshop-workbench-v2",
+        "renderMode": "interactive",
+        "sortOrder": 59,
+        "transform": {
+          "position": [
+            -6.3,
+            0,
+            4.95
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-061",
+        "label": "产线 2-1 · 自动设备",
+        "modelAssetId": "builtin:workshop-production-machine-v2",
+        "renderMode": "interactive",
+        "sortOrder": 60,
+        "transform": {
+          "position": [
+            3.9499999999999997,
+            0,
+            -3.3
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-062",
+        "label": "产线 2-1 · 机械臂",
+        "modelAssetId": "builtin:workshop-robot-arm-v2",
+        "renderMode": "interactive",
+        "sortOrder": 61,
+        "transform": {
+          "position": [
+            6.3,
+            0,
+            -2.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-063",
+        "label": "产线 2-1 · 工作台",
+        "modelAssetId": "builtin:workshop-workbench-v2",
+        "renderMode": "interactive",
+        "sortOrder": 62,
+        "transform": {
+          "position": [
+            4.3,
+            0,
+            -1.2499999999999998
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-064",
+        "label": "产线 2-2 · 自动设备",
+        "modelAssetId": "builtin:workshop-production-machine-v2",
+        "renderMode": "interactive",
+        "sortOrder": 63,
+        "transform": {
+          "position": [
+            3.9499999999999997,
+            0,
+            2.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-065",
+        "label": "产线 2-2 · 机械臂",
+        "modelAssetId": "builtin:workshop-robot-arm-v2",
+        "renderMode": "interactive",
+        "sortOrder": 64,
+        "transform": {
+          "position": [
+            6.3,
+            0,
+            3.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-066",
+        "label": "产线 2-2 · 工作台",
+        "modelAssetId": "builtin:workshop-workbench-v2",
+        "renderMode": "interactive",
+        "sortOrder": 65,
+        "transform": {
+          "position": [
+            4.3,
+            0,
+            4.95
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-067",
+        "label": "AGV-01 · 中央运输通道",
+        "modelAssetId": "builtin:workshop-agv-v2",
+        "renderMode": "interactive",
+        "sortOrder": 66,
+        "transform": {
+          "position": [
+            0,
+            0,
+            -4.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-068",
+        "label": "AGV-02 · 东侧运输通道",
+        "modelAssetId": "builtin:workshop-agv-v2",
+        "renderMode": "interactive",
+        "sortOrder": 67,
+        "transform": {
+          "position": [
+            11,
+            0,
+            -4.8
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-069",
+        "label": "检验室 · 前隔断",
+        "modelAssetId": "builtin:workshop-partition-v2",
+        "renderMode": "background",
+        "sortOrder": 68,
+        "transform": {
+          "position": [
+            8.9,
+            0,
+            -6
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.95,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-070",
+        "label": "检验室 · 左隔断",
+        "modelAssetId": "builtin:workshop-partition-v2",
+        "renderMode": "background",
+        "sortOrder": 69,
+        "transform": {
+          "position": [
+            7.45,
+            0,
+            -8
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1.33,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-071",
+        "label": "检验室 · 工业门",
+        "modelAssetId": "builtin:workshop-door-v2",
+        "renderMode": "background",
+        "sortOrder": 70,
+        "transform": {
+          "position": [
+            11.25,
+            0,
+            -6
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-072",
+        "label": "检验室 · 检验长桌",
+        "modelAssetId": "builtin:workshop-workbench-v2",
+        "renderMode": "interactive",
+        "sortOrder": 71,
+        "transform": {
+          "position": [
+            10.7,
+            0,
+            -8.3
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            0.8,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-073",
+        "label": "入口三色报警灯",
+        "modelAssetId": "builtin:workshop-alarm-light-v2",
+        "renderMode": "interactive",
+        "sortOrder": 72,
+        "transform": {
+          "position": [
+            -12,
+            1.8,
+            7.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-074",
+        "label": "北墙监控 -9",
+        "modelAssetId": "builtin:workshop-wall-camera-v2",
+        "renderMode": "interactive",
+        "sortOrder": 73,
+        "transform": {
+          "position": [
+            -9,
+            2.55,
+            -9.86
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-075",
+        "label": "北墙监控 3",
+        "modelAssetId": "builtin:workshop-wall-camera-v2",
+        "renderMode": "interactive",
+        "sortOrder": 74,
+        "transform": {
+          "position": [
+            3,
+            2.55,
+            -9.86
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-076",
+        "label": "北墙监控 12",
+        "modelAssetId": "builtin:workshop-wall-camera-v2",
+        "renderMode": "interactive",
+        "sortOrder": 75,
+        "transform": {
+          "position": [
+            12,
+            2.55,
+            -9.86
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-077",
+        "label": "西墙监控",
+        "modelAssetId": "builtin:workshop-wall-camera-v2",
+        "renderMode": "interactive",
+        "sortOrder": 76,
+        "transform": {
+          "position": [
+            -13.84,
+            1.7,
+            2
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-078",
+        "label": "滚筒输送线 -5.3/-2.8",
+        "modelAssetId": "builtin:workshop-conveyor-v2",
+        "renderMode": "interactive",
+        "sortOrder": 77,
+        "transform": {
+          "position": [
+            -2.5999999999999996,
+            0,
+            -1.6999999999999997
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-079",
+        "label": "工具柜 -5.3/-2.8",
+        "modelAssetId": "builtin:workshop-tool-cabinet-v2",
+        "renderMode": "interactive",
+        "sortOrder": 78,
+        "transform": {
+          "position": [
+            -8.35,
+            0,
+            -3
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-080",
+        "label": "机械臂后侧围栏 -5.3/-2.8",
+        "modelAssetId": "builtin:workshop-safety-fence-v2",
+        "renderMode": "interactive",
+        "sortOrder": 79,
+        "transform": {
+          "position": [
+            -3.75,
+            0,
+            -4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-081",
+        "label": "滚筒输送线 -5.3/3.4",
+        "modelAssetId": "builtin:workshop-conveyor-v2",
+        "renderMode": "interactive",
+        "sortOrder": 80,
+        "transform": {
+          "position": [
+            -2.5999999999999996,
+            0,
+            4.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-082",
+        "label": "工具柜 -5.3/3.4",
+        "modelAssetId": "builtin:workshop-tool-cabinet-v2",
+        "renderMode": "interactive",
+        "sortOrder": 81,
+        "transform": {
+          "position": [
+            -8.35,
+            0,
+            3.1999999999999997
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-083",
+        "label": "机械臂后侧围栏 -5.3/3.4",
+        "modelAssetId": "builtin:workshop-safety-fence-v2",
+        "renderMode": "interactive",
+        "sortOrder": 82,
+        "transform": {
+          "position": [
+            -3.75,
+            0,
+            2.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-084",
+        "label": "滚筒输送线 5.3/-2.8",
+        "modelAssetId": "builtin:workshop-conveyor-v2",
+        "renderMode": "interactive",
+        "sortOrder": 83,
+        "transform": {
+          "position": [
+            8,
+            0,
+            -1.6999999999999997
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-085",
+        "label": "工具柜 5.3/-2.8",
+        "modelAssetId": "builtin:workshop-tool-cabinet-v2",
+        "renderMode": "interactive",
+        "sortOrder": 84,
+        "transform": {
+          "position": [
+            2.25,
+            0,
+            -3
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-086",
+        "label": "机械臂后侧围栏 5.3/-2.8",
+        "modelAssetId": "builtin:workshop-safety-fence-v2",
+        "renderMode": "interactive",
+        "sortOrder": 85,
+        "transform": {
+          "position": [
+            6.85,
+            0,
+            -4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-087",
+        "label": "滚筒输送线 5.3/3.4",
+        "modelAssetId": "builtin:workshop-conveyor-v2",
+        "renderMode": "interactive",
+        "sortOrder": 86,
+        "transform": {
+          "position": [
+            8,
+            0,
+            4.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-088",
+        "label": "工具柜 5.3/3.4",
+        "modelAssetId": "builtin:workshop-tool-cabinet-v2",
+        "renderMode": "interactive",
+        "sortOrder": 87,
+        "transform": {
+          "position": [
+            2.25,
+            0,
+            3.1999999999999997
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-089",
+        "label": "机械臂后侧围栏 5.3/3.4",
+        "modelAssetId": "builtin:workshop-safety-fence-v2",
+        "renderMode": "interactive",
+        "sortOrder": 88,
+        "transform": {
+          "position": [
+            6.85,
+            0,
+            2.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-090",
+        "label": "入库待检物料 -10.8",
+        "modelAssetId": "builtin:workshop-pallet-v2",
+        "renderMode": "interactive",
+        "sortOrder": 89,
+        "transform": {
+          "position": [
+            -10.8,
+            0,
+            7.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-091",
+        "label": "入库待检物料 -8.7",
+        "modelAssetId": "builtin:workshop-pallet-v2",
+        "renderMode": "interactive",
+        "sortOrder": 90,
+        "transform": {
+          "position": [
+            -8.7,
+            0,
+            7.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-092",
+        "label": "入库待检物料 -6.6",
+        "modelAssetId": "builtin:workshop-pallet-v2",
+        "renderMode": "interactive",
+        "sortOrder": 91,
+        "transform": {
+          "position": [
+            -6.6,
+            0,
+            7.5
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-093",
+        "label": "动力控制柜 -12.5",
+        "modelAssetId": "builtin:workshop-electrical-cabinet-v2",
+        "renderMode": "interactive",
+        "sortOrder": 92,
+        "transform": {
+          "position": [
+            -12.5,
+            0,
+            -5.45
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-094",
+        "label": "动力控制柜 -10.7",
+        "modelAssetId": "builtin:workshop-electrical-cabinet-v2",
+        "renderMode": "interactive",
+        "sortOrder": 93,
+        "transform": {
+          "position": [
+            -10.7,
+            0,
+            -5.45
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-095",
+        "label": "压缩空气供应站",
+        "modelAssetId": "builtin:workshop-air-compressor-v2",
+        "renderMode": "interactive",
+        "sortOrder": 94,
+        "transform": {
+          "position": [
+            -11.5,
+            0,
+            4.4
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-096",
+        "label": "西墙消防站",
+        "modelAssetId": "builtin:workshop-fire-station-v2",
+        "renderMode": "interactive",
+        "sortOrder": 95,
+        "transform": {
+          "position": [
+            -13.8,
+            0,
+            -1.2
+          ],
+          "rotation": [
+            0,
+            90,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-097",
+        "label": "架空管线 -5.3",
+        "modelAssetId": "builtin:workshop-utility-gantry-v2",
+        "renderMode": "background",
+        "sortOrder": 96,
+        "transform": {
+          "position": [
+            -5.3,
+            0,
+            0.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      },
+      {
+        "animation": {
+          "enabled": true,
+          "speed": 1
+        },
+        "appearance": {
+          "color": null,
+          "opacity": 1
+        },
+        "assetId": null,
+        "id": "workshop-098",
+        "label": "架空管线 5.3",
+        "modelAssetId": "builtin:workshop-utility-gantry-v2",
+        "renderMode": "background",
+        "sortOrder": 97,
+        "transform": {
+          "position": [
+            5.3,
+            0,
+            0.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "visible": true
+      }
+    ]
+  },
+  {
+    "name": "模拟生产运营看板",
+    "kind": "canvas",
+    "settings": {
+      "mode": "custom",
+      "presetId": "energy-green",
+      "backgroundPattern": "dots",
+      "fontFamily": "data",
+      "glowIntensity": 0.58,
+      "panelRadius": 8,
+      "backgroundColor": "#031718",
+      "surfaceColor": "#082b29",
+      "textColor": "#e9fff6",
+      "accentColor": "#35edbf",
+      "borderColor": "#1b7466"
+    },
+    "items": [
+      {
+        "id": "demo-node-1",
+        "type": "rectangle",
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "zIndex": 0,
+        "props": {
+          "fillColor": "#031718",
+          "borderColor": "#031718",
+          "borderWidth": 0,
+          "borderRadius": 0,
+          "opacity": 1
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-2",
+        "type": "vector-icon",
+        "x": 28,
+        "y": 30,
+        "width": 48,
+        "height": 48,
+        "zIndex": 24,
+        "props": {
+          "icon": "factory",
+          "iconSize": 46,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-3",
+        "type": "card-title",
+        "x": 94,
+        "y": 20,
+        "width": 1070,
+        "height": 48,
+        "zIndex": 24,
+        "props": {
+          "icon": "none",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "智能制造数字化管控平台",
+          "variant": "plain",
+          "fontFamily": "inherit",
+          "fontSize": 32,
+          "fontWeight": 700,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#e6fff8",
+          "align": "left",
+          "gap": 10,
+          "padding": 0,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-4",
+        "type": "card-title",
+        "x": 96,
+        "y": 63,
+        "width": 870,
+        "height": 32,
+        "zIndex": 24,
+        "props": {
+          "icon": "none",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "SMART MANUFACTURING · 生产全流程可视化",
+          "variant": "plain",
+          "fontFamily": "inherit",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 2.4,
+          "textColor": "#35edbf",
+          "align": "left",
+          "gap": 10,
+          "padding": 0,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-5",
+        "type": "card-title",
+        "x": 1130,
+        "y": 38,
+        "width": 370,
+        "height": 36,
+        "zIndex": 24,
+        "props": {
+          "icon": "none",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "运营总览  /  数据分析  /  设备状态",
+          "variant": "plain",
+          "fontFamily": "inherit",
+          "fontSize": 15,
+          "fontWeight": 600,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#35edbf",
+          "align": "right",
+          "gap": 10,
+          "padding": 0,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-6",
+        "type": "datetime",
+        "x": 1540,
+        "y": 15,
+        "width": 358,
+        "height": 82,
+        "zIndex": 10,
+        "props": {
+          "text": "当前时间",
+          "subtitle": "",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#031718",
+          "borderColor": "#1b7466",
+          "opacity": 1,
+          "align": "right",
+          "showDate": true,
+          "showSeconds": true
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-7",
+        "type": "metric-card",
+        "x": 18,
+        "y": 108,
+        "width": 304,
+        "height": 124,
+        "zIndex": 10,
+        "props": {
+          "title": "今日产量",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "value": "12,680",
+          "unit": "件",
+          "subtitle": "计划 12,000   ↑ +5.7%",
+          "icon": "产"
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-8",
+        "type": "metric-card",
+        "x": 334,
+        "y": 108,
+        "width": 304,
+        "height": 124,
+        "zIndex": 10,
+        "props": {
+          "title": "产品良率",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "value": "99.1",
+          "unit": "%",
+          "subtitle": "较昨日   ↑ +0.3%",
+          "icon": "质"
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-9",
+        "type": "metric-card",
+        "x": 650,
+        "y": 108,
+        "width": 304,
+        "height": 124,
+        "zIndex": 10,
+        "props": {
+          "title": "设备综合效率 OEE",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "value": "87.4",
+          "unit": "%",
+          "subtitle": "目标 85%   ↑ +2.1%",
+          "icon": "效"
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-10",
+        "type": "metric-card",
+        "x": 966,
+        "y": 108,
+        "width": 304,
+        "height": 124,
+        "zIndex": 10,
+        "props": {
+          "title": "平均节拍",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "value": "42.6",
+          "unit": "秒",
+          "subtitle": "目标 45 秒   ↓ -6.8%",
+          "icon": "速"
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-11",
+        "type": "metric-card",
+        "x": 1282,
+        "y": 108,
+        "width": 304,
+        "height": 124,
+        "zIndex": 10,
+        "props": {
+          "title": "在制工单",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "value": "18",
+          "unit": "个",
+          "subtitle": "运行中 14  ·  等待 4",
+          "icon": "单"
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-12",
+        "type": "metric-card",
+        "x": 1598,
+        "y": 108,
+        "width": 304,
+        "height": 124,
+        "zIndex": 10,
+        "props": {
+          "title": "设备在线率",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "value": "96.2",
+          "unit": "%",
+          "subtitle": "在线 123 台   ↑ +1.5%",
+          "icon": "机"
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-13",
+        "type": "area-chart",
+        "x": 18,
+        "y": 246,
+        "width": 420,
+        "height": 286,
+        "zIndex": 10,
+        "props": {
+          "title": "产量趋势 · 今日 / 件",
+          "categories": [
+            "00",
+            "02",
+            "04",
+            "06",
+            "08",
+            "10",
+            "12",
+            "14",
+            "16",
+            "18",
+            "20",
+            "22",
+            "24"
+          ],
+          "values": [
+            4200,
+            5300,
+            6800,
+            9400,
+            10100,
+            11500,
+            12600,
+            11800,
+            10860,
+            11700,
+            13180,
+            12200,
+            12680
+          ],
+          "unit": "件",
+          "color": "#35edbf"
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-14",
+        "type": "ranking-list",
+        "x": 18,
+        "y": 546,
+        "width": 420,
+        "height": 280,
+        "zIndex": 10,
+        "props": {
+          "title": "产品产量 TOP 5",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "items": [
+            {
+              "label": "MFG-001 精密执行器",
+              "value": 2860,
+              "unit": "件",
+              "trend": "up"
+            },
+            {
+              "label": "MFG-002 驱动模块",
+              "value": 2480,
+              "unit": "件",
+              "trend": "down"
+            },
+            {
+              "label": "MFG-003 控制总成",
+              "value": 1980,
+              "unit": "件",
+              "trend": "up"
+            },
+            {
+              "label": "MFG-004 联轴组件",
+              "value": 1260,
+              "unit": "件",
+              "trend": "up"
+            },
+            {
+              "label": "MFG-005 传动单元",
+              "value": 980,
+              "unit": "件",
+              "trend": "down"
+            }
+          ]
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-15",
+        "type": "panel-frame",
+        "x": 452,
+        "y": 246,
+        "width": 1016,
+        "height": 580,
+        "zIndex": 4,
+        "props": {
+          "title": "从原料到成品 · 全流程可视化",
+          "subtitle": "产线 A01  ·  生产 / 质量 / 设备协同",
+          "showHeader": true,
+          "style": "corners",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#031718",
+          "borderColor": "#1b7466",
+          "opacity": 1,
+          "glowStrength": 0.35,
+          "headerHeight": 54,
+          "cornerSize": 16
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-16",
+        "type": "image",
+        "x": 458,
+        "y": 301,
+        "width": 1004,
+        "height": 519,
+        "zIndex": 6,
+        "props": {
+          "alt": "production 行业场景",
+          "fit": "cover",
+          "backgroundColor": "#031718",
+          "borderColor": "#1b7466",
+          "borderRadius": 4
+        },
+        "resourceRefs": [
+          "builtin:industry-production-v1"
+        ],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-17",
+        "type": "card-title",
+        "x": 480,
+        "y": 320,
+        "width": 208,
+        "height": 38,
+        "zIndex": 24,
+        "props": {
+          "icon": "package",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "01 原料入库",
+          "variant": "corner",
+          "fontFamily": "inherit",
+          "fontSize": 18,
+          "fontWeight": 600,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#e6fff8",
+          "align": "left",
+          "gap": 10,
+          "padding": 9,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0.94
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-18",
+        "type": "card-title",
+        "x": 480,
+        "y": 358,
+        "width": 208,
+        "height": 32,
+        "zIndex": 24,
+        "props": {
+          "icon": "none",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "2,480 件 / 今日到料",
+          "variant": "plain",
+          "fontFamily": "inherit",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#35edbf",
+          "align": "left",
+          "gap": 10,
+          "padding": 9,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0.9
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-19",
+        "type": "card-title",
+        "x": 801,
+        "y": 324,
+        "width": 216,
+        "height": 38,
+        "zIndex": 24,
+        "props": {
+          "icon": "cog",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "02 精密加工",
+          "variant": "corner",
+          "fontFamily": "inherit",
+          "fontSize": 18,
+          "fontWeight": 600,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#e6fff8",
+          "align": "left",
+          "gap": 10,
+          "padding": 9,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0.94
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-20",
+        "type": "card-title",
+        "x": 801,
+        "y": 362,
+        "width": 216,
+        "height": 32,
+        "zIndex": 24,
+        "props": {
+          "icon": "none",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "8 条产线 · 运行中",
+          "variant": "plain",
+          "fontFamily": "inherit",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#35edbf",
+          "align": "left",
+          "gap": 10,
+          "padding": 9,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0.9
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-21",
+        "type": "card-title",
+        "x": 1200,
+        "y": 397,
+        "width": 240,
+        "height": 38,
+        "zIndex": 24,
+        "props": {
+          "icon": "settings",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "03 自动装配",
+          "variant": "corner",
+          "fontFamily": "inherit",
+          "fontSize": 18,
+          "fontWeight": 600,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#e6fff8",
+          "align": "left",
+          "gap": 10,
+          "padding": 9,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0.94
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-22",
+        "type": "card-title",
+        "x": 1200,
+        "y": 435,
+        "width": 240,
+        "height": 32,
+        "zIndex": 24,
+        "props": {
+          "icon": "none",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "节拍 42.6 s / 件",
+          "variant": "plain",
+          "fontFamily": "inherit",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#35edbf",
+          "align": "left",
+          "gap": 10,
+          "padding": 9,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0.9
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-23",
+        "type": "card-title",
+        "x": 1030,
+        "y": 719,
+        "width": 216,
+        "height": 38,
+        "zIndex": 24,
+        "props": {
+          "icon": "boxes",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "04 成品包装",
+          "variant": "corner",
+          "fontFamily": "inherit",
+          "fontSize": 18,
+          "fontWeight": 600,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#e6fff8",
+          "align": "left",
+          "gap": 10,
+          "padding": 9,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0.94
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-24",
+        "type": "card-title",
+        "x": 1030,
+        "y": 757,
+        "width": 216,
+        "height": 32,
+        "zIndex": 24,
+        "props": {
+          "icon": "none",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "已完成 12,480 件",
+          "variant": "plain",
+          "fontFamily": "inherit",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#35edbf",
+          "align": "left",
+          "gap": 10,
+          "padding": 9,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0.9
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-25",
+        "type": "card-title",
+        "x": 569,
+        "y": 671,
+        "width": 218,
+        "height": 38,
+        "zIndex": 24,
+        "props": {
+          "icon": "shield-check",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "05 视觉检测",
+          "variant": "corner",
+          "fontFamily": "inherit",
+          "fontSize": 18,
+          "fontWeight": 600,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#e6fff8",
+          "align": "left",
+          "gap": 10,
+          "padding": 9,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0.94
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-26",
+        "type": "card-title",
+        "x": 569,
+        "y": 709,
+        "width": 218,
+        "height": 32,
+        "zIndex": 24,
+        "props": {
+          "icon": "none",
+          "iconSize": 22,
+          "iconColor": "#35edbf",
+          "strokeWidth": 1.8,
+          "rotation": 0,
+          "opacity": 1,
+          "text": "一次合格率 99.1%",
+          "variant": "plain",
+          "fontFamily": "inherit",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "italic": false,
+          "underline": false,
+          "letterSpacing": 0.5,
+          "textColor": "#35edbf",
+          "align": "left",
+          "gap": 10,
+          "padding": 9,
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "backgroundOpacity": 0.9
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-27",
+        "type": "radial-gauge",
+        "x": 1482,
+        "y": 246,
+        "width": 420,
+        "height": 280,
+        "zIndex": 10,
+        "props": {
+          "title": "质量分析 · 一次合格率",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "value": 99.1,
+          "maximum": 100,
+          "unit": "%",
+          "subtitle": "合格 12,564 件 / 不良 116 件"
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-28",
+        "type": "ranking-list",
+        "x": 1482,
+        "y": 540,
+        "width": 420,
+        "height": 286,
+        "zIndex": 10,
+        "props": {
+          "title": "不良原因 TOP 5",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "items": [
+            {
+              "label": "外观缺陷",
+              "value": 42,
+              "unit": "件",
+              "trend": "up"
+            },
+            {
+              "label": "尺寸偏差",
+              "value": 28,
+              "unit": "件",
+              "trend": "down"
+            },
+            {
+              "label": "装配不良",
+              "value": 18,
+              "unit": "件",
+              "trend": "up"
+            },
+            {
+              "label": "材料问题",
+              "value": 12,
+              "unit": "件",
+              "trend": "up"
+            },
+            {
+              "label": "其他",
+              "value": 16,
+              "unit": "件",
+              "trend": "down"
+            }
+          ]
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-29",
+        "type": "donut-chart",
+        "x": 18,
+        "y": 840,
+        "width": 420,
+        "height": 222,
+        "zIndex": 10,
+        "props": {
+          "title": "设备状态概览",
+          "categories": [
+            "运行",
+            "待机",
+            "故障",
+            "维护"
+          ],
+          "values": [
+            98,
+            14,
+            8,
+            8
+          ],
+          "unit": "台",
+          "color": "#35edbf"
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-30",
+        "type": "data-table",
+        "x": 452,
+        "y": 840,
+        "width": 630,
+        "height": 222,
+        "zIndex": 10,
+        "props": {
+          "title": "工单进度 · 进行中",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "columns": [
+            "工单编号",
+            "产品",
+            "计划量",
+            "完成率",
+            "状态"
+          ],
+          "rows": [
+            [
+              "MO-0924-01",
+              "MFG-001",
+              "4,000",
+              "80%",
+              "生产中"
+            ],
+            [
+              "MO-0924-02",
+              "MFG-003",
+              "3,000",
+              "62%",
+              "生产中"
+            ],
+            [
+              "MO-0924-03",
+              "MFG-002",
+              "2,000",
+              "100%",
+              "已完成"
+            ],
+            [
+              "MO-0924-04",
+              "MFG-005",
+              "1,500",
+              "45%",
+              "生产中"
+            ]
+          ],
+          "highlightColumn": 3
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      },
+      {
+        "id": "demo-node-31",
+        "type": "alarm-list",
+        "x": 1096,
+        "y": 840,
+        "width": 806,
+        "height": 222,
+        "zIndex": 10,
+        "props": {
+          "title": "实时告警 · 设备与质量",
+          "textColor": "#e6fff8",
+          "accentColor": "#35edbf",
+          "fillColor": "#082b29",
+          "borderColor": "#1b7466",
+          "sample": true,
+          "items": [
+            {
+              "time": "09:45",
+              "source": "3# 热处理机",
+              "message": "温度高于设定阈值 8 ℃",
+              "tone": "danger"
+            },
+            {
+              "time": "09:32",
+              "source": "2# 机器人",
+              "message": "运行电流异常，请检查夹具",
+              "tone": "warning"
+            },
+            {
+              "time": "09:18",
+              "source": "A 线检测站",
+              "message": "产品尺寸偏差上升",
+              "tone": "warning"
+            },
+            {
+              "time": "08:56",
+              "source": "1# 空压机",
+              "message": "压力接近下限",
+              "tone": "normal"
+            }
+          ]
+        },
+        "resourceRefs": [],
+        "dataBindingRefs": []
+      }
+    ]
+  }
+]

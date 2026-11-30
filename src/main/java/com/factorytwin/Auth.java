@@ -70,6 +70,7 @@ public class Auth {
     }
   }
 
+  final WorkbenchOAuth workbench;
   final JdbcTemplate db;
   final PasswordEncoder passwords;
   final TransactionTemplate tx;
@@ -83,7 +84,8 @@ public class Auth {
       TransactionTemplate tx,
       @Value("${twin.bootstrap-token}") String token,
       @Value("${twin.default-tenant}") String tenant,
-      @Value("${twin.secure-cookie}") boolean secure) {
+      @Value("${twin.secure-cookie}") boolean secure, WorkbenchOAuth workbench) {
+    this.workbench = workbench;
     this.db = db;
     this.passwords = passwords;
     this.tx = tx;
@@ -112,26 +114,39 @@ public class Auth {
     }
   }
 
+  static User readUser(java.sql.ResultSet row) throws java.sql.SQLException {
+    return new User(row.getString("id"), row.getString("tenant_id"), row.getString("email"),
+        row.getString("login_name"), row.getString("display_name"), row.getString("role"),
+        row.getBoolean("can_access_2d"), row.getBoolean("can_access_3d"));
+  }
+
+  private record Session(User user, String subject, String issuer, String client, boolean checkDue) {}
+
   public User fromToken(String token) {
     if (token == null) throw new ApiException(401, "unauthenticated", "Please sign in.");
-    var rows =
-        db.query(
-            "SELECT u.* FROM sessions s JOIN users u ON u.id=s.user_id AND u.tenant_id=s.tenant_id"
-                + " WHERE s.token_hash=? AND s.expires_at>now() AND u.active",
-            (r, i) ->
-                new User(
-                    r.getString("id"),
-                    r.getString("tenant_id"),
-                    r.getString("email"),
-                    r.getString("login_name"),
-                    r.getString("display_name"),
-                    r.getString("role"),
-                    r.getBoolean("can_access_2d"),
-                    r.getBoolean("can_access_3d")),
-            hash(token));
+    String tokenHash = hash(token);
+    var rows = db.query("""
+        SELECT u.*, s.workbench_subject, c.issuer, c.client_id,
+               s.workbench_checked_at <= now() - interval '60 seconds' AS check_due
+        FROM sessions s JOIN users u ON u.id=s.user_id AND u.tenant_id=s.tenant_id
+        LEFT JOIN workbench_demo_clients c ON c.tenant_id=s.tenant_id AND c.user_id=s.user_id
+        WHERE s.token_hash=? AND s.expires_at>now() AND u.active
+        """, (r,i) -> new Session(readUser(r), r.getString("workbench_subject"), r.getString("issuer"),
+            r.getString("client_id"), r.getBoolean("check_due")), tokenHash);
     if (rows.isEmpty())
       throw new ApiException(401, "unauthenticated", "Session expired or was revoked.");
-    return rows.getFirst();
+    var session = rows.getFirst();
+    if (session.subject() != null) {
+      if (workbench.issuer == null || !workbench.issuer.toString().equals(session.issuer())
+          || !workbench.clientId.equals(session.client())
+          || (session.checkDue() && !workbench.entitled(session.subject()))) {
+        db.update("DELETE FROM sessions WHERE token_hash=?", tokenHash);
+        throw new ApiException(401, "workbench_access_revoked", "工作台授权已撤销，请从工作台重新进入。");
+      }
+      if (session.checkDue())
+        db.update("UPDATE sessions SET workbench_checked_at=now() WHERE token_hash=?", tokenHash);
+    }
+    return session.user();
   }
 
   public String token(HttpServletRequest r) {
@@ -235,14 +250,16 @@ public class Auth {
   }
 
   void issue(User u, HttpServletResponse s) {
+    cookie(s, createSession(u, null), Duration.ofHours(24));
+  }
+
+  String createSession(User u, String subject) {
     String token = randomToken();
-    db.update(
-        "INSERT INTO sessions(token_hash,tenant_id,user_id,expires_at) VALUES(?,?,?,now()+interval"
-            + " '24 hours')",
-        hash(token),
-        u.tenant(),
-        u.id());
-    cookie(s, token, Duration.ofHours(24));
+    db.update("""
+        INSERT INTO sessions(token_hash,tenant_id,user_id,expires_at,workbench_subject,workbench_checked_at)
+        VALUES(?,?,?,now()+interval '24 hours',?,CASE WHEN ?::text IS NULL THEN NULL ELSE now() END)
+        """, hash(token), u.tenant(), u.id(), subject, subject);
+    return token;
   }
 
   void cookie(HttpServletResponse s, String token, Duration age) {

@@ -41,6 +41,11 @@
 - 任务租约过期最多自动恢复三次，旧 lease 不得更新或发布；取消、重试、对象清理均使用任务/attempt 追溯。源文件与结果均为私有存储；对外只通过受权任务接口访问。
 - 当前无 NVIDIA GPU 服务器；CPU 单元测试、真实 PostgreSQL/HTTP/S3 测试、合成 PLY 渲染测试均不能代替真实素材重建及离线 GPU 镜像验收。平台 `docs/site-capture.md` 与本仓库 `capture/README.md` 为跨端契约和部署说明。
 
+## 工作台共享演示空间
+
+- `GET /api/v1/auth/workbench/login` 和 `/callback` 使用工作台 OAuth2 授权码、五分钟一次性浏览器 state、后端 token/userinfo/entitlement。V10 按工作台公开基址与 Client ID 绑定独立租户和共享 viewer。首次授权在同一事务内生成两份 mock 项目，来源为平台仓库生成的 `contracts/workbench-demo.json`。
+- SSO 会话独立保存工作台 subject 并定期复核应用授权，沿用项目/模块授权。实例配置和卡片字段见配套平台仓库 `deploy/standalone/README.md` 的「从工作台直接进入演示空间」。
+
 ## 安全要求
 
 - 工程底座支持 IFC/DXF → GLB，Flyway V8 持久化源文件引用、检查结果、显式参数、进度、错误和输出资源。Java 处理权限/S3/租约/入库，`engineering/convert.py` 只读取指定本地输入；禁止下载外部模型、接受用户命令行或运行时安装依赖。固定依赖见 `engineering/requirements.txt`，Docker 镜像内置 Python 3.11 与 native wheels，可 `docker save/load` 离线交付。原生开发必须显式设置 `TWIN_ENGINEERING_PYTHON` 和 `TWIN_ENGINEERING_WORKER`。
