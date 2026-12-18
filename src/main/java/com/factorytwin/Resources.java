@@ -371,6 +371,7 @@ public class Resources {
   }
 
   public ObjectNode delete(Auth.User u, String project, String id, boolean confirmed) {
+    u.requireDelete();
     return p.tx.execute(
         st -> {
           p.lock(u, project);

@@ -89,12 +89,20 @@ public class Projects {
     var row = rows.getFirst();
     if (!u.canAccess((String) row.get("project_type")))
       throw new ApiException(403, "module_access_denied", "Access to this project module is not granted.");
+    ObjectNode project = forUser(u, row);
     if (write
         && !u.admin()
-        && !Set.of("owner", "editor").contains(String.valueOf(row.get("member_role"))))
+        && !Set.of("owner", "editor").contains(project.path("projectRole").asText()))
       throw new ApiException(
           403, "project_write_forbidden", "Project edit permission is required.");
-    return present(row);
+    return project;
+  }
+
+  ObjectNode forUser(Auth.User user, Map<String, Object> row) {
+    var project = present(row);
+    if (user.workbenchEditor() && project.hasNonNull("projectRole"))
+      project.put("projectRole", "editor");
+    return project;
   }
 
   public void owner(Auth.User u, String id) {
@@ -150,7 +158,7 @@ class ProjectController {
           "More than 1000 projects; request explicit limit and offset.");
     return Json.obj(
         "projects",
-        rows.stream().limit(size).map(p::present).toList(),
+        rows.stream().limit(size).map(row -> p.forUser(u, row)).toList(),
         "nextOffset",
         more ? offset + size : null);
   }
@@ -178,10 +186,11 @@ class ProjectController {
               type);
           p.db.update(
               "INSERT INTO project_members(tenant_id,project_id,user_id,role)"
-                  + " VALUES(?,?,?,'owner')",
+                  + " VALUES(?,?,?,?)",
               u.tenant(),
               id,
-              u.id());
+              u.id(),
+              u.workbenchEditor() ? "viewer" : "owner");
           p.db.update(
               "INSERT INTO documents(tenant_id,project_id,kind,settings) VALUES(?,?,?,?::jsonb)",
               u.tenant(),

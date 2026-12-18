@@ -100,9 +100,11 @@ public class PublicShares {
       ObjectNode root = projects.access(user, project, true);
       if (root.path("status").asText().equals("archived"))
         throw new ApiException(409, "project_archived", "Archived projects cannot be published.");
+      if ("published".equals(root.path("status").asText())) user.requireDelete();
       Map<String, Long> scope = resolveScope(user, project);
-      projects.db.update("DELETE FROM project_publications WHERE tenant_id=? AND project_id=?",
-          user.tenant(), project);
+      if (user.canDelete())
+        projects.db.update("DELETE FROM project_publications WHERE tenant_id=? AND project_id=?",
+            user.tenant(), project);
       String id = Json.id();
       projects.db.update("INSERT INTO project_publications"
           + "(id,tenant_id,project_id,created_by,document_revision) VALUES(?,?,?,?,?)",

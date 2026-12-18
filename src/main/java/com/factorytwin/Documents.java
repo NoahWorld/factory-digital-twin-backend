@@ -168,10 +168,13 @@ public class Documents {
         deleteKey = kind.equals("canvas") ? "deleteNodeIds" : "deleteInstanceIds",
         settingsKey = kind.equals("canvas") ? "theme" : "settings";
     JsonNode upserts = b.path(itemsKey), deletes = b.path(deleteKey);
+    if (!deletes.isEmpty()) u.requireDelete();
     Json.require(upserts.size() + deletes.size() <= 100, "A patch can change at most 100 items.");
     Json.require(
         upserts.size() + deletes.size() > 0 || b.has(settingsKey) || b.has("linked2dProjectId") || b.has("fluids") || SceneExtensions.changed(b),
         "A patch must contain a change.");
+    if (!u.canDelete() && kind.equals("canvas"))
+      DocumentRetention.canvas(p.db, u.tenant(), id, upserts);
     Set<String> changed = new HashSet<>();
     for (JsonNode item : upserts) {
       String itemId = item.path("id").asText();
@@ -227,11 +230,17 @@ public class Documents {
           d.asText());
     }
     if (b.has(settingsKey) || (kind.equals("scene") && (b.has("fluids") || SceneExtensions.changed(b)))) {
-      JsonNode storedSettings = kind.equals("scene")
-          ? contracts.sceneStorageAfterPatch((ObjectNode) Json.parse(row.get("settings").toString()), b)
-          : b.path(settingsKey);
-      if (kind.equals("scene")) Contracts.appearance(contracts.sceneSettingsFromStorage((ObjectNode) storedSettings));
-      else Contracts.appearance(storedSettings);
+      JsonNode storedSettings;
+      if (kind.equals("scene")) {
+        var before = (ObjectNode) Json.parse(row.get("settings").toString());
+        var next = contracts.sceneStorageAfterPatch(before, b);
+        if (!u.canDelete()) DocumentRetention.scene(before, next);
+        Contracts.appearance(contracts.sceneSettingsFromStorage(next));
+        storedSettings = next;
+      } else {
+        storedSettings = b.path(settingsKey);
+        Contracts.appearance(storedSettings);
+      }
       p.db.update(
           "UPDATE documents SET settings=?::jsonb WHERE tenant_id=? AND project_id=?",
           storedSettings.toString(),

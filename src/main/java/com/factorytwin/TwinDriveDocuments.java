@@ -82,6 +82,8 @@ public class TwinDriveDocuments {
       throw new ApiException(409, "twin_revision_conflict", "Data-drive configuration changed; reload and merge your draft.");
     JsonNode config = input.path("config");
     validate(config);
+    if (!u.canDelete())
+      DocumentRetention.retain(previous.path("config"), config, "points", "bindings", "colliders", "collisionRules");
     validateOrigin(config.path("connection"));
     validateReferences(u, project, config);
     if (config.path("enabled").asBoolean()) {

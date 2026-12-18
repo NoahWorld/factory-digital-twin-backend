@@ -44,7 +44,7 @@
 ## 工作台共享演示空间
 
 - `GET /api/v1/auth/workbench/login` 和 `/callback` 使用工作台 OAuth2 授权码、五分钟一次性浏览器 state、后端 token/userinfo/entitlement。V10 按工作台公开基址与 Client ID 绑定独立租户和共享 viewer。首次授权在同一事务内生成两份 mock 项目，来源为平台仓库生成的 `contracts/workbench-demo.json`。
-- SSO 会话独立保存工作台 subject 并定期复核应用授权，沿用项目/模块授权。实例配置和卡片字段见配套平台仓库 `deploy/standalone/README.md` 的「从工作台直接进入演示空间」。
+- SSO 会话独立保存工作台 subject 并定期复核应用授权。仅通过授权的会话获得 workbench_editor 身份，项目与模块范围不变。共享账号和成员关系仍存为 viewer，新项目也不授予 owner。工作台用户可以创建项目、编辑并保存共享画面和模型、上传资源，不能管理账号、删除项目或资源、撤销或替换已发布链接。客户端以 capabilities.canDelete 控制删除入口，服务端同时校验 DELETE、文档删除列表和整组替换中的已保存对象。普通登录与匿名分享沿用原权限。实例配置和卡片字段见配套平台仓库 `deploy/standalone/README.md` 的「从工作台直接进入演示空间」。
 
 ## 安全要求
 

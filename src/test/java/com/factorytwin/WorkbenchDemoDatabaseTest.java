@@ -12,7 +12,11 @@ import org.springframework.data.redis.core.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.*;
 import org.springframework.mock.env.MockEnvironment;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import jakarta.servlet.http.Cookie;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -50,24 +54,89 @@ class WorkbenchDemoDatabaseTest {
       first = a.get(10,TimeUnit.SECONDS);
       second = b.get(10,TimeUnit.SECONDS);
     }
-    var viewer = auth.fromToken(first);
-    assertEquals(viewer, auth.fromToken(second));
-    assertEquals("viewer",viewer.role());
+    var editor = auth.fromToken(first);
+    assertEquals(editor, auth.fromToken(second));
+    var capabilities = editor.present().path("capabilities");
+    assertTrue(capabilities.path("canCreateProject").asBoolean());
+    assertFalse(capabilities.required("canDelete").asBoolean());
+    assertFalse(capabilities.path("canManageUsers").asBoolean());
+    assertFalse(editor.admin());
     assertNotEquals(first,second);
-    assertNotEquals("normal",viewer.tenant());
+    assertNotEquals("normal",editor.tenant());
     assertEquals(Set.of("模拟生产车间","模拟生产运营看板"),new HashSet<>(db.queryForList(
         "SELECT p.name FROM projects p JOIN project_members m ON p.id=m.project_id WHERE m.user_id=? AND m.role='viewer'",
-        String.class,viewer.id())));
+        String.class,editor.id())));
     assertEquals(1,db.queryForObject("SELECT count(*) FROM workbench_demo_clients",Integer.class));
     var projects = new Projects(db,auth,auth.tx,mock(ProjectCovers.class),new Contracts());
-    assertEquals(404,assertThrows(ApiException.class, () -> projects.access(viewer,"existing",false)).status);
-    String scene = db.queryForObject("SELECT id FROM projects WHERE tenant_id=? AND project_type='3d'",String.class,viewer.tenant());
-    assertEquals(403,assertThrows(ApiException.class, () -> projects.access(viewer,scene,true)).status);
+    assertEquals(404,assertThrows(ApiException.class, () -> projects.access(editor,"existing",false)).status);
+    String scene = db.queryForObject("SELECT id FROM projects WHERE tenant_id=? AND project_type='3d'",String.class,editor.tenant());
+    var controller = new ProjectController(projects);
+    var request = new MockHttpServletRequest();
+    request.setCookies(new Cookie(Auth.COOKIE,first));
+    request.setMethod("GET");
+    var list = (JsonNode) controller.list(request, null, 0);
+    assertEquals(2, list.path("projects").size());
+    list.path("projects").forEach(p -> assertEquals("editor",p.path("projectRole").asText()));
+    assertEquals("editor", projects.access(editor,scene,true).path("projectRole").asText());
+    assertEquals(403,assertThrows(ApiException.class, () -> projects.owner(editor,scene)).status);
+    verifySharedEdits(projects, editor, auth.fromToken(second), scene);
+    request.setMethod("POST");
+    var created = (JsonNode) controller.create(Json.obj("name","New scene","projectType","3d"),request);
+    assertEquals("editor",created.path("project").path("projectRole").asText());
+    request.setMethod("DELETE");
+    assertEquals(403,assertThrows(ApiException.class, () -> auth.require(request)).status);
+    var identity = db.query("SELECT * FROM users WHERE id=?", (r,i) -> Auth.readUser(r), editor.id()).getFirst();
+    assertEquals(403,assertThrows(ApiException.class, () -> projects.access(identity,scene,true)).status);
+    assertFalse(identity.present().path("capabilities").path("canCreateProject").asBoolean());
 
     db.update("UPDATE sessions SET workbench_checked_at=now()-interval '1 hour' WHERE workbench_subject='one'");
     doReturn(false).when(oauth).entitled("one");
     assertEquals("workbench_access_revoked",assertThrows(ApiException.class, () -> auth.fromToken(first)).code);
-    assertEquals(viewer,auth.fromToken(second));
+    assertEquals(editor,auth.fromToken(second));
+  }
+
+  private void verifySharedEdits(Projects projects, Auth.User editor, Auth.User other, String scene) {
+    var docs = new Documents(projects,projects.contracts,projects.covers);
+    var original = docs.read(editor, scene, "scene");
+    assertTrue(original.path("editable").asBoolean());
+    var model = (ObjectNode)original.path("scene").path("instances").get(0);
+    var change = Json.obj("expectedRevision",1,"upsertInstances",List.of(model.put("label","Edited model")),
+        "deleteInstanceIds",List.of());
+    docs.patch(editor, scene, "scene", change);
+    var reloaded = docs.read(other,scene,"scene");
+    assertEquals("Edited model",reloaded.path("scene").path("instances").get(0).path("label").asText());
+    var remove = Json.obj("expectedRevision",2,"deleteInstanceIds",List.of(model.path("id").asText()),"upsertInstances",List.of());
+    assertEquals(403,assertThrows(ApiException.class, () -> docs.patch(editor,scene,"scene",remove)).status);
+    var assets = new Resources(projects, mock(ObjectStorage.class), projects.contracts);
+    assertEquals(403, assertThrows(ApiException.class, () ->
+        assets.delete(editor,scene,model.path("modelAssetId").asText(),true)).status);
+
+    var fixtures = new SceneExtensionsContractTest();
+    docs.patch(editor,scene,"scene",Json.obj("expectedRevision",2,
+        "decorations",List.of(fixtures.decoration()),"staticMap",fixtures.map()));
+    for (var patch : List.of(Json.obj("expectedRevision",3,"decorations",List.of()),
+        Json.obj("expectedRevision",3,"staticMap",null))) {
+      assertEquals("deletion_forbidden",assertThrows(ApiException.class,
+          () -> docs.patch(editor,scene,"scene",patch)).code);
+    }
+    docs.patch(editor,scene,"scene",Json.obj("expectedRevision",3,
+        "decorations",List.of(fixtures.decoration().put("label","Edited tree"))));
+
+    String canvas = projects.db.queryForObject("SELECT id FROM projects WHERE tenant_id=? AND project_type='2d'",String.class, editor.tenant());
+    var dashboard = docs.read(editor,canvas,"canvas");
+    assertTrue(dashboard.path("editable").asBoolean());
+    var nodes = dashboard.path("canvas").path("nodes");
+    var node = (ObjectNode)nodes.get(0);
+    String nodeId = node.path("id").asText();
+    var move = Json.obj("expectedRevision",1,"upsertNodes",List.of(node.put("x",42)),"deleteNodeIds",List.of());
+    docs.patch(editor,canvas,"canvas",move);
+    assertEquals(42,docs.read(other,canvas,"canvas").path("canvas").path("nodes").get(0).path("x").asInt());
+    var clear = Json.obj("expectedRevision",2,"deleteNodeIds",List.of(nodeId),"upsertNodes",List.of());
+    assertEquals(403,assertThrows(ApiException.class, () -> docs.patch(editor,canvas,"canvas",clear)).status);
+    var replacement = ((ObjectNode)nodes.get(1)).put("id",nodeId);
+    var replace = Json.obj("expectedRevision",2,"upsertNodes",List.of(replacement),"deleteNodeIds",List.of());
+    assertEquals("deletion_forbidden",assertThrows(ApiException.class,
+        () -> docs.patch(editor,canvas,"canvas",replace)).code);
   }
 
   private String enter(WorkbenchLogin endpoint, String code) {

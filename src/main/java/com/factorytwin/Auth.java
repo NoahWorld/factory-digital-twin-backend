@@ -19,6 +19,10 @@ import org.springframework.web.bind.annotation.*;
 public class Auth {
   static final String COOKIE = "factory_twin_session";
 
+  static ApiException deletionForbidden() {
+    return new ApiException(403, "deletion_forbidden", "当前账号不能删除已保存的内容。");
+  }
+
   public record User(
       String id, String tenant, String email, String loginName, String displayName, String role,
       boolean access2d, boolean access3d, String publicProjectId) {
@@ -32,6 +36,27 @@ public class Auth {
     }
     public boolean admin() {
       return role.equals("platform_admin");
+    }
+
+    // A session role only. The shared account and its memberships stay read-only at rest.
+    private static final String WORKBENCH_EDITOR = "workbench_editor";
+
+    User asWorkbenchEditor() {
+      if (!"viewer".equals(role))
+        throw new ApiException(403, "demo_viewer_unavailable", "演示账号不可用。");
+      return new User(id, tenant, email, loginName, displayName, WORKBENCH_EDITOR, access2d, access3d);
+    }
+
+    boolean workbenchEditor() {
+      return WORKBENCH_EDITOR.equals(role);
+    }
+
+    boolean canDelete() {
+      return publicProjectId == null && !workbenchEditor();
+    }
+
+    void requireDelete() {
+      if (!canDelete()) throw deletionForbidden();
     }
 
     public boolean canAccess(String projectType) {
@@ -65,7 +90,7 @@ public class Auth {
           modules(),
           "capabilities",
           Json.obj("canCreateProject", !role.equals("viewer") && !modules().isEmpty(),
-              "canManageUsers", admin(), "canAccess2D", canAccess("2d"),
+              "canDelete", canDelete(), "canManageUsers", admin(), "canAccess2D", canAccess("2d"),
               "canAccess3D", canAccess("3d")));
     }
   }
@@ -145,6 +170,7 @@ public class Auth {
       }
       if (session.checkDue())
         db.update("UPDATE sessions SET workbench_checked_at=now() WHERE token_hash=?", tokenHash);
+      return session.user().asWorkbenchEditor();
     }
     return session.user();
   }
@@ -156,7 +182,9 @@ public class Auth {
   }
 
   public User require(HttpServletRequest r) {
-    return fromToken(token(r));
+    var user = fromToken(token(r));
+    if ("DELETE".equals(r.getMethod())) user.requireDelete();
+    return user;
   }
 
   public User admin(HttpServletRequest r) {
