@@ -39,7 +39,7 @@ class WorkbenchDemoDatabaseTest {
     var auth = new Auth(db,new BCryptPasswordEncoder(4),new TransactionTemplate(new DataSourceTransactionManager(source)),
         "x".repeat(32),"normal",false,oauth);
     db.update("INSERT INTO tenants(id,name) VALUES('normal','Normal installation')");
-    auth.create("normal",Json.obj("email","admin@example.invalid","displayName","Admin","password",Auth.randomToken()),
+    var admin = auth.create("normal",Json.obj("email","admin@example.invalid","displayName","Admin","password",Auth.randomToken()),
         "admin","platform_admin");
     db.update("INSERT INTO projects(id,tenant_id,name,project_type) VALUES('existing','normal','Customer project','3d')");
     var redis = mock(StringRedisTemplate.class);
@@ -93,6 +93,65 @@ class WorkbenchDemoDatabaseTest {
     doReturn(false).when(oauth).entitled("one");
     assertEquals("workbench_access_revoked",assertThrows(ApiException.class, () -> auth.fromToken(first)).code);
     assertEquals(editor,auth.fromToken(second));
+    verifyPasswordGuest(projects,admin,scene);
+  }
+
+  private void verifyPasswordGuest(Projects projects, Auth.User admin, String workbenchScene) {
+    var auth = projects.auth;
+    var users = new AuthController(auth);
+    var controller = new ProjectController(projects);
+    var password = Auth.randomToken();
+    var profile = Json.obj("email","guest@example.invalid","loginName","guest",
+        "displayName","Guest","role","viewer","modules",List.of("2d","3d"));
+    var account = auth.create("normal", profile.deepCopy().put("password",password), null, null);
+    var adminRequest = new MockHttpServletRequest();
+    adminRequest.setCookies(new Cookie(Auth.COOKIE,auth.createSession(admin,null)));
+    var roles = ((JsonNode) users.users(adminRequest)).required("assignableRoles");
+    assertEquals(Json.M.valueToTree(Auth.ASSIGNABLE_ROLES),roles);
+    assertFalse(Auth.ASSIGNABLE_ROLES.contains("workbench_editor"));
+    assertFalse(account.present().path("capabilities").required("canCreateProject").asBoolean());
+    users.update(account.id(),profile.put("role","guest_editor"),adminRequest);
+    var request = new MockHttpServletRequest();
+    var response = new MockHttpServletResponse();
+    request.setMethod("POST");
+    var login = (JsonNode) users.login(Json.obj("identifier","guest","password",password),request,response);
+    request.setCookies(response.getCookie(Auth.COOKIE));
+    var guest = auth.require(request);
+    assertEquals(account.id(),guest.id());
+    assertEquals("guest_editor",guest.role());
+    assertEquals(guest.present(),login.path("user"));
+    var caps = guest.present().required("capabilities");
+    assertTrue(caps.required("canCreateProject").asBoolean());
+    assertFalse(caps.required("canDelete").asBoolean());
+    assertFalse(caps.required("canManageUsers").asBoolean());
+    assertEquals(403,assertThrows(ApiException.class, () -> users.users(request)).status);
+    for (var id : List.of("existing",workbenchScene))
+      assertEquals(404,assertThrows(ApiException.class, () -> projects.access(guest,id,false)).status);
+    for (var type : List.of("2d","3d")) {
+      var result = (JsonNode) controller.create(Json.obj("name","Guest "+type,"projectType",type),request);
+      String id = result.path("project").required("id").asText();
+      assertEquals("editor",projects.access(guest,id,true).required("projectRole").asText());
+      assertEquals(403,assertThrows(ApiException.class, () -> projects.owner(guest,id)).status);
+      controller.rename(id,Json.obj("name","Edited "+type),request);
+      assertEquals("Edited "+type,projects.access(guest,id,false).required("name").asText());
+      var docs = new Documents(projects,projects.contracts,projects.covers);
+      boolean scene = type.equals("3d");
+      var remove = Json.obj("expectedRevision",0,scene ? "deleteInstanceIds" : "deleteNodeIds",List.of("test"),
+          scene ? "upsertInstances" : "upsertNodes",List.of());
+      assertEquals("deletion_forbidden",assertThrows(ApiException.class,
+          () -> docs.patch(guest,id,scene ? "scene" : "canvas",remove)).code);
+      projects.db.update("UPDATE project_members SET role='viewer' WHERE project_id=? AND user_id=?",id,guest.id());
+      assertEquals("project_write_forbidden", assertThrows(ApiException.class, () -> projects.access(guest,id,true)).code);
+      projects.db.update("UPDATE project_members SET role='owner' WHERE project_id=? AND user_id=?",id,guest.id());
+      assertEquals("editor",projects.access(guest,id,true).required("projectRole").asText());
+    }
+    request.setMethod("DELETE");
+    assertEquals("deletion_forbidden",assertThrows(ApiException.class, () -> auth.require(request)).code);
+    profile.putArray("modules").add("2d");
+    users.update(account.id(),profile,adminRequest);
+    request.setMethod("POST");
+    assertEquals("module_access_denied",assertThrows(ApiException.class, () ->
+        controller.create(Json.obj("name","No 3D","projectType","3d"),request)).code);
   }
 
   private void verifySharedEdits(Projects projects, Auth.User editor, Auth.User other, String scene) {

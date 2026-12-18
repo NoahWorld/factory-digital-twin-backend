@@ -100,8 +100,8 @@ public class Projects {
 
   ObjectNode forUser(Auth.User user, Map<String, Object> row) {
     var project = present(row);
-    if (user.workbenchEditor() && project.hasNonNull("projectRole"))
-      project.put("projectRole", "editor");
+    if (project.hasNonNull("projectRole"))
+      project.put("projectRole", user.projectRole(project.get("projectRole").asText()));
     return project;
   }
 
@@ -167,9 +167,8 @@ class ProjectController {
   @ResponseStatus(HttpStatus.CREATED)
   Object create(@RequestBody JsonNode b, HttpServletRequest r) {
     var u = p.auth.require(r);
-    if (u.role().equals("viewer"))
-      throw new ApiException(
-          403, "project_create_forbidden", "Project creation permission is required.");
+    String membership = u.newProjectRole().orElseThrow(() -> new ApiException(
+        403, "project_create_forbidden", "Project creation permission is required."));
     String name = Json.text(b, "name", 2, 100);
     String type = b.path("projectType").asText("2d");
     Json.require(Set.of("2d", "3d").contains(type), "projectType must be 2d or 3d.");
@@ -190,7 +189,7 @@ class ProjectController {
               u.tenant(),
               id,
               u.id(),
-              u.workbenchEditor() ? "viewer" : "owner");
+              membership);
           p.db.update(
               "INSERT INTO documents(tenant_id,project_id,kind,settings) VALUES(?,?,?,?::jsonb)",
               u.tenant(),

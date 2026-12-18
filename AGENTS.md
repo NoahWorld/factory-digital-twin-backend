@@ -41,6 +41,10 @@
 - 任务租约过期最多自动恢复三次，旧 lease 不得更新或发布；取消、重试、对象清理均使用任务/attempt 追溯。源文件与结果均为私有存储；对外只通过受权任务接口访问。
 - 当前无 NVIDIA GPU 服务器；CPU 单元测试、真实 PostgreSQL/HTTP/S3 测试、合成 PLY 渲染测试均不能代替真实素材重建及离线 GPU 镜像验收。平台 `docs/site-capture.md` 与本仓库 `capture/README.md` 为跨端契约和部署说明。
 
+## 独立登录的游客权限
+
+- V11 增加全局角色 `guest_editor`。管理员从 `GET /api/v1/users` 返回的 `assignableRoles` 选择角色。游客在已授权模块内创建项目时获得 editor，既有 owner 权限在该角色下最多按 editor 使用，viewer 与未加入的项目不提权。游客可编辑、保存、上传，禁止管理账号及成员。服务端与工作台编辑会话共用删除限制，覆盖 DELETE、保存时移除对象及替换已发布链接。独立游客登录不会进入工作台租户。
+
 ## 工作台共享演示空间
 
 - `GET /api/v1/auth/workbench/login` 和 `/callback` 使用工作台 OAuth2 授权码、五分钟一次性浏览器 state、后端 token/userinfo/entitlement。V10 按工作台公开基址与 Client ID 绑定独立租户和共享 viewer。首次授权在同一事务内生成两份 mock 项目，来源为平台仓库生成的 `contracts/workbench-demo.json`。

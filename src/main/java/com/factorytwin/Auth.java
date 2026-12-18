@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 @Service
 public class Auth {
   static final String COOKIE = "factory_twin_session";
+  private static final String GUEST_EDITOR = "guest_editor";
+  static final List<String> ASSIGNABLE_ROLES = List.of("viewer", GUEST_EDITOR, "delivery_manager", "platform_admin");
 
   static ApiException deletionForbidden() {
     return new ApiException(403, "deletion_forbidden", "当前账号不能删除已保存的内容。");
@@ -47,12 +49,23 @@ public class Auth {
       return new User(id, tenant, email, loginName, displayName, WORKBENCH_EDITOR, access2d, access3d);
     }
 
-    boolean workbenchEditor() {
-      return WORKBENCH_EDITOR.equals(role);
+    Optional<String> newProjectRole() {
+      return switch (role) {
+        case WORKBENCH_EDITOR -> Optional.of("viewer");
+        case GUEST_EDITOR -> Optional.of("editor");
+        case "platform_admin", "delivery_manager" -> Optional.of("owner");
+        default -> Optional.empty();
+      };
+    }
+
+    String projectRole(String membership) {
+      if (WORKBENCH_EDITOR.equals(role)) return "editor";
+      if (GUEST_EDITOR.equals(role) && "owner".equals(membership)) return "editor";
+      return membership;
     }
 
     boolean canDelete() {
-      return publicProjectId == null && !workbenchEditor();
+      return publicProjectId == null && !WORKBENCH_EDITOR.equals(role) && !GUEST_EDITOR.equals(role);
     }
 
     void requireDelete() {
@@ -89,7 +102,7 @@ public class Auth {
           "modules",
           modules(),
           "capabilities",
-          Json.obj("canCreateProject", !role.equals("viewer") && !modules().isEmpty(),
+          Json.obj("canCreateProject", newProjectRole().isPresent() && !modules().isEmpty(),
               "canDelete", canDelete(), "canManageUsers", admin(), "canAccess2D", canAccess("2d"),
               "canAccess3D", canAccess("3d")));
     }
@@ -240,7 +253,7 @@ public class Auth {
 
   static String validateRole(JsonNode body) {
     String role = Json.text(body, "role", 1, 40);
-    Json.require(Set.of("platform_admin", "delivery_manager", "viewer").contains(role), "Invalid role.");
+    Json.require(ASSIGNABLE_ROLES.contains(role), "Invalid role.");
     return role;
   }
 
@@ -437,7 +450,7 @@ class AuthController {
   @GetMapping("/users")
   Object users(HttpServletRequest r) {
     Auth.User u = a.admin(r);
-    return Json.obj("users", a.db.queryForList(
+    return Json.obj("assignableRoles", Auth.ASSIGNABLE_ROLES, "users", a.db.queryForList(
         "SELECT * FROM users WHERE tenant_id=? ORDER BY created_at", u.tenant())
         .stream().map(this::managedUser).toList());
   }
