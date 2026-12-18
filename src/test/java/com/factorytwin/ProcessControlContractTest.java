@@ -31,6 +31,44 @@ class ProcessControlContractTest {
     return node;
   }
 
+  @Test void supportsPipeStylesAndLimitsArcWaypoints() {
+    ObjectNode pipe = pipe("p", null);
+    ObjectNode props = (ObjectNode) pipe.path("props");
+    props.put("routing", "rounded").put("cornerRadius", 24).put("arrowOrientation", "up").put("flowColor", "#ff6600");
+    ProcessControls.node(contracts, pipe);
+    props.put("routing", "arc");
+    ProcessControls.node(contracts, pipe);
+    props.withArray("waypoints").add(Json.obj("x", 80, "y", 20));
+    assertThrows(ApiException.class, () -> ProcessControls.node(contracts, pipe));
+  }
+
+  @Test void temperatureAndParticleContracts() {
+    ObjectNode p = pipe("p", null);
+    ObjectNode props = (ObjectNode) p.path("props");
+    props.put("particle", "wind").put("particleGap", 7).put("particleSize", 200).put("showLabel", false);
+    ObjectNode m = props.putObject("media").put("kind", "gas").put("name", "Air").put("position", 50)
+        .put("source", "online").put("pointKey", "temp").put("temperature", 22).put("staleAfterSeconds", 60)
+        .put("showTemperature", true).put("normal", 10).put("warm", 40).put("hot", 200);
+    for (String key : List.of("default", "low", "normal", "warm", "hot", "missing")) m.put(key + "Color", "#00ff88");
+    ProcessControls.node(contracts, p);
+    m.put("rotation", 361);
+    assertThrows(ApiException.class, () -> ProcessControls.node(contracts, p));
+    m.put("rotation", -90);
+    ProcessControls.node(contracts, p);
+    p.set("stateBinding", binding("temp", "boolean"));
+    assertThrows(ApiException.class, () -> ProcessControls.bindings(contracts, List.of(p)));
+    p.set("stateBinding", binding("run", "number"));
+    ((ObjectNode) p.at("/stateBinding/states/0")).put("particleGap", 5).put("particleSize", 200).put("badgeMode", "reading");
+    ProcessControls.node(contracts, p);
+    ObjectNode rule = (ObjectNode) p.at("/stateBinding/states/0");
+    rule.put("temperatureOverride", 200);
+    assertThrows(ApiException.class, () -> ProcessControls.node(contracts, p));
+    rule.remove("badgeMode");
+    ProcessControls.node(contracts, p);
+    m.put("hot", 39);
+    assertThrows(ApiException.class, () -> ProcessControls.node(contracts, p));
+  }
+
   static ObjectNode patch(int revision, JsonNode... nodes) {
     return Json.obj("expectedRevision", revision, "upsertNodes", List.of(nodes), "deleteNodeIds", List.of());
   }

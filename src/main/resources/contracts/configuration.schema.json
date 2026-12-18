@@ -378,6 +378,89 @@
     "ProcessState": {
       "type": "object",
       "properties": {
+        "particle": {
+          "anyOf": [
+            {
+              "const": "dash"
+            },
+            {
+              "const": "bolt"
+            },
+            {
+              "const": "pulse"
+            },
+            {
+              "const": "arrows"
+            },
+            {
+              "const": "drop"
+            },
+            {
+              "const": "wave"
+            },
+            {
+              "const": "beads"
+            },
+            {
+              "const": "wind"
+            },
+            {
+              "const": "breeze"
+            },
+            {
+              "const": "bubbles"
+            }
+          ]
+        },
+        "particleGap": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 512
+            }
+          ]
+        },
+        "particleSize": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 20,
+              "maximum": 200
+            }
+          ]
+        },
+        "flowColor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "^#[0-9a-fA-F]{6}(?![\\s\\S])"
+            }
+          ]
+        },
+        "badgeMode": {
+          "anyOf": [
+            {
+              "const": "hide"
+            },
+            {
+              "const": "name"
+            },
+            {
+              "const": "reading"
+            }
+          ]
+        },
+        "temperatureOverride": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -273.15,
+              "maximum": 100000
+            }
+          ]
+        },
         "label": {
           "type": "string",
           "maxLength": 80,
@@ -472,7 +555,13 @@
         "direction",
         "speed"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "not": {
+        "required": [
+          "temperatureOverride",
+          "badgeMode"
+        ]
+      }
     },
     "StateBinding": {
       "type": "object",
@@ -721,6 +810,144 @@
         }
       ]
     },
+    "PipeMedia": {
+      "type": "object",
+      "properties": {
+        "rotation": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -360,
+              "maximum": 360
+            }
+          ]
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "const": "gas"
+            },
+            {
+              "const": "liquid"
+            },
+            {
+              "const": "electric"
+            }
+          ]
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^(?=[\\s\\S]*[^\\u0009-\\u000d\\u0020\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff])[^\\u0000-\\u001f\\u007f]*(?![\\s\\S])"
+        },
+        "position": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "showTemperature": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "const": "manual"
+            },
+            {
+              "const": "online"
+            }
+          ]
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": -273.15,
+          "maximum": 100000
+        },
+        "pointKey": {
+          "type": "string",
+          "maxLength": 200,
+          "pattern": "^(?:|^(?![\\u0009-\\u000d\\u0020\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff])[^\\u0000-\\u001f\\u007f]*[^\\u0009-\\u000d\\u0020\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff\\u0000-\\u001f\\u007f](?![\\s\\S]))"
+        },
+        "staleAfterSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "normal": {
+          "type": "number",
+          "minimum": -273.15,
+          "maximum": 100000
+        },
+        "warm": {
+          "type": "number",
+          "minimum": -273.15,
+          "maximum": 100000
+        },
+        "hot": {
+          "type": "number",
+          "minimum": -273.15,
+          "maximum": 100000
+        },
+        "lowColor": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "^#[0-9a-fA-F]{6}(?![\\s\\S])"
+        },
+        "normalColor": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "^#[0-9a-fA-F]{6}(?![\\s\\S])"
+        },
+        "warmColor": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "^#[0-9a-fA-F]{6}(?![\\s\\S])"
+        },
+        "hotColor": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "^#[0-9a-fA-F]{6}(?![\\s\\S])"
+        },
+        "missingColor": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "^#[0-9a-fA-F]{6}(?![\\s\\S])"
+        },
+        "defaultColor": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "^#[0-9a-fA-F]{6}(?![\\s\\S])"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "position",
+        "showTemperature",
+        "source",
+        "temperature",
+        "pointKey",
+        "staleAfterSeconds",
+        "normal",
+        "warm",
+        "hot",
+        "lowColor",
+        "normalColor",
+        "warmColor",
+        "hotColor",
+        "missingColor",
+        "defaultColor"
+      ],
+      "additionalProperties": false
+    },
     "PipeEndpoint": {
       "type": "object",
       "properties": {
@@ -796,6 +1023,75 @@
     "PipeProps": {
       "type": "object",
       "properties": {
+        "showLabel": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "media": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PipeMedia"
+            }
+          ]
+        },
+        "particle": {
+          "anyOf": [
+            {
+              "const": "dash"
+            },
+            {
+              "const": "bolt"
+            },
+            {
+              "const": "pulse"
+            },
+            {
+              "const": "arrows"
+            },
+            {
+              "const": "drop"
+            },
+            {
+              "const": "wave"
+            },
+            {
+              "const": "beads"
+            },
+            {
+              "const": "wind"
+            },
+            {
+              "const": "breeze"
+            },
+            {
+              "const": "bubbles"
+            }
+          ]
+        },
+        "particleGap": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 512
+            }
+          ]
+        },
+        "particleSize": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 20,
+              "maximum": 200
+            }
+          ]
+        },
         "label": {
           "type": "string",
           "maxLength": 80,
@@ -822,6 +1118,52 @@
             },
             {
               "const": "vertical"
+            },
+            {
+              "const": "curve"
+            },
+            {
+              "const": "arc"
+            },
+            {
+              "const": "rounded"
+            }
+          ]
+        },
+        "flowColor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192,
+              "pattern": "^#[0-9a-fA-F]{6}(?![\\s\\S])"
+            }
+          ]
+        },
+        "arrowOrientation": {
+          "anyOf": [
+            {
+              "const": "left"
+            },
+            {
+              "const": "right"
+            },
+            {
+              "const": "auto"
+            },
+            {
+              "const": "up"
+            },
+            {
+              "const": "down"
+            }
+          ]
+        },
+        "cornerRadius": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 512
             }
           ]
         },

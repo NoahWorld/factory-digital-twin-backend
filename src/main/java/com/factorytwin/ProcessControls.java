@@ -17,6 +17,8 @@ final class ProcessControls {
     for (JsonNode state : binding.path("states")) {
       Json.require(state.path("label").asText().length() <= limits.path("maximumLabelLength").asInt(),
           owner + " state label exceeds the UTF-16 length limit.");
+      Json.require(!state.path("badgeMode").asText().equals("reading") || valueType.equals("number"),
+          owner + " temperature display requires a numeric state point.");
       JsonNode value = state.path("value");
       boolean matches = switch (valueType) {
         case "number" -> value.isNumber() && Double.isFinite(value.asDouble());
@@ -38,6 +40,16 @@ final class ProcessControls {
     if (!node.path("type").asText().equals("process-pipe")) return;
     JsonNode props = node.path("props");
     contracts.validate("PipeProps", props);
+    JsonNode media = props.path("media");
+    if (props.has("media")) {
+      Json.require(media.path("normal").asDouble() < media.path("warm").asDouble()
+          && media.path("warm").asDouble() < media.path("hot").asDouble(), owner + " temperature thresholds must increase.");
+      Json.require(media.path("name").asText().length() <= 80 && media.path("pointKey").asText().length() <= 200,
+          owner + " pipe media text too long.");
+      if (usesTemperaturePoint(node)) Json.require(!media.path("pointKey").asText().isBlank(), owner + " missing temperature point.");
+    }
+    Json.require(!props.path("routing").asText().equals("arc") || props.path("waypoints").size() <= 1,
+        owner + " three-point arc accepts at most one waypoint.");
     Json.require(props.path("label").asText().length() <= contracts.processControlLimits.path("maximumLabelLength").asInt(),
         owner + " pipe label exceeds the UTF-16 length limit.");
     if (node.has("interaction")) {
@@ -55,12 +67,23 @@ final class ProcessControls {
       Json.require(Double.isFinite(point.path(coordinate).asDouble()), owner + " " + coordinate + " must be finite.");
   }
 
+  private static boolean usesTemperaturePoint(JsonNode item) {
+    JsonNode media = item.path("props").path("media");
+    return item.path("type").asText().equals("process-pipe") && media.path("showTemperature").asBoolean()
+        && media.path("source").asText().equals("online");
+  }
+
   static void bindings(Contracts contracts, Iterable<JsonNode> items) {
     Map<String, String> types = new HashMap<>();
     for (JsonNode item : items) {
       String owner = item.path("id").asText();
       if (item.has("stateBinding")) stateBinding(contracts, item.get("stateBinding"), owner);
-      // Include the existing optional display binding when present, without depending on its persistence extension.
+      if (usesTemperaturePoint(item)) {
+        String key = item.path("props").path("media").path("pointKey").asText();
+        String prior = types.putIfAbsent(key, "number");
+        Json.require(prior == null || prior.equals("number"), "Conflicting temperature point type at " + owner);
+        Json.require(types.size() <= contracts.processControlLimits.path("maximumPoints").asInt(), "Too many points.");
+      }
       for (String field : List.of("stateBinding", "iotBinding")) {
         if (!item.has(field)) continue;
         JsonNode binding = item.get(field);
