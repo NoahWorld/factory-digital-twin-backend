@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.fasterxml.jackson.databind.node.*;
 import java.util.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 class TwinDriveDocumentsTest {
   final Contracts contracts = new Contracts();
@@ -63,15 +64,37 @@ class TwinDriveDocumentsTest {
     var unknownPoint = config(); ((ObjectNode) unknownPoint.path("bindings").get(0)).put("pointId", "unknown"); assertThrows(ApiException.class, () -> validate(unknownPoint));
     var nonpose = config(); ((ArrayNode) nonpose.path("bindings").get(0).path("poses")).add(Json.obj("value", 0, "position", List.of(0,0,0), "rotation", List.of(0,0,0), "scale", List.of(1,1,1))); assertThrows(ApiException.class, () -> validate(nonpose));
   }
-  @Test void protectsInstanceResourceAndNativeAnimationExclusivity() {
-    var config = config(); var model = Json.obj("id", "model", "modelAssetId", "builtin:machine", "animation", Json.obj("enabled", false));
-    TwinDriveDocuments.validateSceneReferences(config, Json.obj("playAnimations", true), List.of(model));
-    model.set("animation", Json.obj("enabled", true));
-    assertEquals("twin_animation_conflict", assertThrows(ApiException.class, () -> TwinDriveDocuments.validateSceneReferences(config, Json.obj("playAnimations", true), List.of(model))).code);
-    TwinDriveDocuments.validateSceneReferences(config, Json.obj("playAnimations", false), List.of(model));
-    model.put("modelAssetId", "different");
-    assertThrows(ApiException.class, () -> TwinDriveDocuments.validateSceneReferences(config, Json.obj("playAnimations", false), List.of(model)));
-    assertThrows(ApiException.class, () -> TwinDriveDocuments.validateSceneReferences(config, Json.obj(), List.of()));
+  @Test void onlyPlayingClipsOnTheBoundInstanceConflictWithEnabledMotion() {
+    var config = config();
+    var settings = Json.obj("playAnimations", true);
+    var instance = Json.obj("id", "model", "modelAssetId", "builtin:machine", "animation", Json.obj("enabled", true));
+    var other = Json.obj("id", "other", "modelAssetId", "builtin:robot");
+    var models = Map.of("builtin:machine", Json.obj("inspection", Json.obj("animationCount", 0)),
+        "builtin:robot", Json.obj("inspection", Json.obj("animationCount", 1)));
+    var inspection = (ObjectNode) models.get("builtin:machine").path("inspection");
+    Executable check = () -> TwinDriveDocuments.validateSceneReferences(config, settings, List.of(instance, other), models::get);
+    assertDoesNotThrow(check);
+    inspection.put("animationCount", 1);
+    assertEquals("twin_animation_conflict", assertThrows(ApiException.class, check).code);
+    instance.remove("animation");
+    assertEquals("twin_animation_conflict", assertThrows(ApiException.class, check).code);
+    settings.put("playAnimations", false);
+    assertDoesNotThrow(check);
+    settings.put("playAnimations", true);
+    instance.set("animation", Json.obj("enabled", false));
+    assertDoesNotThrow(check);
+    instance.set("animation", Json.obj("enabled", true));
+    config.put("enabled", false);
+    assertDoesNotThrow(check);
+    config.put("enabled", true);
+    inspection.remove("animationCount");
+    assertEquals("invalid_input", assertThrows(ApiException.class, check).code);
+  }
+  @Test void missingAndReplacedInstancesStillRequireRebinding() {
+    var config = config();
+    var model = Json.obj("id", "model", "modelAssetId", "different");
+    assertThrows(ApiException.class, () -> TwinDriveDocuments.validateSceneReferences(config, Json.obj(), List.of(model), contracts::builtin));
+    assertThrows(ApiException.class, () -> TwinDriveDocuments.validateSceneReferences(config, Json.obj(), List.of(), contracts::builtin));
   }
   @Test void apiRangesDoNotDependOnUnusedSimulationInitialValuesOrSpeeds() {
     var config = config(); ((ObjectNode) config.path("points").get(0)).put("min", 10).put("max", 20).put("initialValue", 0).put("maxSpeed", 0);

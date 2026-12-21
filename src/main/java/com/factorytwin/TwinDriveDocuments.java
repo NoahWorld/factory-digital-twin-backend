@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.function.Function;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -106,7 +107,7 @@ public class TwinDriveDocuments {
         (r, i) -> Json.parse(r.getString(1)), u.tenant(), project);
     JsonNode settings = Json.parse(p.db.queryForObject(
         "SELECT settings::text FROM documents WHERE tenant_id=? AND project_id=?", String.class, u.tenant(), project));
-    validateSceneReferences(config, settings, items);
+    validateSceneReferences(config, settings, items, Documents.modelLookup(p, u, project));
     if (!config.path("source").asText().equals("api")) for (JsonNode point : config.path("points")) {
       Integer count = p.db.queryForObject("SELECT count(*) FROM assets WHERE tenant_id=? AND project_id=? AND asset_key=?",
           Integer.class, u.tenant(), project, point.path("assetId").asText());
@@ -127,13 +128,15 @@ public class TwinDriveDocuments {
     Json.require(p.access(user, project, true).path("projectType").asText().equals("3d"), "Source testing requires edit access to a 3D project.");
   }
 
-  static void guardScene(Projects p, Auth.User u, String project, JsonNode settings, List<JsonNode> items) {
+  static void guardScene(Projects p, Auth.User u, String project, JsonNode settings, List<JsonNode> items,
+      Function<String, JsonNode> models) {
     var rows = p.db.queryForList("SELECT config::text FROM twin_drive_documents WHERE tenant_id=? AND project_id=?",
         u.tenant(), project);
-    if (!rows.isEmpty()) validateSceneReferences(Json.parse((String) rows.getFirst().get("config")), settings, items);
+    if (!rows.isEmpty()) validateSceneReferences(Json.parse((String) rows.getFirst().get("config")), settings, items, models);
   }
 
-  static void validateSceneReferences(JsonNode config, JsonNode settings, List<JsonNode> items) {
+  static void validateSceneReferences(JsonNode config, JsonNode settings, List<JsonNode> items,
+      Function<String, JsonNode> models) {
     Map<String, JsonNode> byId = new HashMap<>();
     items.forEach(item -> byId.put(item.path("id").asText(), item));
     for (String section : List.of("bindings", "colliders")) for (JsonNode item : config.path(section)) {
@@ -142,7 +145,7 @@ public class TwinDriveDocuments {
       Json.require(instance.path("modelAssetId").equals(target.path("modelAssetId")),
           "Model resource changed for " + item.path("id").asText() + "; rebind the model node explicitly.");
       if (config.path("enabled").asBoolean() && section.equals("bindings")
-          && settings.path("playAnimations").asBoolean() && instance.path("animation").path("enabled").asBoolean(true))
+          && Documents.playsNativeAnimation(settings, instance, models))
         throw new ApiException(409, "twin_animation_conflict",
             "Disable the bound instance's native animation before enabling data-driven motion: " + item.path("id").asText());
     }

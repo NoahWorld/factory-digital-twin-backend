@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.*;
+import java.util.function.Function;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import org.springframework.web.bind.annotation.*;
@@ -175,6 +176,7 @@ public class Documents {
         "A patch must contain a change.");
     if (!u.canDelete() && kind.equals("canvas"))
       DocumentRetention.canvas(p.db, u.tenant(), id, upserts);
+    var models = modelLookup(p, u, id);
     Set<String> changed = new HashSet<>();
     for (JsonNode item : upserts) {
       String itemId = item.path("id").asText();
@@ -183,6 +185,7 @@ public class Documents {
         contracts.canvasNode(item);
         for (JsonNode ref : item.path("resourceRefs"))
           resource(
+              p,
               u,
               id,
               ref.asText(),
@@ -207,7 +210,7 @@ public class Documents {
         }
       } else {
         contracts.instance((ObjectNode) item);
-        resource(u, id, item.path("modelAssetId").asText(), "model");
+        models.apply(item.path("modelAssetId").asText());
       }
       int order = item.path(kind.equals("canvas") ? "zIndex" : "sortOrder").asInt();
       p.db.update(
@@ -260,7 +263,7 @@ public class Documents {
           u.tenant(),
           id);
     }
-    if (kind.equals("scene")) budget(u, id);
+    if (kind.equals("scene")) budget(u, id, models);
     else
       Json.require(
           p.db.queryForObject(
@@ -284,7 +287,7 @@ public class Documents {
           Json.parse(p.db.queryForObject("SELECT settings::text FROM documents WHERE tenant_id=? AND project_id=?",
               String.class, u.tenant(), id)), finalItems);
       TwinDriveDocuments.guardScene(p, u, id,
-          b.has("settings") ? b.path("settings") : Json.parse(row.get("settings").toString()), finalItems);
+          b.has("settings") ? b.path("settings") : Json.parse(row.get("settings").toString()), finalItems, models);
     }
     p.db.update(
         "UPDATE documents SET revision=revision+1,updated_at=now() WHERE tenant_id=? AND"
@@ -314,8 +317,14 @@ public class Documents {
     return read(u, id, kind);
   }
 
-  public JsonNode resource(Auth.User u, String project, String id, String kind) {
-    JsonNode builtin = contracts.builtinResource(kind, id);
+  // One lookup per distinct model within a locked project save, shared by budget and binding checks.
+  static Function<String, JsonNode> modelLookup(Projects p, Auth.User u, String project) {
+    Map<String, JsonNode> cache = new HashMap<>();
+    return id -> cache.computeIfAbsent(id, key -> resource(p, u, project, key, "model"));
+  }
+
+  private static JsonNode resource(Projects p, Auth.User u, String project, String id, String kind) {
+    JsonNode builtin = p.contracts.builtinResource(kind, id);
     if (builtin != null) return builtin;
     var rows =
         p.db.queryForList(
@@ -340,7 +349,13 @@ public class Documents {
         Json.parse(row.get("inspection").toString()));
   }
 
-  void budget(Auth.User u, String id) {
+  static boolean playsNativeAnimation(JsonNode settings, JsonNode instance, Function<String, JsonNode> models) {
+    if (!settings.path("playAnimations").asBoolean() || !instance.path("animation").path("enabled").asBoolean(true)) return false;
+    JsonNode model = models.apply(instance.path("modelAssetId").asText());
+    return Json.integer(model.path("inspection"), "animationCount", 0, Integer.MAX_VALUE) > 0;
+  }
+
+  void budget(Auth.User u, String id, Function<String, JsonNode> models) {
     var items =
         p.db.query(
             "SELECT body::text FROM document_items WHERE tenant_id=? AND project_id=?",
@@ -354,15 +369,12 @@ public class Documents {
     Json.require(items.size() + extensionBudget.instances() <= 128, "Scene exceeds 128 instances.");
     Set<String> unique = new HashSet<>();
     long bytes = 0, meshes = 0, animated = 0;
-    boolean playAnimations = stored.path("playAnimations").asBoolean();
     for (JsonNode item : items) {
       String rid = item.path("modelAssetId").asText();
-      JsonNode model = resource(u, id, rid, "model");
+      JsonNode model = models.apply(rid);
       if (unique.add(rid)) bytes += model.path("byteSize").asLong();
       meshes += model.path("inspection").path("meshCount").asLong();
-      if (playAnimations
-          && item.path("animation").path("enabled").asBoolean(true)
-          && model.path("inspection").path("animationCount").asInt() > 0) animated++;
+      if (playsNativeAnimation(stored, item, models)) animated++;
     }
     Json.require(
         unique.size() <= 24 && bytes <= 150L * 1024 * 1024
