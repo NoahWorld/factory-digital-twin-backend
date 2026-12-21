@@ -4,6 +4,10 @@
 
 - 用户于 2026-10-20 再次明确：所有修改统一在 `main` 分支进行，不自行创建新分支（包括 `codex/*`）。这是本项目的明确分支约定；只有用户后续明确要求时才能更改。分支整理必须保留已有提交和未提交改动，确认合并及远端同步完成后再删除旧分支。
 
+## Plant 集成工作台
+
+- 用户指定前后端均在 `fenghuo` 开发 Plant 集成工作台。仅演练使用 `scripts/plant-workbench/preview.mjs`，由平台 `pnpm dev:fenghuo` 注入同版 `line.ts` 并监听 127.0.0.1:18863。保持 Java 业务 API、数据库和 Windows 18861 桥接独立。设置 `TWIN_PLATFORM_DIR` 指向平台根目录后可运行 `node --experimental-strip-types --test scripts/plant-workbench/preview.test.mjs`。接口及验收见平台 `docs/plant-workbench.md`。
+
 ## 仓库范围
 
 - Owner 要求在本仓库 `main` 与平台前端 `main` 配套开发。此前既有能力同步及四项场景功能已完成本地验证，当时授权范围为提交并推送两个仓库的 `main`、不包含外部部署；这是历史范围，不限制下述另行授权的服务器发布。原平台 `newpower` 目标保持暂停。
