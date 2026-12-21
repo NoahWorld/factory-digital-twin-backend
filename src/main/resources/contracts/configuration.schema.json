@@ -68,6 +68,37 @@
     "CanvasTheme": {
       "type": "object",
       "properties": {
+        "intro": {
+          "anyOf": [
+            {
+              "const": "awaken"
+            },
+            {
+              "const": "scan"
+            },
+            {
+              "const": "ripple"
+            },
+            {
+              "const": "gather"
+            },
+            {
+              "const": "startup"
+            },
+            {
+              "const": "fade"
+            }
+          ]
+        },
+        "introTitle": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*(?![\\s\\S])"
+            }
+          ]
+        },
         "mode": {
           "$ref": "#/definitions/CanvasThemeMode"
         },
@@ -5170,6 +5201,15 @@
     "StandaloneSceneSettings": {
       "type": "object",
       "properties": {
+        "awakeningTitle": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*(?![\\s\\S])"
+            }
+          ]
+        },
         "animationSpeed": {
           "type": "number"
         },

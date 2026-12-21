@@ -50,6 +50,8 @@ class ProcessControlPersistenceTest {
         stored.put(call.getArgument(3), Json.parse(call.getArgument(5)));
       } else if (sql.startsWith("DELETE FROM document_items")) {
         stored.remove(call.getArgument(3));
+      } else if (sql.startsWith("UPDATE documents SET settings=")) {
+        documentRow.put("settings", call.getArgument(1));
       } else if (sql.startsWith("UPDATE documents SET revision")) {
         documentRow.put("revision", (long) documentRow.get("revision") + 1);
       } else if (sql.startsWith("INSERT INTO publication_versions")) {
@@ -74,6 +76,20 @@ class ProcessControlPersistenceTest {
 
   private List<JsonNode> items() {
     return stored.values().stream().map(node -> (JsonNode) node.deepCopy()).toList();
+  }
+
+  @Test void canvasIntroPersistsWithoutRewritingNodes() {
+    stored.put("device", ProcessControlContractTest.node("device"));
+    var patch = ProcessControlContractTest.patch(0);
+    patch.set("theme", Documents.theme().put("intro", "awaken"));
+    documents.patch(user, "canvas", "canvas", patch);
+    assertEquals("awaken", documents.read(user, "canvas", "canvas").at("/canvas/theme/intro").asText());
+    assertEquals(1, stored.size());
+    patch.put("expectedRevision", 1).set("theme", Documents.theme().put("intro", "unknown"));
+    assertThrows(ApiException.class, () -> documents.patch(user, "canvas", "canvas", patch));
+    patch.set("theme", Documents.theme());
+    documents.patch(user, "canvas", "canvas", patch);
+    assertTrue(documents.read(user, "canvas", "canvas").at("/canvas/theme/intro").isMissingNode());
   }
 
   private ObjectNode boundNode() {
