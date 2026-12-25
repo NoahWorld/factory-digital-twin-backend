@@ -25,6 +25,10 @@ public class RequestFilter extends OncePerRequestFilter {
     return origin != null && origins.contains(origin);
   }
 
+  String[] webSocketOrigins() {
+    return origins.toArray(String[]::new);
+  }
+
   @Override
   protected void doFilterInternal(HttpServletRequest r, HttpServletResponse s, FilterChain chain)
       throws ServletException, IOException {
@@ -36,10 +40,15 @@ public class RequestFilter extends OncePerRequestFilter {
     MDC.put("requestId", id);
     long start = System.nanoTime();
     try {
-      if (!mode.equals("api") && !r.getRequestURI().equals("/health"))
+      boolean browse = mode.equals("online-browse");
+      if (!mode.equals("api") && !browse && !r.getRequestURI().equals("/health"))
         throw new ApiException(
             404, "route_not_found", "This process only runs " + mode + " workloads.");
       boolean unsafe = !Set.of("GET", "HEAD", "OPTIONS").contains(r.getMethod());
+      // A database-only connection has no matching production object store or workers.
+      if (browse && unsafe && !("POST".equals(r.getMethod())
+          && Set.of("/api/v1/auth/login", "/api/v1/auth/logout").contains(r.getRequestURI())))
+        throw new ApiException(403, "online_browse_only", "当前连接线上数据库，仅允许查看业务数据。");
       // Browser writes must come from an explicitly configured origin. Non-browser clients send the
       // same Origin header.
       if (unsafe && !allows(r.getHeader("Origin")))
@@ -50,7 +59,19 @@ public class RequestFilter extends OncePerRequestFilter {
       boolean binary = r.getRequestURI().matches(".*/(model|image|media)-assets");
       boolean engineeringUpload = r.getMethod().equals("POST")
           && r.getRequestURI().matches("/api/v1/projects/[^/]+/engineering-imports");
-      long limit = engineeringUpload ? 101L * 1024 * 1024 : binary ? 100L * 1024 * 1024 : 2L * 1024 * 1024;
+      boolean plantUpload = r.getMethod().equals("POST")
+          && r.getRequestURI().matches("/api/v1/plant-projects(?:/[^/]+/versions)?");
+      boolean plantModel = r.getMethod().equals("PUT")
+          && r.getRequestURI().matches("/api/v1/plant-worker/[^/]+/frames/[^/]+");
+      boolean plantManifest = r.getMethod().equals("POST")
+          && r.getRequestURI().matches("/api/v1/plant-worker/[^/]+/complete");
+      boolean plantLive = r.getMethod().equals("POST")
+          && r.getRequestURI().matches("/api/v1/plant-worker/[^/]+/live");
+      long limit = plantLive ? PlantLive.MAX_BYTES
+          : plantModel ? PlantFiles.FRAME_LIMIT
+          : (engineeringUpload || plantUpload) ? 101L * 1024 * 1024
+          : plantManifest ? 16L * 1024 * 1024
+          : binary ? 100L * 1024 * 1024 : 2L * 1024 * 1024;
       if (r.getContentLengthLong() > limit)
         throw new ApiException(
             413, "request_too_large", "Request exceeds the endpoint body budget.");
@@ -61,6 +82,7 @@ public class RequestFilter extends OncePerRequestFilter {
       if (s.isCommitted()) throw e;
       s.setStatus(e.status);
       s.setContentType("application/json");
+      s.setCharacterEncoding("UTF-8");
       s.getWriter()
           .write(Json.obj("error", e.code, "message", e.getMessage(), "requestId", id).toString());
     } finally {

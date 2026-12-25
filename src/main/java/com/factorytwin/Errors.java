@@ -18,6 +18,8 @@ public class Errors {
 
   @ExceptionHandler(MaxUploadSizeExceededException.class)
   ResponseEntity<?> uploadSize(Exception e, HttpServletRequest r) {
+    if (r.getRequestURI().contains("/plant-projects"))
+      return error(413, "plant_file_size", "SPP 文件不能超过 100 MiB。", r);
     return error(413, "engineering_source_size", "IFC/DXF source must be at most 100 MiB.", r);
   }
 

@@ -1,0 +1,292 @@
+package com.factorytwin;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.*;
+import java.util.regex.Pattern;
+
+/** All scope and parameter authorization derives from the immutable imported manifest. */
+final class PlantRunSpec {
+  private final Map<String,JsonNode> frames = new LinkedHashMap<>();
+  private final Map<String,Map<String,JsonNode>> nodes = new HashMap<>();
+  private final Map<String,List<String>> ancestors = new HashMap<>();
+  private final Set<String> roots = new LinkedHashSet<>();
+  private static final Pattern DECIMAL = Pattern.compile("[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[Ee][+-]?\\d+)?");
+
+  PlantRunSpec(JsonNode manifest) {
+    for (var frame : manifest) {
+      String id = frame.path("id").asText();
+      Json.require(frames.put(id, frame) == null, "框架重复。");
+      Map<String,JsonNode> byId = new HashMap<>();
+      for (var node : frame.path("objects")) {
+        String object = node.path("id").asText();
+        Json.require(byId.put(object, node) == null, "同一框架内存在重复对象。");
+      }
+      nodes.put(id, byId);
+    }
+    for (var id : frames.keySet()) {
+      List<String> chain = new ArrayList<>();
+      for (String next=id; next!=null; next=frames.get(next).path("parentId").textValue()) {
+        Json.require(frames.containsKey(next) && !chain.contains(next), "框架父级不存在或层次循环。");
+        chain.add(next);
+      }
+      ancestors.put(id, chain);
+      for (String ancestor : chain.reversed()) {
+        if (frames.get(ancestor).path("controller").asBoolean(false)) {
+          roots.add(ancestor);
+          break;
+        }
+      }
+    }
+  }
+
+  private Set<String> controllers(String selected) {
+    if ("all".equals(selected)) {
+      Json.require(!roots.isEmpty(), "未发现事件控制器，请确认模型或重新解析项目。");
+      return roots;
+    }
+    Json.require(frames.containsKey(selected), "未找到指定版本内的框架。");
+    for (String id : ancestors.get(selected)) {
+      if (frames.get(id).path("controller").asBoolean(false)) return Set.of(id);
+    }
+    throw new ApiException(400, "invalid_input", "所选框架及其上级没有可用事件控制器。");
+  }
+
+  private JsonNode node(String frame, String object) {
+    var byId = nodes.get(frame);
+    Json.require(byId != null && byId.containsKey(object), "未找到当前版本中的设备。");
+    return byId.get(object);
+  }
+
+  private boolean within(String frame, Set<String> scope) {
+    return ancestors.containsKey(frame) && ancestors.get(frame).stream().anyMatch(scope::contains);
+  }
+
+  static String identifier(JsonNode obj, String key) {
+    String s = Json.text(obj,key,1,64);
+    Json.require(s.equals(obj.get(key).textValue()), "标识符不能含首尾空格。");
+    return s;
+  }
+
+  // Old manifests recorded a conservative write probe in "editable". Only
+  // consider existing numeric fields; Plant verifies the write on its copy.
+  private static boolean hasNumericParameter(JsonNode device, String key) {
+    String text = null;
+    for (var param : device.path("parameters")) {
+      if (!key.equals(param.path("key").textValue())) continue;
+      if (text != null || !param.path("value").isTextual()) return false;
+      text = param.path("value").textValue().strip();
+    }
+    return text != null && DECIMAL.matcher(text).matches() && Double.isFinite(Double.parseDouble(text));
+  }
+
+  private static void checkValue(JsonNode device, String key, JsonNode value) {
+    double n = value.doubleValue();
+    boolean allowed = switch (key) {
+      case "ProcTime", "SetupTime", "Interval" -> n >= 0;
+      case "Capacity" -> n > 0 && n == Math.floor(n);
+      case "Number" -> "Source".equals(device.path("type").textValue()) && (n == -1 || n > 0 && n == Math.floor(n));
+      case "Length", "Speed" -> n > 0;
+      default -> false;
+    };
+    Json.require(allowed && n <= 1_000_000, "参数类型不支持或数值越界。");
+  }
+
+  // Lookups must not load a potentially large engineering manifest on every edit.
+  // Submission additionally verifies scope, parameter permissions and numeric bounds.
+  static void checkChangeShape(JsonNode changes) {
+    Json.require(changes.isArray() && changes.size() <= 500, "每次仿真最多修改 500 个参数。");
+    Set<List<String>> keys = new HashSet<>();
+    for (var change : changes) {
+      Json.fields(change, "frameId","objectId","key","value");
+      String frame = identifier(change,"frameId"), object = identifier(change,"objectId");
+      String key = identifier(change,"key");
+      Json.require(keys.add(List.of(frame,object,key)), "不能重复提交同一参数。");
+      var value = change.path("value");
+      Json.require(value.isNumber() && Double.isFinite(value.doubleValue()), "变更参数必须为有限数字。");
+    }
+  }
+
+  void checkChanges(String selected, JsonNode changes) {
+    var controllers = controllers(selected);
+    Set<String> scope = "all".equals(selected) ? controllers : Set.of(selected);
+    checkChangeShape(changes);
+    for (var change : changes) {
+      String frame = change.get("frameId").textValue(), object = change.get("objectId").textValue();
+      String key = change.get("key").textValue();
+      Json.require(within(frame, scope), "设备不属于所选框架及其子级。");
+      var device = node(frame, object);
+      checkValue(device, key, change.path("value"));
+      Json.require(hasNumericParameter(device, key), "未找到参数或其原值不是可修改的数值。");
+    }
+  }
+
+  void checkOutlet(String selected, String frame, String object) {
+    var controllers = controllers(selected);
+    Set<String> scope = "all".equals(selected) ? controllers : Set.of(selected);
+    Json.require(within(frame, scope) && "Drain".equals(node(frame, object).path("type").asText()),
+        "请选择当前仿真范围内的有效出口。");
+  }
+
+  // One budget per run, including all controllers in a whole-scene calculation.
+  private static final class ResultBudget {
+    int segments = 50_000, poses = 20_000, channels = 3_000, samples = 100_000;
+  }
+
+  private static final Set<String> DYNAMIC_KINDS = Set.of(
+      "display","variable","state","position","rotation","visible","count","chart");
+
+  private static boolean finite(JsonNode value) {
+    return value.isNumber() && Double.isFinite(value.doubleValue());
+  }
+
+  // Both pose and rotation arrays end with a quaternion in x,y,z,w order.
+  private static void checkVector(JsonNode value, int size, boolean quaternion) {
+    Json.require(value.isArray() && value.size() == size, "动态坐标或姿态维度无效。");
+    boolean nonzero = false;
+    for (int i=0; i<size; i++) {
+      var component = value.get(i);
+      Json.require(finite(component), "动态坐标或姿态必须是有限数值。");
+      if (i >= size-4 && component.doubleValue() != 0) nonzero = true;
+    }
+    Json.require(!quaternion || nonzero, "旋转四元数不能全部为零。");
+  }
+
+  private static void checkSample(String kind, JsonNode value) {
+    switch (kind) {
+      case "position" -> checkVector(value,3,false);
+      case "rotation" -> checkVector(value,4,true);
+      default -> {
+        if (value.isTextual()) {
+          var s = value.textValue();
+          Json.require(s.codePointCount(0,s.length()) <= 128 && s.codePoints().noneMatch(c ->
+              Character.isISOControl(c) || Character.getType(c) == Character.SURROGATE),
+              "动态文本最多允许 128 个字符，不能包含控制字符。");
+        } else Json.require(finite(value) || value.isBoolean(), "动态值必须是数字、文本或布尔值。");
+      }
+    }
+  }
+
+  private void checkDynamics(JsonNode dynamics, Set<String> scope, double elapsed, ResultBudget budget) {
+    Json.fields(dynamics,"step","channels");
+    var step = dynamics.path("step");
+    Json.require(finite(step) && step.doubleValue() > 0, "动态采样步长必须是正数。");
+    var channels = dynamics.path("channels");
+    Json.require(channels.isArray() && channels.size() <= budget.channels, "动态通道无效或超过 3000 条。");
+    budget.channels -= channels.size();
+    Set<List<String>> keys = new HashSet<>();
+    for (var channel : channels) {
+      Json.fields(channel,"frameId","objectId","kind","points");
+      String frame = identifier(channel,"frameId"), object = identifier(channel,"objectId");
+      String kind = identifier(channel,"kind");
+      Json.require(within(frame,scope) && DYNAMIC_KINDS.contains(kind), "动态通道超出范围或类型无效。");
+      node(frame,object);
+      Json.require(keys.add(List.of(frame,object,kind)), "同一对象的动态通道重复。");
+      var points = channel.path("points");
+      Json.require(points.isArray() && !points.isEmpty() && points.size() <= budget.samples,
+          "动态采样缺失或超过 100000 点。");
+      budget.samples -= points.size();
+      double previous = -1;
+      for (var point : points) {
+        Json.require(point.isArray() && point.size() == 2 && finite(point.get(0)), "动态采样格式无效。");
+        double time = point.get(0).doubleValue();
+        Json.require(time >= 0 && time <= elapsed && time > previous, "动态采样时间必须递增且在仿真范围内。");
+        checkSample(kind,point.get(1));
+        previous = time;
+      }
+    }
+  }
+
+  private static void checkMover(JsonNode mover, JsonNode points, ResultBudget budget) {
+    Json.fields(mover,"kind","poses");
+    String kind = identifier(mover,"kind");
+    Json.require("worker".equals(kind) || "transporter".equals(kind), "移动对象类型无效。");
+    var poses = mover.path("poses");
+    Json.require(poses.isArray() && !poses.isEmpty() && poses.size() <= budget.poses,
+        "移动对象姿态缺失或超过 20000 点。");
+    budget.poses -= poses.size();
+    int segment = 0;
+    double previous = -1;
+    for (var pose : poses) {
+      checkVector(pose,8,true);
+      double time = pose.get(0).doubleValue();
+      // Segments and poses are both sorted. Skip gaps and treat each segment as [start,end).
+      while (segment < points.size() && time >= points.get(segment).get(1).doubleValue()) segment++;
+      Json.require(time > previous && segment < points.size() && time >= points.get(segment).get(0).doubleValue(),
+          "移动对象姿态时间必须递增且属于当前回放轨迹。");
+      previous = time;
+    }
+  }
+
+  private void checkReplay(JsonNode replay, Set<String> scope, double elapsed, ResultBudget budget) {
+    Json.fields(replay,"step","tracks");
+    Json.integer(replay,"step",1,86400);
+    var tracks = replay.path("tracks");
+    Json.require(tracks.isArray() && tracks.size() <= budget.segments, "回放轨迹列表无效或超过上限。");
+    Set<Long> ids = new HashSet<>();
+    for (var track : tracks) {
+      Json.fields(track,"id","points","mover");
+      Json.require(ids.add(Json.integer(track,"id",0,9_007_199_254_740_991L)), "回放轨迹编号重复。");
+      var points = track.path("points");
+      Json.require(points.isArray() && !points.isEmpty() && points.size() <= budget.segments,
+          "回放片段缺失或超过 50000 段。");
+      budget.segments -= points.size();
+      double previousEnd = 0;
+      for (var point : points) {
+        Json.require(point.isArray() && point.size() == 4 && point.get(0).isNumber()
+            && point.get(1).isNumber() && point.get(2).isTextual() && point.get(3).isTextual(),
+            "回放片段格式无效。");
+        double start = point.get(0).doubleValue(), end = point.get(1).doubleValue();
+        Json.require(previousEnd <= start && start < end && end <= elapsed, "回放片段时间重叠或越界。");
+        String frame = point.get(2).textValue();
+        Json.require(within(frame,scope), "回放片段超出仿真范围。");
+        node(frame,point.get(3).textValue());
+        previousEnd = end;
+      }
+      if (track.has("mover")) checkMover(track.get("mover"),points,budget);
+    }
+  }
+
+  void checkResult(String selected, int seconds, JsonNode result) {
+    Json.fields(result,"scopes","warnings");
+    var warnings = result.path("warnings");
+    Json.require(warnings.isArray() && warnings.size() <= 1024, "仿真提示列表无效。");
+    for (var msg : warnings)
+      Json.require(msg.isTextual() && msg.textValue().length() <= 1024 && msg.textValue().chars().noneMatch(c -> c < 32),
+          "仿真提示无效。");
+    checkScopes(selected, seconds, result.path("scopes"), false);
+  }
+
+  void checkLiveScope(String selected, int seconds, JsonNode scope) {
+    // A whole-scene job visits one controller at a time. A live snapshot is not the final result.
+    checkScopes(selected, seconds, Json.M.createArrayNode().add(scope), true);
+  }
+
+  private void checkScopes(String selected, int seconds, JsonNode scopes, boolean partial) {
+    var remaining = new HashSet<>(controllers(selected));
+    Json.require(scopes.isArray() && (partial || scopes.size() == remaining.size()), "仿真结果范围与任务不一致。");
+    var budget = new ResultBudget();
+    Set<List<String>> outputs = new HashSet<>();
+    for (var scope : scopes) {
+      Json.fields(scope,"frameId","seconds","outputs","replay","dynamics");
+      String id = identifier(scope,"frameId");
+      Json.require(remaining.remove(id), "事件控制器重复或超出任务范围。");
+      var elapsed = scope.path("seconds");
+      Json.require(elapsed.isNumber() && elapsed.doubleValue() >= 0 && elapsed.doubleValue() <= seconds,
+          "仿真实际时长不在任务范围内。");
+      var allowed = Set.of("all".equals(selected) ? id : selected);
+      if (scope.has("replay"))
+        checkReplay(scope.get("replay"), allowed, elapsed.doubleValue(), budget);
+      if (scope.has("dynamics"))
+        checkDynamics(scope.get("dynamics"), allowed, elapsed.doubleValue(), budget);
+      Json.require(scope.path("outputs").isArray(), "出口列表无效。");
+      for (var output : scope.get("outputs")) {
+        Json.fields(output,"frameId","objectId","count");
+        String frame = identifier(output,"frameId"), object = identifier(output,"objectId");
+        Json.require(within(frame,allowed) && "Drain".equals(node(frame,object).path("type").asText()),
+            "结果包含未识别的出口或超出仿真范围。");
+        Json.require(outputs.add(List.of(frame,object)), "重复的出口记录。");
+        Json.integer(output,"count",0,9_007_199_254_740_991L);
+      }
+    }
+  }
+}

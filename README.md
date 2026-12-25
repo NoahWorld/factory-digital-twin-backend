@@ -1,5 +1,21 @@
 # Java 后端：本地运行与交付边界
 
+## SMT / Plant 独立项目和仿真
+
+`integrated_Plant` 分支中，每份 SPP 可直接建成独立项目。Flyway V13 把 V12 的每条产线迁为独立项目，并保留原成员、版本、来源文件和只读预览。迁移不会自动启动仿真，普通 3D 项目和匿名发布看不到这些材料。模型来自用户，可能包含可执行逻辑，必须使用专用的隔离 Windows 节点，限制文件访问和外联。Java 只校验请求、保存版本和分派任务。
+
+- Java API 和受信任的解析节点分别通过环境注入同一随机 `TWIN_PLANT_WORKER_TOKEN`（至少 32 个可打印 ASCII 字符，不含空格）。没有有效密钥时节点接口不可用，上传可排队，解析需等待可用节点。密钥授予领取全平台解析任务的权限，不能下发浏览器、写进源码或放入 URL。
+- 解析节点使用 `TWIN_PLANT_API` 指向 Java 根地址，`TWIN_PLANT_ORIGIN` 必须精确匹配 `ALLOWED_ORIGINS`。非本机连接使用 HTTPS。所有写操作都检查 Origin，必须提供 Content-Length。代理需分别允许 101 MiB 的表单请求、200 MiB 的模型上传和 16 MiB 的解析清单。
+- 项目需要登录和三维模块授权。创建还需账号有新建权限，写入要求项目编辑权限，删除要求所有者角色和账号删除权限。平台管理员可管理本租户的所有项目。
+- `GET /api/v1/plant-projects` 读取项目列表，`POST` 上传包含 `name`、`file` 的表单。追加 `/{id}` 获取详情和历史或删除项目，`?version=N` 指定版本。追加 `/{id}/versions` 上传新版本，`/{id}/retry` 重试最新失败版本。详情里的 `project.acceptsTopology=true` 表示后端支持读取二维线路。最新版本解析成功，但所有框架均缺少控制器标记（V12）或均缺少 `topology` 时，编辑者可主动调用 retry，由服务端复制已保存的源文件为新版本重新识别，旧版及计算记录保留。GLB 仅通过 `/{id}/versions/{version}/frames/{frame}/model.glb` 鉴权读取。
+- `POST /api/v1/plant-projects/{id}/runs` 接收 `version`、`frameId`、`seconds` 和 `changes`。仅允许已解析版本，时长为 1 到 86400 秒。空变更数组表示基线，最多修改 500 个已读取的标准数值参数。旧版解析时的 editable 标记不再限制试算，缺失的参数、分布和其他非数值字段保持只读。写入由解析节点在模型副本中复核。单个变更包含 `frameId`、`objectId`、`key` 和数值 `value`。白名单仅包括非负的 ProcTime、SetupTime、Interval，正整数 Capacity、Number，正数 Speed、Length，各项不超过 1000000。Number 仅对 Source 开放，也可设为 -1 表示不限数量。GET 同一路径可按版本查看最近 100 次配置，追加 `/{runId}` 获取单次完整结果。
+- 全部框架用 `all` 标识，逐个独立根控制器报告。选定子框架时使用其自身或最近的祖先事件控制器，参数与 Drain 出口结果均限所选子树。没有出口时保留空数组，不将各范围重复相加。
+- 上传接受 OLE 格式的 SPP，单件上限 100 MiB。先检查扩展名和签名，实际可读性由隔离解析节点判定。每租户最多 10 个活动任务，每个项目同时只解析一个版本。每版本最多 256 个框架、100000 个对象、自包含 GLB 总计 500 MiB。只有解析清单与上传文件一致的版本才能完成，未生成模型的框架通过 `hasModel=false` 表示。
+- 节点向 `/api/v1/plant-worker/claim` 发送 POST，正文使用 `{"runs":true}`，旧节点不会领取任务。解析完成提交 `frames`，框架直接含有事件控制器时设 `controller=true`，子框架用 `parentId` 指向父级。计算任务的 `kind` 为 `run`，完成提交 `result`，其内含每个控制器的 `scopes` 和 `warnings`。所有节点接口均要求 `X-Plant-Worker`，领取后额外要求 `X-Plant-Lease`。按任务 ID 使用 `source`、`heartbeat`、`frames/{frame}`、`complete` 和 `fail`。租约有效两分钟，建议每 20 秒发送心跳。租约连续过期三次后任务失败。删除会使当前租约失效，私有文件由后台清理，失败会自动重试。
+- 只有解析任务的 `job.acceptsTopology=true` 时，解析节点才随各框架提交可选的 `topology`。例如 `{"nodes":[{"id":"n1","x":10,"y":8},{"id":"n2","x":16,"y":8}],"edges":[{"from":"n1","to":"n2"}]}`。节点 ID 在本框架的 `objects` 中唯一存在，坐标是 Plant 的二维位置。每条有向边连接本框架中两个已列出的节点，同向边不重复。每框架最多 50000 个二维节点，整份清单最多 100000 条边。空数组表示没有可展示的数据，省略 `topology` 表示该框架没有提供二维线路信息。该数据只供显示，计算任务不附带线路图。
+- 解析任务返回 `job.acceptsLabels=true` 时，节点可在 `objects[]` 内附上 Plant 的 `label`。标签去除首尾空格后长度为 1 至 256 个 UTF-16 单元，空标签省略。项目详情保留原始 `name` 和可选标签，旧版本无需迁移。标签只用于展示和搜索，允许重名，计算任务不附带标签。
+- 后端验证可运行 `mvn -B -Dtest=PlantProjectsTest test`。此组测试无需 Plant，完整联调还需 PostgreSQL、私有 S3 存储和运行中的解析节点。
+
 ## 2026-10-13：照片 / 视频写实重建
 
 **当前开放状态（2026-10-14）：服务器暂不具备 GPU 重建条件，平台前端已暂时隐藏写实漫游入口与介绍。本仓库保留 API、任务数据和工作程序；以下内容说明保留的实现，恢复公开入口前须完成目标 GPU 部署与真实素材验收。**
