@@ -9,6 +9,39 @@ import org.junit.jupiter.api.Test;
 class ContractTest {
   final Contracts c = new Contracts();
 
+  @Test
+  void canvasAcceptsIndustrialAndLegacyIconsButOnlyTitlesCanOmitOne() {
+    var props = Json.obj("iconSize", 48, "iconColor", "#55d8ff", "strokeWidth", 1.8, "rotation", 0, "opacity", 1);
+    var node = Json.obj("id", "icon-1", "type", "vector-icon", "x", 0, "y", 0,
+        "width", 72, "height", 72, "zIndex", 0, "resourceRefs", List.of(),
+        "dataBindingRefs", List.of(), "props", props);
+    var patch = Json.obj("expectedRevision", 0, "deleteNodeIds", List.of(), "upsertNodes", List.of(node));
+    var icon = (com.fasterxml.jackson.databind.node.ObjectNode) patch.at("/upsertNodes/0/props");
+    for (String id : List.of("factory", "process-pump", "smt-stencil-printer", "smt-elec-mlcc",
+        "smt-qa-reflow", "smt-log-mag-loader")) {
+      icon.put("icon", id);
+      c.validate("CanvasPatch", patch);
+      c.canvasNode(patch.at("/upsertNodes/0"));
+    }
+    icon.put("icon", "none");
+    assertThrows(ApiException.class, () -> c.validate("CanvasPatch", patch));
+    icon.put("icon", "smt-unlisted");
+    var error = assertThrows(ApiException.class, () -> c.validate("CanvasPatch", patch));
+    assertTrue(error.getMessage().contains("props.icon"));
+    assertTrue(error.getMessage().length() < 200);
+
+    var definitions = c.root.path("definitions");
+    var standalone = definitions.at("/VectorIconProps/properties/icon/enum");
+    var titles = definitions.at("/CardTitleProps/properties/icon/enum");
+    var ids = new java.util.HashSet<String>();
+    standalone.forEach(value -> ids.add(value.asText()));
+    assertTrue(ids.stream().filter(id -> id.startsWith("smt-")).count() >= 500);
+    assertTrue(ids.add("none"));
+    var titleIds = new java.util.HashSet<String>();
+    titles.forEach(value -> titleIds.add(value.asText()));
+    assertEquals(ids, titleIds);
+  }
+
   private static com.fasterxml.jackson.databind.node.ObjectNode modelPatch() {
     return Json.obj(
         "expectedRevision", 0, "deleteNodeIds", List.of(), "upsertNodes", List.of(

@@ -48,7 +48,10 @@ public class Contracts {
     if (!errors.isEmpty()) {
       String message =
           errors.stream()
-              .map(ValidationMessage::getMessage)
+              // Do not return hundreds of allowed icon IDs in a single field error.
+              .map(error -> "enum".equals(error.getType()) && error.getInstanceLocation().toString().endsWith(".icon")
+                  ? error.getInstanceLocation() + ": Unknown local icon ID."
+                  : error.getMessage())
               .distinct()
               .sorted()
               .limit(5)
