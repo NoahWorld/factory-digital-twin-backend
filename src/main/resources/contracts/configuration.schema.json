@@ -563,10 +563,10 @@
         "direction": {
           "anyOf": [
             {
-              "const": "forward"
+              "const": "reverse"
             },
             {
-              "const": "reverse"
+              "const": "forward"
             }
           ]
         },
@@ -705,6 +705,780 @@
     "CanvasNodeType": {
       "anyOf": [
         {
+          "const": "orthogonal-link"
+        },
+        {
+          "const": "bezier-link"
+        },
+        {
+          "const": "fork-link"
+        },
+        {
+          "const": "join-link"
+        },
+        {
+          "const": "bus-link"
+        },
+        {
+          "const": "return-link"
+        },
+        {
+          "const": "measure-link"
+        },
+        {
+          "const": "overpass-link"
+        },
+        {
+          "const": "terminator-node"
+        },
+        {
+          "const": "storage-node"
+        },
+        {
+          "const": "document-node"
+        },
+        {
+          "const": "star-five"
+        },
+        {
+          "const": "regular-polygon"
+        },
+        {
+          "const": "radial-sector"
+        },
+        {
+          "const": "radial-arc"
+        },
+        {
+          "const": "annulus"
+        },
+        {
+          "const": "slanted-box"
+        },
+        {
+          "const": "gear-wheel"
+        },
+        {
+          "const": "plus-cross"
+        },
+        {
+          "const": "lunar-phase"
+        },
+        {
+          "const": "water-drop"
+        },
+        {
+          "const": "title-wings"
+        },
+        {
+          "const": "ribbon-tag"
+        },
+        {
+          "const": "side-spine"
+        },
+        {
+          "const": "chapter-rail"
+        },
+        {
+          "const": "comet-frame"
+        },
+        {
+          "const": "beacon-pin"
+        },
+        {
+          "const": "orbit-base"
+        },
+        {
+          "const": "hazard-band"
+        },
+        {
+          "const": "aurora-mist"
+        },
+        {
+          "const": "contour-field"
+        },
+        {
+          "const": "honeycomb-field"
+        },
+        {
+          "const": "orbit-links"
+        },
+        {
+          "const": "crown-beam"
+        },
+        {
+          "const": "tab-index"
+        },
+        {
+          "const": "bracket-pair"
+        },
+        {
+          "const": "calibration-frame"
+        },
+        {
+          "const": "target-lock"
+        },
+        {
+          "const": "callout-elbow"
+        },
+        {
+          "const": "digital-rain"
+        },
+        {
+          "const": "prism-field"
+        },
+        {
+          "const": "bubble-lift"
+        },
+        {
+          "const": "triangle"
+        },
+        {
+          "const": "diamond"
+        },
+        {
+          "const": "hexagon"
+        },
+        {
+          "const": "trapezoid"
+        },
+        {
+          "const": "block-arrow"
+        },
+        {
+          "const": "ellipse"
+        },
+        {
+          "const": "light-divider"
+        },
+        {
+          "const": "focus-corners"
+        },
+        {
+          "const": "pulse-marker"
+        },
+        {
+          "const": "wave-bars"
+        },
+        {
+          "const": "solder-printer"
+        },
+        {
+          "const": "solder-placer"
+        },
+        {
+          "const": "solder-inserter"
+        },
+        {
+          "const": "solder-wave"
+        },
+        {
+          "const": "assembly-screwdriver"
+        },
+        {
+          "const": "assembly-servo-press"
+        },
+        {
+          "const": "assembly-burn-in"
+        },
+        {
+          "const": "assembly-test-cabinet"
+        },
+        {
+          "const": "transport-agv"
+        },
+        {
+          "const": "transport-charger"
+        },
+        {
+          "const": "transport-buffer"
+        },
+        {
+          "const": "transport-lift"
+        },
+        {
+          "const": "smt-loader"
+        },
+        {
+          "const": "smt-spi"
+        },
+        {
+          "const": "smt-reflow"
+        },
+        {
+          "const": "smt-aoi"
+        },
+        {
+          "const": "smt-laser"
+        },
+        {
+          "const": "smt-unloader"
+        },
+        {
+          "const": "tht-selective"
+        },
+        {
+          "const": "tht-cutter"
+        },
+        {
+          "const": "tht-flux"
+        },
+        {
+          "const": "tht-preheater"
+        },
+        {
+          "const": "assembly-dispenser"
+        },
+        {
+          "const": "assembly-welder"
+        },
+        {
+          "const": "assembly-labeler"
+        },
+        {
+          "const": "assembly-packer"
+        },
+        {
+          "const": "server-flasher"
+        },
+        {
+          "const": "image"
+        },
+        {
+          "const": "server-power"
+        },
+        {
+          "const": "server-airflow"
+        },
+        {
+          "const": "agv-lifter"
+        },
+        {
+          "const": "agv-forklift"
+        },
+        {
+          "const": "agv-dock"
+        },
+        {
+          "const": "agv-swap"
+        },
+        {
+          "const": "transfer-cache"
+        },
+        {
+          "const": "transfer-shuttle"
+        },
+        {
+          "const": "transfer-turner"
+        },
+        {
+          "const": "convey-belt"
+        },
+        {
+          "const": "convey-rollers"
+        },
+        {
+          "const": "convey-diverter"
+        },
+        {
+          "const": "convey-stop"
+        },
+        {
+          "const": "convey-index"
+        },
+        {
+          "const": "convey-chute"
+        },
+        {
+          "const": "convey-chain"
+        },
+        {
+          "const": "convey-scan"
+        },
+        {
+          "const": "fluid-tank"
+        },
+        {
+          "const": "fluid-pump"
+        },
+        {
+          "const": "fluid-valve"
+        },
+        {
+          "const": "fluid-filter"
+        },
+        {
+          "const": "fluid-mixer"
+        },
+        {
+          "const": "fluid-exchanger"
+        },
+        {
+          "const": "fluid-tower"
+        },
+        {
+          "const": "fluid-compressor"
+        },
+        {
+          "const": "act-stack-light"
+        },
+        {
+          "const": "act-cylinder"
+        },
+        {
+          "const": "act-gripper"
+        },
+        {
+          "const": "act-servo-joint"
+        },
+        {
+          "const": "act-vacuum-cup"
+        },
+        {
+          "const": "act-tape-reel"
+        },
+        {
+          "const": "act-photoeye"
+        },
+        {
+          "const": "act-vision-camera"
+        },
+        {
+          "const": "stock-rack"
+        },
+        {
+          "const": "stock-pallet"
+        },
+        {
+          "const": "stock-hopper"
+        },
+        {
+          "const": "stock-scale"
+        },
+        {
+          "const": "meter-pressure"
+        },
+        {
+          "const": "meter-phases"
+        },
+        {
+          "const": "meter-loop"
+        },
+        {
+          "const": "meter-encoder"
+        },
+        {
+          "const": "convey-weigher"
+        },
+        {
+          "const": "convey-merger"
+        },
+        {
+          "const": "fluid-boiler"
+        },
+        {
+          "const": "fluid-blower"
+        },
+        {
+          "const": "act-motor"
+        },
+        {
+          "const": "act-inverter"
+        },
+        {
+          "const": "act-gate"
+        },
+        {
+          "const": "stock-silo"
+        },
+        {
+          "const": "stock-crane"
+        },
+        {
+          "const": "meter-watt"
+        },
+        {
+          "const": "meter-thermocouple"
+        },
+        {
+          "const": "meter-flow"
+        },
+        {
+          "const": "pareto-chart"
+        },
+        {
+          "const": "individual-control"
+        },
+        {
+          "const": "agreement-chart"
+        },
+        {
+          "const": "linear-fit"
+        },
+        {
+          "const": "step-cdf"
+        },
+        {
+          "const": "violin-plot"
+        },
+        {
+          "const": "forest-plot"
+        },
+        {
+          "const": "lorenz-curve"
+        },
+        {
+          "const": "size-bubbles"
+        },
+        {
+          "const": "hierarchy-sun"
+        },
+        {
+          "const": "area-tree"
+        },
+        {
+          "const": "flow-sankey"
+        },
+        {
+          "const": "rank-bump"
+        },
+        {
+          "const": "ohlc-candle"
+        },
+        {
+          "const": "state-ribbon"
+        },
+        {
+          "const": "parallel-axes"
+        },
+        {
+          "const": "stream-bands"
+        },
+        {
+          "const": "likert-balance"
+        },
+        {
+          "const": "day-intensity"
+        },
+        {
+          "const": "arc-network"
+        },
+        {
+          "const": "population-pyramid"
+        },
+        {
+          "const": "paired-quantile"
+        },
+        {
+          "const": "polar-rose"
+        },
+        {
+          "const": "change-dumbbell"
+        },
+        {
+          "const": "digit-counter"
+        },
+        {
+          "const": "liquid-level"
+        },
+        {
+          "const": "needle-gauge"
+        },
+        {
+          "const": "battery-grid"
+        },
+        {
+          "const": "target-bullet"
+        },
+        {
+          "const": "temperature-column"
+        },
+        {
+          "const": "waffle-share"
+        },
+        {
+          "const": "tiny-trends"
+        },
+        {
+          "const": "attendance-pictogram"
+        },
+        {
+          "const": "rating-spread"
+        },
+        {
+          "const": "elapsed-total"
+        },
+        {
+          "const": "weighted-tags"
+        },
+        {
+          "const": "net-balance"
+        },
+        {
+          "const": "ean-label"
+        },
+        {
+          "const": "bit-panel"
+        },
+        {
+          "const": "scatter-plot"
+        },
+        {
+          "const": "matrix-heatmap"
+        },
+        {
+          "const": "distribution-box"
+        },
+        {
+          "const": "histogram"
+        },
+        {
+          "const": "waterfall"
+        },
+        {
+          "const": "conversion-funnel"
+        },
+        {
+          "const": "agenda-calendar"
+        },
+        {
+          "const": "task-gantt"
+        },
+        {
+          "const": "task-board"
+        },
+        {
+          "const": "pivot-table"
+        },
+        {
+          "const": "tree-table"
+        },
+        {
+          "const": "fold-panels"
+        },
+        {
+          "const": "step-guide"
+        },
+        {
+          "const": "transfer-list"
+        },
+        {
+          "const": "checklist"
+        },
+        {
+          "const": "seat-map"
+        },
+        {
+          "const": "text-entry"
+        },
+        {
+          "const": "quantity-stepper"
+        },
+        {
+          "const": "tuning-slider"
+        },
+        {
+          "const": "star-review"
+        },
+        {
+          "const": "bulletin-roll"
+        },
+        {
+          "const": "text-diff"
+        },
+        {
+          "const": "task-countdown"
+        },
+        {
+          "const": "unit-converter"
+        },
+        {
+          "const": "code-lookup"
+        },
+        {
+          "const": "phrase-builder"
+        },
+        {
+          "const": "quiz-card"
+        },
+        {
+          "const": "lap-watch"
+        },
+        {
+          "const": "branch-picker"
+        },
+        {
+          "const": "shift-clock"
+        },
+        {
+          "const": "cascade-picker"
+        },
+        {
+          "const": "facet-picker"
+        },
+        {
+          "const": "duplicate-check"
+        },
+        {
+          "const": "period-picker"
+        },
+        {
+          "const": "rank-picker"
+        },
+        {
+          "const": "nearest-match"
+        },
+        {
+          "const": "limit-picker"
+        },
+        {
+          "const": "matrix-lookup"
+        },
+        {
+          "const": "priority-order"
+        },
+        {
+          "const": "service-desk"
+        },
+        {
+          "const": "approval-chain"
+        },
+        {
+          "const": "stock-replenish"
+        },
+        {
+          "const": "duty-roster"
+        },
+        {
+          "const": "option-vote"
+        },
+        {
+          "const": "budget-ledger"
+        },
+        {
+          "const": "staff-index"
+        },
+        {
+          "const": "receipt-check"
+        },
+        {
+          "const": "risk-log"
+        },
+        {
+          "const": "decision-grid"
+        },
+        {
+          "const": "expiry-list"
+        },
+        {
+          "const": "tile-panel"
+        },
+        {
+          "const": "story-deck"
+        },
+        {
+          "const": "popup-panel"
+        },
+        {
+          "const": "directory-panel"
+        },
+        {
+          "const": "split-panel"
+        },
+        {
+          "const": "hotspot-panel"
+        },
+        {
+          "const": "masonry-panel"
+        },
+        {
+          "const": "page-spread"
+        },
+        {
+          "const": "radial-panel"
+        },
+        {
+          "const": "drawer-panel"
+        },
+        {
+          "const": "plant-zones"
+        },
+        {
+          "const": "route-migration"
+        },
+        {
+          "const": "trail-replay"
+        },
+        {
+          "const": "site-bubbles"
+        },
+        {
+          "const": "field-density"
+        },
+        {
+          "const": "geo-fence"
+        },
+        {
+          "const": "site-topology"
+        },
+        {
+          "const": "service-zones"
+        },
+        {
+          "const": "flow-vector"
+        },
+        {
+          "const": "floor-plan"
+        },
+        {
+          "const": "oee-breakdown"
+        },
+        {
+          "const": "plan-progress"
+        },
+        {
+          "const": "takt-check"
+        },
+        {
+          "const": "uptime-split"
+        },
+        {
+          "const": "first-pass"
+        },
+        {
+          "const": "defect-causes"
+        },
+        {
+          "const": "stop-loss"
+        },
+        {
+          "const": "station-wip"
+        },
+        {
+          "const": "line-constraint"
+        },
+        {
+          "const": "unit-energy"
+        },
+        {
+          "const": "lot-history"
+        },
+        {
+          "const": "shift-compare"
+        },
+        {
+          "const": "keyword-filter"
+        },
+        {
+          "const": "category-tabs"
+        },
+        {
+          "const": "date-filter"
+        },
+        {
+          "const": "number-filter"
+        },
+        {
           "const": "card-title"
         },
         {
@@ -804,9 +1578,6 @@
           "const": "text-link"
         },
         {
-          "const": "image"
-        },
-        {
           "const": "carousel"
         },
         {
@@ -840,6 +1611,157 @@
           "const": "process-pipe"
         }
       ]
+    },
+    "ShapeProps": {
+      "type": "object",
+      "properties": {
+        "fillColor": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "borderColor": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "borderWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "borderRadius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "const": "right"
+            },
+            {
+              "const": "left"
+            },
+            {
+              "const": "up"
+            },
+            {
+              "const": "down"
+            }
+          ]
+        },
+        "ratio": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 10,
+              "maximum": 90
+            }
+          ]
+        },
+        "outlineOnly": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      },
+      "required": [
+        "fillColor",
+        "borderColor",
+        "borderWidth",
+        "borderRadius",
+        "opacity"
+      ],
+      "additionalProperties": false
+    },
+    "MachineProps": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 1,
+          "pattern": "^(?![\\u0009-\\u000d\\u0020\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff]*$)[^\\u0000-\\u001f\\u007f]+(?![\\s\\S])"
+        },
+        "accentColor": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "display": {
+          "anyOf": [
+            {
+              "const": "symbol"
+            },
+            {
+              "const": "panel"
+            },
+            {
+              "const": "graphic"
+            }
+          ]
+        },
+        "rotation": {
+          "anyOf": [
+            {
+              "const": 0
+            },
+            {
+              "const": 180
+            },
+            {
+              "const": 90
+            },
+            {
+              "const": 270
+            }
+          ]
+        },
+        "stretch": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "motion": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "maxProperties": 100
+        }
+      },
+      "required": [
+        "title",
+        "accentColor",
+        "display",
+        "motion",
+        "values"
+      ],
+      "additionalProperties": false
     },
     "PipeMedia": {
       "type": "object",
@@ -1009,13 +1931,13 @@
         "port": {
           "anyOf": [
             {
-              "const": "top"
+              "const": "right"
             },
             {
               "const": "left"
             },
             {
-              "const": "right"
+              "const": "top"
             },
             {
               "const": "bottom"
@@ -1173,19 +2095,19 @@
         "arrowOrientation": {
           "anyOf": [
             {
-              "const": "left"
-            },
-            {
               "const": "right"
             },
             {
-              "const": "auto"
+              "const": "left"
             },
             {
               "const": "up"
             },
             {
               "const": "down"
+            },
+            {
+              "const": "auto"
             }
           ]
         },
@@ -1221,10 +2143,10 @@
         "direction": {
           "anyOf": [
             {
-              "const": "forward"
+              "const": "reverse"
             },
             {
-              "const": "reverse"
+              "const": "forward"
             }
           ]
         },
@@ -1245,6 +2167,54 @@
         "flowing",
         "direction",
         "speed"
+      ],
+      "additionalProperties": false
+    },
+    "WidgetProps": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 48,
+          "minLength": 1,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*(?![\\s\\S])"
+        },
+        "accentColor": {
+          "type": "string",
+          "maxLength": 8192,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*(?![\\s\\S])"
+            }
+          },
+          "maxItems": 100
+        },
+        "group": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*(?![\\s\\S])"
+        },
+        "column": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        }
+      },
+      "required": [
+        "title",
+        "accentColor",
+        "rows",
+        "group",
+        "column"
       ],
       "additionalProperties": false
     },
@@ -2464,10 +3434,10 @@
         "align": {
           "anyOf": [
             {
-              "const": "left"
+              "const": "right"
             },
             {
-              "const": "right"
+              "const": "left"
             },
             {
               "const": "center"
@@ -2557,36 +3527,6 @@
       ],
       "additionalProperties": false
     },
-    "ShapeProps": {
-      "type": "object",
-      "properties": {
-        "fillColor": {
-          "type": "string",
-          "maxLength": 8192
-        },
-        "borderColor": {
-          "type": "string",
-          "maxLength": 8192
-        },
-        "borderWidth": {
-          "type": "number"
-        },
-        "borderRadius": {
-          "type": "number"
-        },
-        "opacity": {
-          "type": "number"
-        }
-      },
-      "required": [
-        "fillColor",
-        "borderColor",
-        "borderWidth",
-        "borderRadius",
-        "opacity"
-      ],
-      "additionalProperties": false
-    },
     "DecorationProps": {
       "type": "object",
       "properties": {
@@ -2615,15 +3555,17 @@
           "maxLength": 8192
         },
         "opacity": {
-          "type": "number"
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1
         },
         "align": {
           "anyOf": [
             {
-              "const": "left"
+              "const": "right"
             },
             {
-              "const": "right"
+              "const": "left"
             },
             {
               "const": "center"
@@ -2960,13 +3902,13 @@
     "DashboardTone": {
       "anyOf": [
         {
+          "const": "danger"
+        },
+        {
           "const": "normal"
         },
         {
           "const": "warning"
-        },
-        {
-          "const": "danger"
         },
         {
           "const": "offline"
@@ -3396,10 +4338,10 @@
         "align": {
           "anyOf": [
             {
-              "const": "left"
+              "const": "right"
             },
             {
-              "const": "right"
+              "const": "left"
             },
             {
               "const": "center"
@@ -3477,10 +4419,10 @@
         "align": {
           "anyOf": [
             {
-              "const": "left"
+              "const": "right"
             },
             {
-              "const": "right"
+              "const": "left"
             },
             {
               "const": "center"
@@ -3540,13 +4482,13 @@
         "fit": {
           "anyOf": [
             {
+              "const": "fill"
+            },
+            {
               "const": "contain"
             },
             {
               "const": "cover"
-            },
-            {
-              "const": "fill"
             }
           ]
         },
@@ -3581,13 +4523,13 @@
         "fit": {
           "anyOf": [
             {
+              "const": "fill"
+            },
+            {
               "const": "contain"
             },
             {
               "const": "cover"
-            },
-            {
-              "const": "fill"
             }
           ]
         },
@@ -4549,7 +5491,34 @@
               "type": {
                 "enum": [
                   "rectangle",
-                  "circle"
+                  "circle",
+                  "star-five",
+                  "regular-polygon",
+                  "radial-sector",
+                  "radial-arc",
+                  "annulus",
+                  "slanted-box",
+                  "gear-wheel",
+                  "plus-cross",
+                  "lunar-phase",
+                  "water-drop",
+                  "orthogonal-link",
+                  "bezier-link",
+                  "fork-link",
+                  "join-link",
+                  "bus-link",
+                  "return-link",
+                  "measure-link",
+                  "overpass-link",
+                  "terminator-node",
+                  "storage-node",
+                  "document-node",
+                  "triangle",
+                  "diamond",
+                  "hexagon",
+                  "trapezoid",
+                  "block-arrow",
+                  "ellipse"
                 ]
               }
             }
@@ -4581,7 +5550,32 @@
                   "circuit-pulse",
                   "energy-core",
                   "industrial-flow",
-                  "scan-grid"
+                  "scan-grid",
+                  "crown-beam",
+                  "tab-index",
+                  "bracket-pair",
+                  "calibration-frame",
+                  "target-lock",
+                  "callout-elbow",
+                  "digital-rain",
+                  "prism-field",
+                  "bubble-lift",
+                  "title-wings",
+                  "ribbon-tag",
+                  "side-spine",
+                  "chapter-rail",
+                  "comet-frame",
+                  "beacon-pin",
+                  "orbit-base",
+                  "hazard-band",
+                  "aurora-mist",
+                  "contour-field",
+                  "honeycomb-field",
+                  "orbit-links",
+                  "light-divider",
+                  "focus-corners",
+                  "pulse-marker",
+                  "wave-bars"
                 ]
               }
             }
@@ -5122,6 +6116,251 @@
         {
           "if": {
             "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "solder-printer",
+                  "solder-placer",
+                  "solder-inserter",
+                  "solder-wave",
+                  "assembly-screwdriver",
+                  "assembly-servo-press",
+                  "assembly-burn-in",
+                  "assembly-test-cabinet",
+                  "transport-agv",
+                  "transport-charger",
+                  "transport-buffer",
+                  "transport-lift",
+                  "smt-loader",
+                  "smt-spi",
+                  "smt-reflow",
+                  "smt-aoi",
+                  "smt-laser",
+                  "smt-unloader",
+                  "tht-selective",
+                  "tht-cutter",
+                  "tht-flux",
+                  "tht-preheater",
+                  "assembly-dispenser",
+                  "assembly-welder",
+                  "assembly-labeler",
+                  "assembly-packer",
+                  "server-flasher",
+                  "server-power",
+                  "server-airflow",
+                  "agv-lifter",
+                  "agv-forklift",
+                  "agv-dock",
+                  "agv-swap",
+                  "transfer-cache",
+                  "transfer-shuttle",
+                  "transfer-turner",
+                  "convey-belt",
+                  "convey-rollers",
+                  "convey-diverter",
+                  "convey-stop",
+                  "convey-index",
+                  "convey-chute",
+                  "convey-chain",
+                  "convey-scan",
+                  "fluid-tank",
+                  "fluid-pump",
+                  "fluid-valve",
+                  "fluid-filter",
+                  "fluid-mixer",
+                  "fluid-exchanger",
+                  "fluid-tower",
+                  "fluid-compressor",
+                  "act-stack-light",
+                  "act-cylinder",
+                  "act-gripper",
+                  "act-servo-joint",
+                  "act-vacuum-cup",
+                  "act-tape-reel",
+                  "act-photoeye",
+                  "act-vision-camera",
+                  "stock-rack",
+                  "stock-pallet",
+                  "stock-hopper",
+                  "stock-scale",
+                  "meter-pressure",
+                  "meter-phases",
+                  "meter-loop",
+                  "meter-encoder",
+                  "convey-weigher",
+                  "convey-merger",
+                  "fluid-boiler",
+                  "fluid-blower",
+                  "act-motor",
+                  "act-inverter",
+                  "act-gate",
+                  "stock-silo",
+                  "stock-crane",
+                  "meter-watt",
+                  "meter-thermocouple",
+                  "meter-flow"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/definitions/MachineProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "scatter-plot",
+                  "matrix-heatmap",
+                  "distribution-box",
+                  "histogram",
+                  "waterfall",
+                  "conversion-funnel",
+                  "agenda-calendar",
+                  "task-gantt",
+                  "task-board",
+                  "pivot-table",
+                  "tree-table",
+                  "fold-panels",
+                  "step-guide",
+                  "transfer-list",
+                  "checklist",
+                  "seat-map",
+                  "keyword-filter",
+                  "category-tabs",
+                  "date-filter",
+                  "number-filter",
+                  "pareto-chart",
+                  "individual-control",
+                  "agreement-chart",
+                  "linear-fit",
+                  "step-cdf",
+                  "violin-plot",
+                  "forest-plot",
+                  "lorenz-curve",
+                  "size-bubbles",
+                  "hierarchy-sun",
+                  "area-tree",
+                  "flow-sankey",
+                  "rank-bump",
+                  "ohlc-candle",
+                  "state-ribbon",
+                  "parallel-axes",
+                  "stream-bands",
+                  "likert-balance",
+                  "day-intensity",
+                  "arc-network",
+                  "population-pyramid",
+                  "paired-quantile",
+                  "polar-rose",
+                  "change-dumbbell",
+                  "digit-counter",
+                  "liquid-level",
+                  "needle-gauge",
+                  "battery-grid",
+                  "target-bullet",
+                  "temperature-column",
+                  "waffle-share",
+                  "tiny-trends",
+                  "attendance-pictogram",
+                  "rating-spread",
+                  "elapsed-total",
+                  "weighted-tags",
+                  "net-balance",
+                  "ean-label",
+                  "bit-panel",
+                  "text-entry",
+                  "quantity-stepper",
+                  "tuning-slider",
+                  "star-review",
+                  "bulletin-roll",
+                  "text-diff",
+                  "task-countdown",
+                  "unit-converter",
+                  "code-lookup",
+                  "phrase-builder",
+                  "quiz-card",
+                  "lap-watch",
+                  "branch-picker",
+                  "shift-clock",
+                  "cascade-picker",
+                  "facet-picker",
+                  "duplicate-check",
+                  "period-picker",
+                  "rank-picker",
+                  "nearest-match",
+                  "limit-picker",
+                  "matrix-lookup",
+                  "priority-order",
+                  "service-desk",
+                  "approval-chain",
+                  "stock-replenish",
+                  "duty-roster",
+                  "option-vote",
+                  "budget-ledger",
+                  "staff-index",
+                  "receipt-check",
+                  "risk-log",
+                  "decision-grid",
+                  "expiry-list",
+                  "tile-panel",
+                  "story-deck",
+                  "popup-panel",
+                  "directory-panel",
+                  "split-panel",
+                  "hotspot-panel",
+                  "masonry-panel",
+                  "page-spread",
+                  "radial-panel",
+                  "drawer-panel",
+                  "plant-zones",
+                  "route-migration",
+                  "trail-replay",
+                  "site-bubbles",
+                  "field-density",
+                  "geo-fence",
+                  "site-topology",
+                  "service-zones",
+                  "flow-vector",
+                  "floor-plan",
+                  "oee-breakdown",
+                  "plan-progress",
+                  "takt-check",
+                  "uptime-split",
+                  "first-pass",
+                  "defect-causes",
+                  "stop-loss",
+                  "station-wip",
+                  "line-constraint",
+                  "unit-energy",
+                  "lot-history",
+                  "shift-compare"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/definitions/WidgetProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
               "iotBinding"
             ]
           },
@@ -5131,7 +6370,87 @@
                 "enum": [
                   "plain-text",
                   "metric-card",
-                  "radial-gauge"
+                  "radial-gauge",
+                  "solder-printer",
+                  "solder-placer",
+                  "solder-inserter",
+                  "solder-wave",
+                  "assembly-screwdriver",
+                  "assembly-servo-press",
+                  "assembly-burn-in",
+                  "assembly-test-cabinet",
+                  "transport-agv",
+                  "transport-charger",
+                  "transport-buffer",
+                  "transport-lift",
+                  "smt-loader",
+                  "smt-spi",
+                  "smt-reflow",
+                  "smt-aoi",
+                  "smt-laser",
+                  "smt-unloader",
+                  "tht-selective",
+                  "tht-cutter",
+                  "tht-flux",
+                  "tht-preheater",
+                  "assembly-dispenser",
+                  "assembly-welder",
+                  "assembly-labeler",
+                  "assembly-packer",
+                  "server-flasher",
+                  "server-power",
+                  "server-airflow",
+                  "agv-lifter",
+                  "agv-forklift",
+                  "agv-dock",
+                  "agv-swap",
+                  "transfer-cache",
+                  "transfer-shuttle",
+                  "transfer-turner",
+                  "convey-belt",
+                  "convey-rollers",
+                  "convey-diverter",
+                  "convey-stop",
+                  "convey-index",
+                  "convey-chute",
+                  "convey-chain",
+                  "convey-scan",
+                  "fluid-tank",
+                  "fluid-pump",
+                  "fluid-valve",
+                  "fluid-filter",
+                  "fluid-mixer",
+                  "fluid-exchanger",
+                  "fluid-tower",
+                  "fluid-compressor",
+                  "act-stack-light",
+                  "act-cylinder",
+                  "act-gripper",
+                  "act-servo-joint",
+                  "act-vacuum-cup",
+                  "act-tape-reel",
+                  "act-photoeye",
+                  "act-vision-camera",
+                  "stock-rack",
+                  "stock-pallet",
+                  "stock-hopper",
+                  "stock-scale",
+                  "meter-pressure",
+                  "meter-phases",
+                  "meter-loop",
+                  "meter-encoder",
+                  "convey-weigher",
+                  "convey-merger",
+                  "fluid-boiler",
+                  "fluid-blower",
+                  "act-motor",
+                  "act-inverter",
+                  "act-gate",
+                  "stock-silo",
+                  "stock-crane",
+                  "meter-watt",
+                  "meter-thermocouple",
+                  "meter-flow"
                 ]
               }
             }
@@ -5145,7 +6464,89 @@
             ],
             "properties": {
               "type": {
-                "const": "radial-gauge"
+                "enum": [
+                  "radial-gauge",
+                  "solder-printer",
+                  "solder-placer",
+                  "solder-inserter",
+                  "solder-wave",
+                  "assembly-screwdriver",
+                  "assembly-servo-press",
+                  "assembly-burn-in",
+                  "assembly-test-cabinet",
+                  "transport-agv",
+                  "transport-charger",
+                  "transport-buffer",
+                  "transport-lift",
+                  "smt-loader",
+                  "smt-spi",
+                  "smt-reflow",
+                  "smt-aoi",
+                  "smt-laser",
+                  "smt-unloader",
+                  "tht-selective",
+                  "tht-cutter",
+                  "tht-flux",
+                  "tht-preheater",
+                  "assembly-dispenser",
+                  "assembly-welder",
+                  "assembly-labeler",
+                  "assembly-packer",
+                  "server-flasher",
+                  "server-power",
+                  "server-airflow",
+                  "agv-lifter",
+                  "agv-forklift",
+                  "agv-dock",
+                  "agv-swap",
+                  "transfer-cache",
+                  "transfer-shuttle",
+                  "transfer-turner",
+                  "convey-belt",
+                  "convey-rollers",
+                  "convey-diverter",
+                  "convey-stop",
+                  "convey-index",
+                  "convey-chute",
+                  "convey-chain",
+                  "convey-scan",
+                  "fluid-tank",
+                  "fluid-pump",
+                  "fluid-valve",
+                  "fluid-filter",
+                  "fluid-mixer",
+                  "fluid-exchanger",
+                  "fluid-tower",
+                  "fluid-compressor",
+                  "act-stack-light",
+                  "act-cylinder",
+                  "act-gripper",
+                  "act-servo-joint",
+                  "act-vacuum-cup",
+                  "act-tape-reel",
+                  "act-photoeye",
+                  "act-vision-camera",
+                  "stock-rack",
+                  "stock-pallet",
+                  "stock-hopper",
+                  "stock-scale",
+                  "meter-pressure",
+                  "meter-phases",
+                  "meter-loop",
+                  "meter-encoder",
+                  "convey-weigher",
+                  "convey-merger",
+                  "fluid-boiler",
+                  "fluid-blower",
+                  "act-motor",
+                  "act-inverter",
+                  "act-gate",
+                  "stock-silo",
+                  "stock-crane",
+                  "meter-watt",
+                  "meter-thermocouple",
+                  "meter-flow"
+                ]
               }
             }
           },
@@ -5982,10 +7383,10 @@
         "direction": {
           "anyOf": [
             {
-              "const": "forward"
+              "const": "reverse"
             },
             {
-              "const": "reverse"
+              "const": "forward"
             }
           ]
         },
@@ -7101,10 +8502,10 @@
         "severity": {
           "anyOf": [
             {
-              "const": "error"
+              "const": "warning"
             },
             {
-              "const": "warning"
+              "const": "error"
             }
           ]
         },

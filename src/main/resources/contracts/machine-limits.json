@@ -1,0 +1,1939 @@
+{
+  "solder-printer": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 5000,
+        "initial": 180
+      },
+      "stroke": {
+        "min": 1,
+        "max": 5000,
+        "initial": 300
+      },
+      "speed": {
+        "min": 0,
+        "max": 2000,
+        "initial": 60
+      }
+    },
+    "rules": []
+  },
+  "solder-placer": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 86400,
+        "initial": 24
+      },
+      "target": {
+        "min": 0.01,
+        "max": 86400,
+        "initial": 30
+      }
+    },
+    "rules": []
+  },
+  "solder-inserter": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100000,
+        "integer": true,
+        "initial": 18
+      },
+      "expected": {
+        "min": 1,
+        "max": 100000,
+        "integer": true,
+        "initial": 24
+      }
+    },
+    "rules": []
+  },
+  "solder-wave": {
+    "fields": {
+      "value": {
+        "min": -100,
+        "max": 1000,
+        "initial": 258
+      },
+      "low": {
+        "min": -100,
+        "max": 1000,
+        "initial": 245
+      },
+      "high": {
+        "min": -100,
+        "max": 1000,
+        "initial": 265
+      }
+    },
+    "rules": [
+      {
+        "left": "low",
+        "op": "<",
+        "right": "high",
+        "message": "锡槽温度下限须小于上限。"
+      }
+    ]
+  },
+  "assembly-screwdriver": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 1000,
+        "initial": 0.82
+      },
+      "low": {
+        "min": 0,
+        "max": 1000,
+        "initial": 0.7
+      },
+      "high": {
+        "min": 0,
+        "max": 1000,
+        "initial": 0.9
+      }
+    },
+    "rules": [
+      {
+        "left": "low",
+        "op": "<",
+        "right": "high",
+        "message": "扭矩下限必须小于上限。"
+      }
+    ]
+  },
+  "assembly-servo-press": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 1000,
+        "initial": 5.2
+      },
+      "depth": {
+        "min": 0,
+        "max": 500,
+        "initial": 10
+      },
+      "stiffness": {
+        "min": 0.001,
+        "max": 100,
+        "initial": 0.5
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 1000,
+        "initial": 0.4
+      }
+    },
+    "rules": []
+  },
+  "assembly-burn-in": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100000,
+        "initial": 320
+      },
+      "planned": {
+        "min": 1,
+        "max": 100000,
+        "initial": 480
+      },
+      "loaded": {
+        "min": 0,
+        "max": 16,
+        "integer": true,
+        "initial": 9
+      },
+      "slots": {
+        "min": 1,
+        "max": 16,
+        "integer": true,
+        "initial": 12
+      }
+    },
+    "rules": [
+      {
+        "left": "loaded",
+        "op": "<=",
+        "right": "slots",
+        "message": "上架数量不能超过可用槽位。"
+      }
+    ]
+  },
+  "assembly-test-cabinet": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 9999,
+        "integer": true,
+        "initial": 36
+      },
+      "failed": {
+        "min": 0,
+        "max": 9999,
+        "integer": true,
+        "initial": 2
+      },
+      "total": {
+        "min": 1,
+        "max": 9999,
+        "integer": true,
+        "initial": 48
+      }
+    },
+    "rules": [
+      {
+        "left": "failed",
+        "op": "<=",
+        "right": "value",
+        "message": "未通过数不能超过已测项目数。"
+      },
+      {
+        "left": "value",
+        "op": "<=",
+        "right": "total",
+        "message": "已测项目数不能超过计划项目数。"
+      }
+    ]
+  },
+  "transport-agv": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100000,
+        "initial": 75
+      },
+      "distance": {
+        "min": 0.1,
+        "max": 100000,
+        "initial": 120
+      },
+      "speed": {
+        "min": 0,
+        "max": 20,
+        "initial": 1.5
+      }
+    },
+    "rules": []
+  },
+  "transport-charger": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100,
+        "initial": 42
+      },
+      "target": {
+        "min": 1,
+        "max": 100,
+        "initial": 90
+      },
+      "capacity": {
+        "min": 0.01,
+        "max": 1000,
+        "initial": 10
+      },
+      "power": {
+        "min": 0,
+        "max": 1000,
+        "initial": 4
+      }
+    },
+    "rules": []
+  },
+  "transport-buffer": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 1000,
+        "integer": true,
+        "initial": 7
+      },
+      "capacity": {
+        "min": 1,
+        "max": 1000,
+        "integer": true,
+        "initial": 10
+      },
+      "warning": {
+        "min": 1,
+        "max": 100,
+        "initial": 80
+      }
+    },
+    "rules": []
+  },
+  "transport-lift": {
+    "fields": {
+      "value": {
+        "min": 1,
+        "max": 100,
+        "initial": 2.5
+      },
+      "target": {
+        "min": 1,
+        "max": 100,
+        "integer": true,
+        "initial": 4
+      },
+      "levels": {
+        "min": 2,
+        "max": 100,
+        "integer": true,
+        "initial": 5
+      },
+      "pitch": {
+        "min": 100,
+        "max": 10000,
+        "initial": 800
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 40,
+        "initial": 5
+      }
+    },
+    "rules": [
+      {
+        "left": "target",
+        "op": "<=",
+        "right": "levels",
+        "message": "目标层不能高于总层数。"
+      }
+    ]
+  },
+  "smt-loader": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 999,
+        "integer": true,
+        "initial": 26
+      },
+      "takt": {
+        "min": 0.01,
+        "max": 3600,
+        "initial": 15
+      },
+      "lead": {
+        "min": 0,
+        "max": 600,
+        "initial": 3
+      }
+    },
+    "rules": []
+  },
+  "smt-spi": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100000,
+        "initial": 11.4
+      },
+      "nominal": {
+        "min": 0.01,
+        "max": 100000,
+        "initial": 12
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 100,
+        "initial": 15
+      }
+    },
+    "rules": []
+  },
+  "smt-reflow": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 20000,
+        "initial": 780
+      },
+      "zone": {
+        "min": 1,
+        "max": 20000,
+        "initial": 650
+      },
+      "minTime": {
+        "min": 0,
+        "max": 3600,
+        "initial": 40
+      },
+      "maxTime": {
+        "min": 0.1,
+        "max": 3600,
+        "initial": 70
+      }
+    },
+    "rules": [
+      {
+        "left": "minTime",
+        "op": "<",
+        "right": "maxTime",
+        "message": "停留下限须小于上限。"
+      }
+    ]
+  },
+  "smt-aoi": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 1000000,
+        "integer": true,
+        "initial": 8
+      },
+      "total": {
+        "min": 1,
+        "max": 1000000,
+        "integer": true,
+        "initial": 400
+      },
+      "falseCalls": {
+        "min": 0,
+        "max": 1000000,
+        "integer": true,
+        "initial": 5
+      },
+      "limit": {
+        "min": 0,
+        "max": 100,
+        "initial": 1
+      }
+    },
+    "rules": [
+      {
+        "left": "falseCalls",
+        "op": "<=",
+        "right": "value",
+        "message": "误报不能超过疑似不良板数。"
+      },
+      {
+        "left": "value",
+        "op": "<=",
+        "right": "total",
+        "message": "疑似不良板数超过已检板数。"
+      }
+    ]
+  },
+  "smt-laser": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 999999,
+        "integer": true,
+        "initial": 265
+      },
+      "first": {
+        "min": 0,
+        "max": 999999,
+        "integer": true,
+        "initial": 1001
+      },
+      "last": {
+        "min": 0,
+        "max": 999999,
+        "integer": true,
+        "initial": 1500
+      }
+    },
+    "rules": [
+      {
+        "left": "first",
+        "op": "<=",
+        "right": "last",
+        "message": "起始号不能大于截止号。"
+      }
+    ]
+  },
+  "smt-unloader": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 1000000,
+        "integer": true,
+        "initial": 137
+      },
+      "slots": {
+        "min": 1,
+        "max": 999,
+        "integer": true,
+        "initial": 50
+      }
+    },
+    "rules": []
+  },
+  "tht-selective": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 10000,
+        "integer": true,
+        "initial": 16
+      },
+      "dwell": {
+        "min": 0,
+        "max": 3600,
+        "initial": 2
+      },
+      "travel": {
+        "min": 0,
+        "max": 100000,
+        "initial": 180
+      },
+      "speed": {
+        "min": 0.1,
+        "max": 5000,
+        "initial": 60
+      }
+    },
+    "rules": []
+  },
+  "tht-cutter": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 9999999,
+        "integer": true,
+        "initial": 7600
+      },
+      "life": {
+        "min": 1,
+        "max": 9999999,
+        "integer": true,
+        "initial": 10000
+      },
+      "perBoard": {
+        "min": 1,
+        "max": 2000,
+        "integer": true,
+        "initial": 12
+      }
+    },
+    "rules": []
+  },
+  "tht-flux": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 5000,
+        "initial": 12
+      },
+      "width": {
+        "min": 1,
+        "max": 3000,
+        "initial": 200
+      },
+      "speed": {
+        "min": 0,
+        "max": 200,
+        "initial": 2
+      },
+      "target": {
+        "min": 0,
+        "max": 5000,
+        "initial": 30
+      }
+    },
+    "rules": []
+  },
+  "tht-preheater": {
+    "fields": {
+      "value": {
+        "min": -100,
+        "max": 1000,
+        "initial": 105
+      },
+      "entry": {
+        "min": -100,
+        "max": 1000,
+        "initial": 25
+      },
+      "seconds": {
+        "min": 0.1,
+        "max": 3600,
+        "initial": 60
+      },
+      "limit": {
+        "min": 0,
+        "max": 100,
+        "initial": 2
+      }
+    },
+    "rules": []
+  },
+  "assembly-dispenser": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 5000,
+        "initial": 8
+      },
+      "dead": {
+        "min": 0,
+        "max": 500,
+        "initial": 0.5
+      },
+      "shot": {
+        "min": 0.01,
+        "max": 10000,
+        "initial": 30
+      }
+    },
+    "rules": []
+  },
+  "assembly-welder": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 2000,
+        "initial": 100
+      },
+      "voltage": {
+        "min": 0,
+        "max": 400,
+        "initial": 22
+      },
+      "speed": {
+        "min": 0,
+        "max": 500,
+        "initial": 5
+      }
+    },
+    "rules": []
+  },
+  "assembly-labeler": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 1000,
+        "initial": 40.05
+      },
+      "pitch": {
+        "min": 0.01,
+        "max": 1000,
+        "initial": 40
+      },
+      "batch": {
+        "min": 1,
+        "max": 10000,
+        "integer": true,
+        "initial": 10
+      },
+      "limit": {
+        "min": 0,
+        "max": 100,
+        "initial": 1
+      }
+    },
+    "rules": []
+  },
+  "assembly-packer": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100000,
+        "integer": true,
+        "initial": 17
+      },
+      "perLayer": {
+        "min": 1,
+        "max": 1000,
+        "integer": true,
+        "initial": 6
+      },
+      "layers": {
+        "min": 1,
+        "max": 100,
+        "integer": true,
+        "initial": 4
+      }
+    },
+    "rules": []
+  },
+  "server-flasher": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 9999999,
+        "integer": true,
+        "initial": 6144
+      },
+      "image": {
+        "min": 1,
+        "max": 9999999,
+        "integer": true,
+        "initial": 8192
+      },
+      "verified": {
+        "min": 0,
+        "max": 9999999,
+        "integer": true,
+        "initial": 0
+      }
+    },
+    "rules": [
+      {
+        "left": "verified",
+        "op": "<=",
+        "right": "value",
+        "message": "校验量超过已写入量。"
+      },
+      {
+        "left": "value",
+        "op": "<=",
+        "right": "image",
+        "message": "写入量超过镜像大小。"
+      }
+    ]
+  },
+  "server-power": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100000,
+        "initial": 390
+      },
+      "baseline": {
+        "min": 0,
+        "max": 100000,
+        "initial": 140
+      },
+      "budget": {
+        "min": 1,
+        "max": 100000,
+        "initial": 650
+      }
+    },
+    "rules": [
+      {
+        "left": "baseline",
+        "op": "<=",
+        "right": "budget",
+        "message": "空闲基线不能高于预算。"
+      }
+    ]
+  },
+  "server-airflow": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 200,
+        "initial": 3.2
+      },
+      "area": {
+        "min": 1,
+        "max": 10000,
+        "initial": 180
+      },
+      "required": {
+        "min": 0.1,
+        "max": 100000,
+        "initial": 175
+      }
+    },
+    "rules": []
+  },
+  "agv-lifter": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 1000,
+        "initial": 72
+      },
+      "seat": {
+        "min": 0,
+        "max": 1000,
+        "initial": 30
+      },
+      "stroke": {
+        "min": 1,
+        "max": 1000,
+        "initial": 90
+      }
+    },
+    "rules": [
+      {
+        "left": "seat",
+        "op": "<",
+        "right": "stroke",
+        "message": "接触高度须低于行程上限。"
+      }
+    ]
+  },
+  "agv-forklift": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 50000,
+        "initial": 580
+      },
+      "reach": {
+        "min": 1,
+        "max": 5000,
+        "initial": 420
+      },
+      "reference": {
+        "min": 0.01,
+        "max": 5000,
+        "initial": 3
+      }
+    },
+    "rules": []
+  },
+  "agv-dock": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 15,
+        "integer": true,
+        "initial": 3
+      },
+      "elapsed": {
+        "min": 0,
+        "max": 36000,
+        "initial": 6
+      },
+      "timeout": {
+        "min": 0.1,
+        "max": 36000,
+        "initial": 15
+      }
+    },
+    "rules": []
+  },
+  "agv-swap": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 63,
+        "integer": true,
+        "initial": 27
+      },
+      "queue": {
+        "min": 0,
+        "max": 999,
+        "integer": true,
+        "initial": 3
+      }
+    },
+    "rules": []
+  },
+  "transfer-cache": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 255,
+        "integer": true,
+        "initial": 99
+      },
+      "batch": {
+        "min": 1,
+        "max": 8,
+        "integer": true,
+        "initial": 2
+      }
+    },
+    "rules": []
+  },
+  "transfer-shuttle": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 3600,
+        "initial": 50
+      },
+      "perTrip": {
+        "min": 1,
+        "max": 1000,
+        "integer": true,
+        "initial": 2
+      },
+      "minutes": {
+        "min": 1,
+        "max": 1440,
+        "integer": true,
+        "initial": 450
+      },
+      "demand": {
+        "min": 0,
+        "max": 999999,
+        "integer": true,
+        "initial": 1000
+      }
+    },
+    "rules": []
+  },
+  "transfer-turner": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 360,
+        "initial": 65
+      },
+      "target": {
+        "min": 0,
+        "max": 360,
+        "initial": 90
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 45,
+        "initial": 1
+      }
+    },
+    "rules": []
+  },
+  "convey-belt": {
+    "fields": {
+      "value": {
+        "min": -20,
+        "max": 20,
+        "initial": 0.8
+      },
+      "length": {
+        "min": 0.1,
+        "max": 1000,
+        "initial": 4
+      },
+      "pitch": {
+        "min": 10,
+        "max": 20000,
+        "initial": 800
+      }
+    },
+    "rules": []
+  },
+  "convey-rollers": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 5000,
+        "integer": true,
+        "initial": 3
+      },
+      "length": {
+        "min": 100,
+        "max": 100000,
+        "integer": true,
+        "initial": 2400
+      },
+      "size": {
+        "min": 20,
+        "max": 10000,
+        "integer": true,
+        "initial": 450
+      },
+      "gap": {
+        "min": 0,
+        "max": 1000,
+        "integer": true,
+        "initial": 50
+      }
+    },
+    "rules": []
+  },
+  "convey-diverter": {
+    "fields": {
+      "value": {
+        "min": -60,
+        "max": 60,
+        "initial": 30
+      },
+      "branch": {
+        "min": 15,
+        "max": 50,
+        "initial": 30
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 6,
+        "initial": 2
+      }
+    },
+    "rules": []
+  },
+  "convey-stop": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 500,
+        "initial": 45
+      },
+      "travel": {
+        "min": 1,
+        "max": 500,
+        "initial": 50
+      },
+      "clear": {
+        "min": 0,
+        "max": 499,
+        "initial": 5
+      },
+      "block": {
+        "min": 1,
+        "max": 500,
+        "initial": 40
+      }
+    },
+    "rules": [
+      {
+        "left": "clear",
+        "op": "<",
+        "right": "block",
+        "message": "放行上限要小于挡停下限。"
+      },
+      {
+        "left": "block",
+        "op": "<=",
+        "right": "travel",
+        "message": "挡停下限不能超过额定行程。"
+      }
+    ]
+  },
+  "convey-index": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 360,
+        "initial": 42
+      },
+      "stations": {
+        "min": 2,
+        "max": 16,
+        "integer": true,
+        "initial": 8
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 10,
+        "initial": 1
+      }
+    },
+    "rules": []
+  },
+  "convey-chute": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 60,
+        "initial": 24
+      },
+      "length": {
+        "min": 0.1,
+        "max": 100,
+        "initial": 3
+      },
+      "friction": {
+        "min": 0,
+        "max": 2,
+        "initial": 0.25
+      }
+    },
+    "rules": []
+  },
+  "convey-chain": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 10000,
+        "initial": 615
+      },
+      "right": {
+        "min": 0,
+        "max": 10000,
+        "initial": 610
+      },
+      "span": {
+        "min": 50,
+        "max": 3000,
+        "initial": 620
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 200,
+        "initial": 10
+      }
+    },
+    "rules": []
+  },
+  "convey-scan": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 10000000,
+        "integer": true,
+        "initial": 998
+      },
+      "total": {
+        "min": 0,
+        "max": 10000000,
+        "integer": true,
+        "initial": 1000
+      },
+      "minimum": {
+        "min": 0,
+        "max": 100,
+        "initial": 99
+      }
+    },
+    "rules": []
+  },
+  "fluid-tank": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100,
+        "initial": 62
+      },
+      "capacity": {
+        "min": 1,
+        "max": 99999,
+        "initial": 3000
+      },
+      "low": {
+        "min": 0,
+        "max": 100,
+        "initial": 15
+      },
+      "high": {
+        "min": 0,
+        "max": 100,
+        "initial": 90
+      }
+    },
+    "rules": [
+      {
+        "left": "low",
+        "op": "<",
+        "right": "high",
+        "message": "低位线须小于高位线。"
+      }
+    ]
+  },
+  "fluid-pump": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 5000,
+        "initial": 48
+      },
+      "limit": {
+        "min": 1,
+        "max": 5000,
+        "initial": 75
+      },
+      "head": {
+        "min": 0,
+        "max": 500,
+        "initial": 35
+      }
+    },
+    "rules": []
+  },
+  "fluid-valve": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100,
+        "initial": 65
+      },
+      "target": {
+        "min": 0,
+        "max": 100,
+        "initial": 65
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 100,
+        "initial": 3
+      }
+    },
+    "rules": []
+  },
+  "fluid-filter": {
+    "fields": {
+      "value": {
+        "min": -1000,
+        "max": 1000,
+        "initial": 32
+      },
+      "warn": {
+        "min": 0.1,
+        "max": 1000,
+        "initial": 30
+      },
+      "alarm": {
+        "min": 0.1,
+        "max": 1000,
+        "initial": 60
+      }
+    },
+    "rules": [
+      {
+        "left": "warn",
+        "op": "<",
+        "right": "alarm",
+        "message": "预警差压须小于报警差压。"
+      }
+    ]
+  },
+  "fluid-mixer": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 10000,
+        "initial": 360
+      },
+      "diameter": {
+        "min": 1,
+        "max": 5000,
+        "initial": 400
+      },
+      "limit": {
+        "min": 0.01,
+        "max": 300,
+        "initial": 12
+      }
+    },
+    "rules": []
+  },
+  "fluid-exchanger": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100,
+        "initial": 46
+      },
+      "inlet": {
+        "min": 0,
+        "max": 100,
+        "initial": 65
+      },
+      "flow": {
+        "min": 0,
+        "max": 1000,
+        "initial": 8
+      }
+    },
+    "rules": []
+  },
+  "fluid-tower": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 6000,
+        "initial": 600
+      },
+      "rated": {
+        "min": 1,
+        "max": 6000,
+        "initial": 750
+      },
+      "power": {
+        "min": 0.01,
+        "max": 1000,
+        "initial": 15
+      }
+    },
+    "rules": []
+  },
+  "fluid-compressor": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 10,
+        "initial": 0.7
+      },
+      "load": {
+        "min": 0,
+        "max": 10,
+        "initial": 0.58
+      },
+      "unload": {
+        "min": 0.01,
+        "max": 10,
+        "initial": 0.8
+      }
+    },
+    "rules": [
+      {
+        "left": "load",
+        "op": "<",
+        "right": "unload",
+        "message": "加载压力须小于卸载压力。"
+      }
+    ]
+  },
+  "act-stack-light": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 7,
+        "integer": true,
+        "initial": 2
+      },
+      "flashing": {
+        "min": 0,
+        "max": 7,
+        "integer": true,
+        "initial": 2
+      },
+      "period": {
+        "min": 1,
+        "max": 60,
+        "initial": 1.6
+      }
+    },
+    "rules": []
+  },
+  "act-cylinder": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 5000,
+        "initial": 72
+      },
+      "stroke": {
+        "min": 0.01,
+        "max": 5000,
+        "initial": 120
+      },
+      "zone": {
+        "min": 0,
+        "max": 20,
+        "initial": 2
+      }
+    },
+    "rules": []
+  },
+  "act-gripper": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 500,
+        "initial": 32
+      },
+      "width": {
+        "min": 0.01,
+        "max": 500,
+        "initial": 32
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 100,
+        "initial": 0.5
+      }
+    },
+    "rules": [
+      {
+        "left": "tolerance",
+        "op": "<",
+        "right": "width",
+        "message": "允许偏差必须小于工件宽度。"
+      }
+    ]
+  },
+  "act-servo-joint": {
+    "fields": {
+      "value": {
+        "min": -180,
+        "max": 180,
+        "initial": 48
+      },
+      "target": {
+        "min": -180,
+        "max": 180,
+        "initial": 90
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 180,
+        "initial": 1
+      }
+    },
+    "rules": []
+  },
+  "act-vacuum-cup": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 110,
+        "initial": 64
+      },
+      "minimum": {
+        "min": 0.01,
+        "max": 110,
+        "initial": 45
+      },
+      "diameter": {
+        "min": 0.1,
+        "max": 500,
+        "initial": 30
+      }
+    },
+    "rules": []
+  },
+  "act-tape-reel": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 999999,
+        "integer": true,
+        "initial": 1600
+      },
+      "capacity": {
+        "min": 1,
+        "max": 999999,
+        "integer": true,
+        "initial": 5000
+      },
+      "rate": {
+        "min": 0,
+        "max": 100000,
+        "initial": 80
+      },
+      "warning": {
+        "min": 0,
+        "max": 1440,
+        "initial": 30
+      }
+    },
+    "rules": [
+      {
+        "left": "value",
+        "op": "<=",
+        "right": "capacity",
+        "message": "余料不能超过满卷数量。"
+      }
+    ]
+  },
+  "act-photoeye": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100,
+        "initial": 86
+      },
+      "threshold": {
+        "min": 0.01,
+        "max": 100,
+        "initial": 60
+      },
+      "darkOn": {
+        "min": 0,
+        "max": 1,
+        "integer": true,
+        "initial": 0
+      }
+    },
+    "rules": []
+  },
+  "act-vision-camera": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 9999999,
+        "integer": true,
+        "initial": 22
+      },
+      "review": {
+        "min": 1,
+        "max": 9999999,
+        "integer": true,
+        "initial": 16
+      },
+      "reject": {
+        "min": 2,
+        "max": 9999999,
+        "integer": true,
+        "initial": 36
+      }
+    },
+    "rules": [
+      {
+        "left": "review",
+        "op": "<",
+        "right": "reject",
+        "message": "复判起点必须小于判退起点。"
+      }
+    ]
+  },
+  "stock-rack": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 4095,
+        "integer": true,
+        "initial": 983
+      },
+      "reserve": {
+        "min": 0,
+        "max": 12,
+        "integer": true,
+        "initial": 2
+      }
+    },
+    "rules": []
+  },
+  "stock-pallet": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 200,
+        "integer": true,
+        "initial": 13
+      },
+      "row": {
+        "min": 1,
+        "max": 6,
+        "integer": true,
+        "initial": 4
+      },
+      "layers": {
+        "min": 1,
+        "max": 8,
+        "integer": true,
+        "initial": 5
+      },
+      "height": {
+        "min": 1,
+        "max": 5000,
+        "initial": 245
+      }
+    },
+    "rules": []
+  },
+  "stock-hopper": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 100,
+        "initial": 75
+      },
+      "volume": {
+        "min": 1,
+        "max": 100000,
+        "initial": 800
+      },
+      "dose": {
+        "min": 0.1,
+        "max": 10000,
+        "initial": 25
+      }
+    },
+    "rules": []
+  },
+  "stock-scale": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 9999,
+        "initial": 12.65
+      },
+      "tare": {
+        "min": 0,
+        "max": 9999,
+        "initial": 0.65
+      },
+      "target": {
+        "min": 0.001,
+        "max": 9999,
+        "initial": 12
+      },
+      "tolerance": {
+        "min": 0,
+        "max": 9999,
+        "initial": 0.1
+      }
+    },
+    "rules": []
+  },
+  "meter-pressure": {
+    "fields": {
+      "value": {
+        "min": -10000,
+        "max": 10000,
+        "initial": 34
+      },
+      "span": {
+        "min": 1,
+        "max": 10000,
+        "initial": 100
+      },
+      "limit": {
+        "min": 0,
+        "max": 10000,
+        "initial": 60
+      }
+    },
+    "rules": [
+      {
+        "left": "limit",
+        "op": "<=",
+        "right": "span",
+        "message": "限值不能超过量程。"
+      }
+    ]
+  },
+  "meter-phases": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 10000,
+        "initial": 29
+      },
+      "b": {
+        "min": 0,
+        "max": 10000,
+        "initial": 38
+      },
+      "c": {
+        "min": 0,
+        "max": 10000,
+        "initial": 27
+      },
+      "rating": {
+        "min": 0.1,
+        "max": 10000,
+        "initial": 45
+      },
+      "deviation": {
+        "min": 0,
+        "max": 200,
+        "initial": 15
+      }
+    },
+    "rules": []
+  },
+  "meter-loop": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 30,
+        "initial": 13.6
+      },
+      "low": {
+        "min": -100000,
+        "max": 100000,
+        "initial": -50
+      },
+      "high": {
+        "min": -100000,
+        "max": 100000,
+        "initial": 150
+      }
+    },
+    "rules": [
+      {
+        "left": "low",
+        "op": "<",
+        "right": "high",
+        "message": "上限必须高于下限。"
+      }
+    ]
+  },
+  "meter-encoder": {
+    "fields": {
+      "value": {
+        "min": -10000000,
+        "max": 10000000,
+        "integer": true,
+        "initial": 1290
+      },
+      "ppr": {
+        "min": 1,
+        "max": 100000,
+        "integer": true,
+        "initial": 1024
+      },
+      "pitch": {
+        "min": 0.001,
+        "max": 10000,
+        "initial": 8
+      }
+    },
+    "rules": []
+  },
+  "convey-weigher": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 5000,
+        "initial": 16
+      },
+      "speed": {
+        "min": 0,
+        "max": 20,
+        "initial": 0.75
+      },
+      "elapsed": {
+        "min": 0,
+        "max": 1440,
+        "initial": 15
+      }
+    },
+    "rules": []
+  },
+  "convey-merger": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 7,
+        "integer": true,
+        "initial": 3
+      },
+      "priority": {
+        "min": 1,
+        "max": 2,
+        "integer": true,
+        "initial": 1
+      }
+    },
+    "rules": []
+  },
+  "fluid-boiler": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 10000,
+        "initial": 4.2
+      },
+      "rated": {
+        "min": 0.01,
+        "max": 10000,
+        "initial": 6
+      },
+      "demand": {
+        "min": 0,
+        "max": 10000,
+        "initial": 3.8
+      }
+    },
+    "rules": []
+  },
+  "fluid-blower": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 30000,
+        "initial": 960
+      },
+      "reference": {
+        "min": 1,
+        "max": 30000,
+        "initial": 1200
+      },
+      "volume": {
+        "min": 0,
+        "max": 1000000,
+        "initial": 1800
+      },
+      "power": {
+        "min": 0,
+        "max": 10000,
+        "initial": 5
+      }
+    },
+    "rules": []
+  },
+  "act-motor": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 60000,
+        "initial": 1440
+      },
+      "frequency": {
+        "min": 0.1,
+        "max": 1000,
+        "initial": 50
+      },
+      "pairs": {
+        "min": 1,
+        "max": 64,
+        "integer": true,
+        "initial": 2
+      }
+    },
+    "rules": []
+  },
+  "act-inverter": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 1000,
+        "initial": 38
+      },
+      "setpoint": {
+        "min": 0,
+        "max": 1000,
+        "initial": 50
+      },
+      "up": {
+        "min": 0.01,
+        "max": 1000,
+        "initial": 4
+      },
+      "down": {
+        "min": 0.01,
+        "max": 1000,
+        "initial": 2
+      }
+    },
+    "rules": []
+  },
+  "act-gate": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 7,
+        "integer": true,
+        "initial": 4
+      },
+      "elapsed": {
+        "min": 0,
+        "max": 3600,
+        "initial": 5
+      },
+      "timeout": {
+        "min": 0.1,
+        "max": 3600,
+        "initial": 12
+      }
+    },
+    "rules": []
+  },
+  "stock-silo": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 500,
+        "initial": 2
+      },
+      "height": {
+        "min": 0.01,
+        "max": 500,
+        "initial": 8
+      },
+      "diameter": {
+        "min": 0.01,
+        "max": 100,
+        "initial": 3
+      },
+      "density": {
+        "min": 0.1,
+        "max": 30000,
+        "initial": 600
+      }
+    },
+    "rules": []
+  },
+  "stock-crane": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 1000,
+        "initial": 18
+      },
+      "rise": {
+        "min": 0,
+        "max": 300,
+        "initial": 6
+      },
+      "traverseSpeed": {
+        "min": 0.01,
+        "max": 100,
+        "initial": 3
+      },
+      "liftSpeed": {
+        "min": 0.01,
+        "max": 100,
+        "initial": 0.8
+      }
+    },
+    "rules": []
+  },
+  "meter-watt": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 9999999,
+        "initial": 1155
+      },
+      "previous": {
+        "min": 0,
+        "max": 9999999,
+        "initial": 1105
+      },
+      "ratio": {
+        "min": 0.01,
+        "max": 10000,
+        "initial": 2
+      },
+      "price": {
+        "min": 0,
+        "max": 1000,
+        "initial": 0.8
+      }
+    },
+    "rules": []
+  },
+  "meter-thermocouple": {
+    "fields": {
+      "value": {
+        "min": -273,
+        "max": 2500,
+        "initial": 320
+      },
+      "offset": {
+        "min": -100,
+        "max": 100,
+        "initial": -2
+      },
+      "low": {
+        "min": -273,
+        "max": 2500,
+        "initial": 0
+      },
+      "high": {
+        "min": -273,
+        "max": 2500,
+        "initial": 600
+      }
+    },
+    "rules": [
+      {
+        "left": "low",
+        "op": "<",
+        "right": "high",
+        "message": "量程起点必须低于终点。"
+      }
+    ]
+  },
+  "meter-flow": {
+    "fields": {
+      "value": {
+        "min": 0,
+        "max": 9999999,
+        "integer": true,
+        "initial": 600
+      },
+      "coefficient": {
+        "min": 0.01,
+        "max": 1000000,
+        "initial": 120
+      },
+      "seconds": {
+        "min": 0.01,
+        "max": 86400,
+        "initial": 10
+      }
+    },
+    "rules": []
+  }
+}

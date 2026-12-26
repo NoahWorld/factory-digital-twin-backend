@@ -13,6 +13,9 @@ import org.springframework.stereotype.Component;
 public class Contracts {
   private static final Logger log = LoggerFactory.getLogger(Contracts.class);
   final JsonNode root, builtins, builtinImages, minimumSizes, limits, iotBindingLimits, processControlLimits;
+  final JsonNode machineLimits = resource("machine-limits.json");
+  final JsonNode primitiveLimits = resource("primitive-limits.json");
+  final JsonNode widgetLimits = resource("widget-limits.json");
   final Map<String, JsonSchema> validators = new HashMap<>();
 
   public Contracts() {
@@ -204,10 +207,34 @@ public class Contracts {
     else if (node.isArray()) node.forEach(Contracts::appearance);
   }
 
+  // Dispatch by component ID so adding a machine doesn't add another schema branch per canvas node.
+  private void machine(JsonNode node, JsonNode spec) {
+    JsonNode values = node.path("props").path("values");
+    JsonNode fields = spec.path("fields");
+    Json.require(values.isObject() && values.size() == fields.size(), "Unexpected machine parameters.");
+    fields.fields().forEachRemaining(entry -> {
+      var field = entry.getValue();
+      var n = values.path(entry.getKey());
+      number(n, field.path("min").asDouble(), field.path("max").asDouble(), entry.getKey());
+      if (field.path("integer").asBoolean()) {
+        Json.require(n.asDouble() == Math.rint(n.asDouble()), entry.getKey() + " must be an integer.");
+      }
+    });
+    for (var rule : spec.path("rules")) {
+      double left = values.get(rule.path("left").asText()).asDouble();
+      double right = values.get(rule.path("right").asText()).asDouble();
+      Json.require(rule.path("op").asText().equals("<") ? left < right : left <= right, rule.path("message").asText());
+    }
+    Json.require(node.path("resourceRefs").isEmpty() && node.path("dataBindingRefs").isEmpty(),
+        "Machine components accept IoT points, not resource or data-binding references.");
+  }
+
   public void canvasNode(JsonNode n) {
     ProcessControls.node(this, n);
     identifier(n.path("id").asText());
     String type = n.path("type").asText();
+    if (machineLimits.has(type)) machine(n, machineLimits.get(type));
+    if (widgetLimits.has(type)) WidgetContracts.validate(n, widgetLimits.get(type));
     JsonNode size = minimumSizes.path(type);
     Json.require(size.isArray(), "Unsupported canvas node type.");
     number(n.path("x"), -7680, 7680, "x");
@@ -215,7 +242,7 @@ public class Contracts {
     number(n.path("width"), size.get(0).asDouble(), 3840, "width");
     number(n.path("height"), size.get(1).asDouble(), 2160, "height");
     Json.integer(n, "zIndex", 0, 100000);
-    if (Set.of("circle", "icon-background", "vector-icon", "radar-sweep", "energy-core")
+    if (Set.of("circle", "icon-background", "vector-icon", "radar-sweep", "energy-core", "pulse-marker")
         .contains(type))
       Json.require(
           Math.abs(n.path("width").asDouble() - n.path("height").asDouble()) <= .001,
@@ -225,14 +252,30 @@ public class Contracts {
             <= 16384,
         "Node props exceed 16 KiB.");
     appearance(n.path("props"));
-    if (type.endsWith("-chart")) {
+    JsonNode primitive = primitiveLimits.path(type);
+    boolean pathShape = primitive.path("shape").asBoolean();
+    if (pathShape || type.equals("circle") || type.equals("rectangle")) {
+      JsonNode props = n.path("props");
+      Json.require(!props.has("direction") || primitive.path("direction").asBoolean(),
+          "Shape does not support direction.");
+      Json.require(!props.has("ratio") || primitive.path("ratio").asBoolean(),
+          "Shape does not support ratio.");
+      if (primitive.path("open").asBoolean()) {
+        Json.require(props.path("borderWidth").asDouble() > 0 && props.path("outlineOnly").asBoolean(true),
+            "Open paths require a visible stroke.");
+      }
+      Json.require(!props.has("outlineOnly") || pathShape, "Shape does not support outline mode.");
+      Json.require(!props.path("outlineOnly").asBoolean() || props.path("borderWidth").asDouble() > 0,
+          "Outline mode requires a visible border.");
+    }
+    if (!widgetLimits.has(type) && type.endsWith("-chart")) {
       JsonNode props = n.path("props");
       Json.require(
           props.path("categories").size() == props.path("values").size()
               && props.path("values").size() <= 32,
           "Chart categories and values must match and contain at most 32 points.");
     }
-    if (Set.of(
+    if (primitiveLimits.has(type) || Set.of(
             "process-pipe",
             "scene-3d",
             "asset-detail",

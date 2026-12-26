@@ -1,0 +1,2305 @@
+{
+  "scatter-plot": {
+    "columns": [
+      {
+        "label": "观测名称",
+        "kind": "text"
+      },
+      {
+        "label": "横轴 X",
+        "kind": "number"
+      },
+      {
+        "label": "纵轴 Y",
+        "kind": "number"
+      },
+      {
+        "label": "分组",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100
+  },
+  "matrix-heatmap": {
+    "columns": [
+      {
+        "label": "行名称",
+        "kind": "text"
+      },
+      {
+        "label": "列名称",
+        "kind": "text"
+      },
+      {
+        "label": "观测值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 100
+  },
+  "distribution-box": {
+    "columns": [
+      {
+        "label": "分组",
+        "kind": "text"
+      },
+      {
+        "label": "观测值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 100
+  },
+  "histogram": {
+    "columns": [
+      {
+        "label": "观测值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 100
+  },
+  "waterfall": {
+    "columns": [
+      {
+        "label": "项目",
+        "kind": "text"
+      },
+      {
+        "label": "增减值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 100
+  },
+  "conversion-funnel": {
+    "columns": [
+      {
+        "label": "阶段",
+        "kind": "text"
+      },
+      {
+        "label": "规模",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "agenda-calendar": {
+    "columns": [
+      {
+        "label": "日期",
+        "kind": "date"
+      },
+      {
+        "label": "日程",
+        "kind": "text"
+      },
+      {
+        "label": "时间地点",
+        "kind": "text"
+      },
+      {
+        "label": "负责人",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100
+  },
+  "task-gantt": {
+    "columns": [
+      {
+        "label": "任务",
+        "kind": "text"
+      },
+      {
+        "label": "开始日期",
+        "kind": "date"
+      },
+      {
+        "label": "结束日期",
+        "kind": "date"
+      },
+      {
+        "label": "进度（%）",
+        "kind": "percent"
+      }
+    ],
+    "maxRows": 100,
+    "orderedDates": [
+      1,
+      2
+    ]
+  },
+  "task-board": {
+    "columns": [
+      {
+        "label": "阶段",
+        "kind": "text"
+      },
+      {
+        "label": "任务",
+        "kind": "text"
+      },
+      {
+        "label": "负责人",
+        "kind": "text"
+      },
+      {
+        "label": "详情",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100
+  },
+  "pivot-table": {
+    "columns": [
+      {
+        "label": "行维度",
+        "kind": "text"
+      },
+      {
+        "label": "列维度",
+        "kind": "text"
+      },
+      {
+        "label": "数值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 100
+  },
+  "tree-table": {
+    "columns": [
+      {
+        "label": "分级路径",
+        "kind": "path"
+      },
+      {
+        "label": "数值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 100
+  },
+  "fold-panels": {
+    "columns": [
+      {
+        "label": "小标题",
+        "kind": "text"
+      },
+      {
+        "label": "正文",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "step-guide": {
+    "columns": [
+      {
+        "label": "步骤",
+        "kind": "text"
+      },
+      {
+        "label": "指引",
+        "kind": "long"
+      },
+      {
+        "label": "提示",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "transfer-list": {
+    "columns": [
+      {
+        "label": "名称",
+        "kind": "text"
+      },
+      {
+        "label": "类别",
+        "kind": "text"
+      },
+      {
+        "label": "初始位置",
+        "kind": "text",
+        "options": [
+          "可选",
+          "已选"
+        ]
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "checklist": {
+    "columns": [
+      {
+        "label": "分组",
+        "kind": "text"
+      },
+      {
+        "label": "事项",
+        "kind": "text"
+      },
+      {
+        "label": "初始状态",
+        "kind": "text",
+        "options": [
+          "待完成",
+          "已完成"
+        ]
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0,
+      1
+    ]
+  },
+  "seat-map": {
+    "columns": [
+      {
+        "label": "排号",
+        "kind": "text"
+      },
+      {
+        "label": "座号",
+        "kind": "text"
+      },
+      {
+        "label": "状态",
+        "kind": "text",
+        "options": [
+          "空闲",
+          "占用"
+        ]
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0,
+      1
+    ]
+  },
+  "keyword-filter": {
+    "columns": [],
+    "maxRows": 0
+  },
+  "category-tabs": {
+    "columns": [],
+    "maxRows": 0
+  },
+  "date-filter": {
+    "columns": [],
+    "maxRows": 0
+  },
+  "number-filter": {
+    "columns": [],
+    "maxRows": 0
+  },
+  "pareto-chart": {
+    "columns": [
+      {
+        "label": "原因",
+        "kind": "text"
+      },
+      {
+        "label": "贡献量",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "individual-control": {
+    "columns": [
+      {
+        "label": "样本",
+        "kind": "text"
+      },
+      {
+        "label": "实测值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32
+  },
+  "agreement-chart": {
+    "columns": [
+      {
+        "label": "对象",
+        "kind": "text"
+      },
+      {
+        "label": "方法 A",
+        "kind": "number"
+      },
+      {
+        "label": "方法 B",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32
+  },
+  "linear-fit": {
+    "columns": [
+      {
+        "label": "样本",
+        "kind": "text"
+      },
+      {
+        "label": "自变量 X",
+        "kind": "number"
+      },
+      {
+        "label": "因变量 Y",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32
+  },
+  "step-cdf": {
+    "columns": [
+      {
+        "label": "观测值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32
+  },
+  "violin-plot": {
+    "columns": [
+      {
+        "label": "分组",
+        "kind": "text"
+      },
+      {
+        "label": "观测值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32
+  },
+  "forest-plot": {
+    "columns": [
+      {
+        "label": "项目",
+        "kind": "text"
+      },
+      {
+        "label": "估计值",
+        "kind": "number"
+      },
+      {
+        "label": "下偏差",
+        "kind": "positive"
+      },
+      {
+        "label": "上偏差",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "lorenz-curve": {
+    "columns": [
+      {
+        "label": "对象",
+        "kind": "text"
+      },
+      {
+        "label": "持有量",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "size-bubbles": {
+    "columns": [
+      {
+        "label": "品类",
+        "kind": "text"
+      },
+      {
+        "label": "横轴 X",
+        "kind": "number"
+      },
+      {
+        "label": "纵轴 Y",
+        "kind": "number"
+      },
+      {
+        "label": "面积权重",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "hierarchy-sun": {
+    "columns": [
+      {
+        "label": "层级路径",
+        "kind": "path"
+      },
+      {
+        "label": "权重",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "area-tree": {
+    "columns": [
+      {
+        "label": "层级路径",
+        "kind": "path"
+      },
+      {
+        "label": "权重",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "flow-sankey": {
+    "columns": [
+      {
+        "label": "起点",
+        "kind": "text"
+      },
+      {
+        "label": "终点",
+        "kind": "text"
+      },
+      {
+        "label": "流量",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "rank-bump": {
+    "columns": [
+      {
+        "label": "时期",
+        "kind": "text"
+      },
+      {
+        "label": "对象",
+        "kind": "text"
+      },
+      {
+        "label": "得分",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32,
+    "uniqueBy": [
+      0,
+      1
+    ]
+  },
+  "ohlc-candle": {
+    "columns": [
+      {
+        "label": "时期",
+        "kind": "text"
+      },
+      {
+        "label": "开值",
+        "kind": "number"
+      },
+      {
+        "label": "收值",
+        "kind": "number"
+      },
+      {
+        "label": "高于开收最大值",
+        "kind": "positive"
+      },
+      {
+        "label": "低于开收最小值",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "state-ribbon": {
+    "columns": [
+      {
+        "label": "对象",
+        "kind": "text"
+      },
+      {
+        "label": "状态",
+        "kind": "text"
+      },
+      {
+        "label": "持续时间（分）",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "parallel-axes": {
+    "columns": [
+      {
+        "label": "对象",
+        "kind": "text"
+      },
+      {
+        "label": "维度",
+        "kind": "text"
+      },
+      {
+        "label": "读数",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32,
+    "uniqueBy": [
+      0,
+      1
+    ]
+  },
+  "stream-bands": {
+    "columns": [
+      {
+        "label": "时期",
+        "kind": "text"
+      },
+      {
+        "label": "来源",
+        "kind": "text"
+      },
+      {
+        "label": "数值",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "likert-balance": {
+    "columns": [
+      {
+        "label": "题目",
+        "kind": "text"
+      },
+      {
+        "label": "强烈反对",
+        "kind": "natural"
+      },
+      {
+        "label": "反对",
+        "kind": "natural"
+      },
+      {
+        "label": "中立",
+        "kind": "natural"
+      },
+      {
+        "label": "赞成",
+        "kind": "natural"
+      },
+      {
+        "label": "强烈赞成",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 32
+  },
+  "day-intensity": {
+    "columns": [
+      {
+        "label": "日期",
+        "kind": "date"
+      },
+      {
+        "label": "数值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32
+  },
+  "arc-network": {
+    "columns": [
+      {
+        "label": "节点一",
+        "kind": "text"
+      },
+      {
+        "label": "节点二",
+        "kind": "text"
+      },
+      {
+        "label": "关系强度",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "population-pyramid": {
+    "columns": [
+      {
+        "label": "分层",
+        "kind": "text"
+      },
+      {
+        "label": "甲组",
+        "kind": "natural"
+      },
+      {
+        "label": "乙组",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 32
+  },
+  "paired-quantile": {
+    "columns": [
+      {
+        "label": "组别",
+        "kind": "text",
+        "options": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "label": "观测值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32
+  },
+  "polar-rose": {
+    "columns": [
+      {
+        "label": "类别",
+        "kind": "text"
+      },
+      {
+        "label": "数值",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "change-dumbbell": {
+    "columns": [
+      {
+        "label": "对象",
+        "kind": "text"
+      },
+      {
+        "label": "变更前",
+        "kind": "number"
+      },
+      {
+        "label": "变更后",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32
+  },
+  "digit-counter": {
+    "columns": [
+      {
+        "label": "来源",
+        "kind": "text"
+      },
+      {
+        "label": "计数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 12
+  },
+  "liquid-level": {
+    "columns": [
+      {
+        "label": "名称",
+        "kind": "text"
+      },
+      {
+        "label": "已用",
+        "kind": "positive"
+      },
+      {
+        "label": "容量",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 12
+  },
+  "needle-gauge": {
+    "columns": [
+      {
+        "label": "单位",
+        "kind": "text"
+      },
+      {
+        "label": "读数",
+        "kind": "number"
+      },
+      {
+        "label": "起点",
+        "kind": "number"
+      },
+      {
+        "label": "量程跨度",
+        "kind": "positive"
+      },
+      {
+        "label": "警戒值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 1
+  },
+  "battery-grid": {
+    "columns": [
+      {
+        "label": "电池",
+        "kind": "text"
+      },
+      {
+        "label": "剩余电量",
+        "kind": "percent"
+      },
+      {
+        "label": "状态",
+        "kind": "text",
+        "options": [
+          "充电",
+          "放电",
+          "待机"
+        ]
+      }
+    ],
+    "maxRows": 12
+  },
+  "target-bullet": {
+    "columns": [
+      {
+        "label": "项目",
+        "kind": "text"
+      },
+      {
+        "label": "实际",
+        "kind": "positive"
+      },
+      {
+        "label": "标准",
+        "kind": "positive"
+      },
+      {
+        "label": "目标",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 12
+  },
+  "temperature-column": {
+    "columns": [
+      {
+        "label": "测点",
+        "kind": "text"
+      },
+      {
+        "label": "摄氏度",
+        "kind": "number"
+      },
+      {
+        "label": "高温上限",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 8
+  },
+  "waffle-share": {
+    "columns": [
+      {
+        "label": "分类",
+        "kind": "text"
+      },
+      {
+        "label": "数量",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 8
+  },
+  "tiny-trends": {
+    "columns": [
+      {
+        "label": "对象",
+        "kind": "text"
+      },
+      {
+        "label": "读数",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 32
+  },
+  "attendance-pictogram": {
+    "columns": [
+      {
+        "label": "场次",
+        "kind": "text"
+      },
+      {
+        "label": "应到",
+        "kind": "natural"
+      },
+      {
+        "label": "实到",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 12
+  },
+  "rating-spread": {
+    "columns": [
+      {
+        "label": "星级",
+        "kind": "natural",
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ]
+      },
+      {
+        "label": "票数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 5,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "elapsed-total": {
+    "columns": [
+      {
+        "label": "环节",
+        "kind": "text"
+      },
+      {
+        "label": "时长（秒）",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 12
+  },
+  "weighted-tags": {
+    "columns": [
+      {
+        "label": "词条",
+        "kind": "text"
+      },
+      {
+        "label": "词频",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 32
+  },
+  "net-balance": {
+    "columns": [
+      {
+        "label": "来源",
+        "kind": "text"
+      },
+      {
+        "label": "流入",
+        "kind": "positive"
+      },
+      {
+        "label": "流出",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 12
+  },
+  "ean-label": {
+    "columns": [
+      {
+        "label": "品名",
+        "kind": "text"
+      },
+      {
+        "label": "前 12 位数字",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 1
+  },
+  "bit-panel": {
+    "columns": [
+      {
+        "label": "寄存器",
+        "kind": "text"
+      },
+      {
+        "label": "十进制值",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 1
+  },
+  "text-entry": {
+    "columns": [
+      {
+        "label": "字段",
+        "kind": "text"
+      },
+      {
+        "label": "占位提示",
+        "kind": "text"
+      },
+      {
+        "label": "字数上限",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "quantity-stepper": {
+    "columns": [
+      {
+        "label": "物料",
+        "kind": "text"
+      },
+      {
+        "label": "每包件数",
+        "kind": "natural"
+      },
+      {
+        "label": "初始包数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "tuning-slider": {
+    "columns": [
+      {
+        "label": "项目",
+        "kind": "text"
+      },
+      {
+        "label": "基准百分比",
+        "kind": "percent"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "star-review": {
+    "columns": [
+      {
+        "label": "维度",
+        "kind": "text"
+      },
+      {
+        "label": "权重",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "bulletin-roll": {
+    "columns": [
+      {
+        "label": "栏目",
+        "kind": "text"
+      },
+      {
+        "label": "内容",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0,
+      1
+    ]
+  },
+  "text-diff": {
+    "columns": [
+      {
+        "label": "条目",
+        "kind": "text"
+      },
+      {
+        "label": "原文",
+        "kind": "long"
+      },
+      {
+        "label": "修订",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "task-countdown": {
+    "columns": [
+      {
+        "label": "环节",
+        "kind": "text"
+      },
+      {
+        "label": "时限（秒）",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "unit-converter": {
+    "columns": [
+      {
+        "label": "单位",
+        "kind": "text"
+      },
+      {
+        "label": "每单位折合基准量",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "code-lookup": {
+    "columns": [
+      {
+        "label": "编号",
+        "kind": "text"
+      },
+      {
+        "label": "名称",
+        "kind": "text"
+      },
+      {
+        "label": "说明",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "phrase-builder": {
+    "columns": [
+      {
+        "label": "分组",
+        "kind": "text"
+      },
+      {
+        "label": "短语",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0,
+      1
+    ]
+  },
+  "quiz-card": {
+    "columns": [
+      {
+        "label": "问题",
+        "kind": "text"
+      },
+      {
+        "label": "答案",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "lap-watch": {
+    "columns": [
+      {
+        "label": "阶段",
+        "kind": "text"
+      },
+      {
+        "label": "标准秒数",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "branch-picker": {
+    "columns": [
+      {
+        "label": "层级路径",
+        "kind": "path"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "shift-clock": {
+    "columns": [
+      {
+        "label": "班组",
+        "kind": "text"
+      },
+      {
+        "label": "开始时刻 HH:mm",
+        "kind": "text"
+      },
+      {
+        "label": "结束时刻 HH:mm",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "cascade-picker": {
+    "columns": [
+      {
+        "label": "区域",
+        "kind": "text"
+      },
+      {
+        "label": "楼栋",
+        "kind": "text"
+      },
+      {
+        "label": "位置",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0,
+      1,
+      2
+    ]
+  },
+  "facet-picker": {
+    "columns": [
+      {
+        "label": "名称",
+        "kind": "text"
+      },
+      {
+        "label": "分类",
+        "kind": "text"
+      },
+      {
+        "label": "属性",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "duplicate-check": {
+    "columns": [
+      {
+        "label": "编号",
+        "kind": "text"
+      },
+      {
+        "label": "名称",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100
+  },
+  "period-picker": {
+    "columns": [
+      {
+        "label": "日期",
+        "kind": "date"
+      },
+      {
+        "label": "项目",
+        "kind": "text"
+      },
+      {
+        "label": "数值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 100
+  },
+  "rank-picker": {
+    "columns": [
+      {
+        "label": "名称",
+        "kind": "text"
+      },
+      {
+        "label": "分值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "nearest-match": {
+    "columns": [
+      {
+        "label": "规格",
+        "kind": "text"
+      },
+      {
+        "label": "标称值",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "limit-picker": {
+    "columns": [
+      {
+        "label": "项目",
+        "kind": "text"
+      },
+      {
+        "label": "占用额度",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "matrix-lookup": {
+    "columns": [
+      {
+        "label": "行",
+        "kind": "text"
+      },
+      {
+        "label": "列",
+        "kind": "text"
+      },
+      {
+        "label": "内容",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0,
+      1
+    ]
+  },
+  "priority-order": {
+    "columns": [
+      {
+        "label": "任务",
+        "kind": "text"
+      },
+      {
+        "label": "分钟",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "service-desk": {
+    "columns": [
+      {
+        "label": "编号",
+        "kind": "text"
+      },
+      {
+        "label": "问题",
+        "kind": "text"
+      },
+      {
+        "label": "等级",
+        "kind": "text",
+        "options": [
+          "紧急",
+          "普通",
+          "低"
+        ]
+      },
+      {
+        "label": "状态",
+        "kind": "text",
+        "options": [
+          "待接单",
+          "处理中",
+          "已关闭"
+        ]
+      },
+      {
+        "label": "说明",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "approval-chain": {
+    "columns": [
+      {
+        "label": "环节",
+        "kind": "text"
+      },
+      {
+        "label": "责任人",
+        "kind": "text"
+      },
+      {
+        "label": "审核事项",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "stock-replenish": {
+    "columns": [
+      {
+        "label": "品名",
+        "kind": "text"
+      },
+      {
+        "label": "现存",
+        "kind": "natural"
+      },
+      {
+        "label": "在途",
+        "kind": "natural"
+      },
+      {
+        "label": "目标",
+        "kind": "natural"
+      },
+      {
+        "label": "包装数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "duty-roster": {
+    "columns": [
+      {
+        "label": "日期",
+        "kind": "date"
+      },
+      {
+        "label": "班次",
+        "kind": "text"
+      },
+      {
+        "label": "人员",
+        "kind": "text"
+      },
+      {
+        "label": "岗位",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "option-vote": {
+    "columns": [
+      {
+        "label": "方案",
+        "kind": "text"
+      },
+      {
+        "label": "票数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "budget-ledger": {
+    "columns": [
+      {
+        "label": "科目",
+        "kind": "text"
+      },
+      {
+        "label": "预算",
+        "kind": "positive"
+      },
+      {
+        "label": "实付",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "staff-index": {
+    "columns": [
+      {
+        "label": "姓名",
+        "kind": "text"
+      },
+      {
+        "label": "部门",
+        "kind": "text"
+      },
+      {
+        "label": "岗位",
+        "kind": "text"
+      },
+      {
+        "label": "分机",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      3
+    ]
+  },
+  "receipt-check": {
+    "columns": [
+      {
+        "label": "批号",
+        "kind": "text"
+      },
+      {
+        "label": "物料",
+        "kind": "text"
+      },
+      {
+        "label": "应收",
+        "kind": "natural"
+      },
+      {
+        "label": "实收",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "risk-log": {
+    "columns": [
+      {
+        "label": "事项",
+        "kind": "text"
+      },
+      {
+        "label": "概率（%）",
+        "kind": "percent"
+      },
+      {
+        "label": "损失估计",
+        "kind": "positive"
+      },
+      {
+        "label": "应对",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "decision-grid": {
+    "columns": [
+      {
+        "label": "方案",
+        "kind": "text"
+      },
+      {
+        "label": "效率分",
+        "kind": "percent"
+      },
+      {
+        "label": "经济性分",
+        "kind": "percent"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "expiry-list": {
+    "columns": [
+      {
+        "label": "名称",
+        "kind": "text"
+      },
+      {
+        "label": "有效至",
+        "kind": "date"
+      },
+      {
+        "label": "负责人",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "tile-panel": {
+    "columns": [
+      {
+        "label": "标题",
+        "kind": "text"
+      },
+      {
+        "label": "数值",
+        "kind": "text"
+      },
+      {
+        "label": "单位",
+        "kind": "text"
+      },
+      {
+        "label": "跨列",
+        "kind": "text",
+        "options": [
+          "1",
+          "2",
+          "3"
+        ]
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "story-deck": {
+    "columns": [
+      {
+        "label": "页名",
+        "kind": "text"
+      },
+      {
+        "label": "摘要",
+        "kind": "long"
+      },
+      {
+        "label": "停留秒数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "popup-panel": {
+    "columns": [
+      {
+        "label": "入口",
+        "kind": "text"
+      },
+      {
+        "label": "标题",
+        "kind": "text"
+      },
+      {
+        "label": "内容",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "directory-panel": {
+    "columns": [
+      {
+        "label": "索引",
+        "kind": "text"
+      },
+      {
+        "label": "标题",
+        "kind": "text"
+      },
+      {
+        "label": "详情",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "split-panel": {
+    "columns": [
+      {
+        "label": "区块",
+        "kind": "text"
+      },
+      {
+        "label": "左侧",
+        "kind": "long"
+      },
+      {
+        "label": "右侧",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "hotspot-panel": {
+    "columns": [
+      {
+        "label": "点位",
+        "kind": "text"
+      },
+      {
+        "label": "水平（%）",
+        "kind": "percent"
+      },
+      {
+        "label": "垂直（%）",
+        "kind": "percent"
+      },
+      {
+        "label": "详情",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      1,
+      2
+    ]
+  },
+  "masonry-panel": {
+    "columns": [
+      {
+        "label": "主题",
+        "kind": "text"
+      },
+      {
+        "label": "便笺",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "page-spread": {
+    "columns": [
+      {
+        "label": "章节",
+        "kind": "text"
+      },
+      {
+        "label": "正文",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "radial-panel": {
+    "columns": [
+      {
+        "label": "栏目",
+        "kind": "text"
+      },
+      {
+        "label": "摘要",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "drawer-panel": {
+    "columns": [
+      {
+        "label": "板块",
+        "kind": "text"
+      },
+      {
+        "label": "摘要",
+        "kind": "text"
+      },
+      {
+        "label": "补充说明",
+        "kind": "long"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "plant-zones": {
+    "columns": [
+      {
+        "label": "区域",
+        "kind": "text"
+      },
+      {
+        "label": "边界坐标",
+        "kind": "long"
+      },
+      {
+        "label": "指标",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 50
+  },
+  "route-migration": {
+    "columns": [
+      {
+        "label": "路线",
+        "kind": "text"
+      },
+      {
+        "label": "起点X",
+        "kind": "percent"
+      },
+      {
+        "label": "起点Y",
+        "kind": "percent"
+      },
+      {
+        "label": "终点X",
+        "kind": "percent"
+      },
+      {
+        "label": "终点Y",
+        "kind": "percent"
+      },
+      {
+        "label": "数量",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 50
+  },
+  "trail-replay": {
+    "columns": [
+      {
+        "label": "点位",
+        "kind": "text"
+      },
+      {
+        "label": "X米",
+        "kind": "number"
+      },
+      {
+        "label": "Y米",
+        "kind": "number"
+      }
+    ],
+    "maxRows": 50
+  },
+  "site-bubbles": {
+    "columns": [
+      {
+        "label": "站点",
+        "kind": "text"
+      },
+      {
+        "label": "横向位置",
+        "kind": "percent"
+      },
+      {
+        "label": "纵向位置",
+        "kind": "percent"
+      },
+      {
+        "label": "数量",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 50
+  },
+  "field-density": {
+    "columns": [
+      {
+        "label": "热点",
+        "kind": "text"
+      },
+      {
+        "label": "X",
+        "kind": "percent"
+      },
+      {
+        "label": "Y",
+        "kind": "percent"
+      },
+      {
+        "label": "权重",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 50
+  },
+  "geo-fence": {
+    "columns": [
+      {
+        "label": "对象",
+        "kind": "text"
+      },
+      {
+        "label": "X米",
+        "kind": "number"
+      },
+      {
+        "label": "Y米",
+        "kind": "number"
+      },
+      {
+        "label": "圆心X米",
+        "kind": "number"
+      },
+      {
+        "label": "圆心Y米",
+        "kind": "number"
+      },
+      {
+        "label": "半径米",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 50
+  },
+  "site-topology": {
+    "columns": [
+      {
+        "label": "站点",
+        "kind": "text"
+      },
+      {
+        "label": "X",
+        "kind": "percent"
+      },
+      {
+        "label": "Y",
+        "kind": "percent"
+      },
+      {
+        "label": "下游站点",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 50
+  },
+  "service-zones": {
+    "columns": [
+      {
+        "label": "服务站",
+        "kind": "text"
+      },
+      {
+        "label": "横向位置",
+        "kind": "percent"
+      },
+      {
+        "label": "纵向位置",
+        "kind": "percent"
+      }
+    ],
+    "maxRows": 50
+  },
+  "flow-vector": {
+    "columns": [
+      {
+        "label": "测点",
+        "kind": "text"
+      },
+      {
+        "label": "横向位置",
+        "kind": "percent"
+      },
+      {
+        "label": "纵向位置",
+        "kind": "percent"
+      },
+      {
+        "label": "顺时针角度",
+        "kind": "number"
+      },
+      {
+        "label": "速度",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 50
+  },
+  "floor-plan": {
+    "columns": [
+      {
+        "label": "名称",
+        "kind": "text"
+      },
+      {
+        "label": "左侧米",
+        "kind": "positive"
+      },
+      {
+        "label": "顶部米",
+        "kind": "positive"
+      },
+      {
+        "label": "宽米",
+        "kind": "positive"
+      },
+      {
+        "label": "长米",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 50
+  },
+  "oee-breakdown": {
+    "columns": [
+      {
+        "label": "设备",
+        "kind": "text"
+      },
+      {
+        "label": "计划分钟",
+        "kind": "positive"
+      },
+      {
+        "label": "开动分钟",
+        "kind": "positive"
+      },
+      {
+        "label": "理想秒每件",
+        "kind": "positive"
+      },
+      {
+        "label": "总数",
+        "kind": "natural"
+      },
+      {
+        "label": "良品",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "plan-progress": {
+    "columns": [
+      {
+        "label": "工单",
+        "kind": "text"
+      },
+      {
+        "label": "目标",
+        "kind": "natural"
+      },
+      {
+        "label": "已完工",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "takt-check": {
+    "columns": [
+      {
+        "label": "工站",
+        "kind": "text"
+      },
+      {
+        "label": "可用分钟",
+        "kind": "positive"
+      },
+      {
+        "label": "需求",
+        "kind": "natural"
+      },
+      {
+        "label": "实测秒",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "uptime-split": {
+    "columns": [
+      {
+        "label": "设备",
+        "kind": "text"
+      },
+      {
+        "label": "运转分钟",
+        "kind": "positive"
+      },
+      {
+        "label": "待料分钟",
+        "kind": "positive"
+      },
+      {
+        "label": "停机分钟",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "first-pass": {
+    "columns": [
+      {
+        "label": "批次",
+        "kind": "text"
+      },
+      {
+        "label": "一次合格",
+        "kind": "natural"
+      },
+      {
+        "label": "返修合格",
+        "kind": "natural"
+      },
+      {
+        "label": "报废",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "defect-causes": {
+    "columns": [
+      {
+        "label": "工序",
+        "kind": "text"
+      },
+      {
+        "label": "缺陷",
+        "kind": "text"
+      },
+      {
+        "label": "次数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "stop-loss": {
+    "columns": [
+      {
+        "label": "原因",
+        "kind": "text"
+      },
+      {
+        "label": "次数",
+        "kind": "natural"
+      },
+      {
+        "label": "总分钟",
+        "kind": "positive"
+      },
+      {
+        "label": "每分钟费用",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "station-wip": {
+    "columns": [
+      {
+        "label": "工序",
+        "kind": "text"
+      },
+      {
+        "label": "排队",
+        "kind": "natural"
+      },
+      {
+        "label": "加工中",
+        "kind": "natural"
+      },
+      {
+        "label": "容量",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "line-constraint": {
+    "columns": [
+      {
+        "label": "工序",
+        "kind": "text"
+      },
+      {
+        "label": "周期秒",
+        "kind": "positive"
+      },
+      {
+        "label": "并行台数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "unit-energy": {
+    "columns": [
+      {
+        "label": "产线",
+        "kind": "text"
+      },
+      {
+        "label": "上次读数",
+        "kind": "positive"
+      },
+      {
+        "label": "本次读数",
+        "kind": "positive"
+      },
+      {
+        "label": "产出",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "lot-history": {
+    "columns": [
+      {
+        "label": "批次",
+        "kind": "text"
+      },
+      {
+        "label": "序号",
+        "kind": "natural"
+      },
+      {
+        "label": "工序",
+        "kind": "text"
+      },
+      {
+        "label": "设备",
+        "kind": "text"
+      },
+      {
+        "label": "结论",
+        "kind": "text"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0,
+      1
+    ]
+  },
+  "shift-compare": {
+    "columns": [
+      {
+        "label": "班次",
+        "kind": "text"
+      },
+      {
+        "label": "日期",
+        "kind": "date"
+      },
+      {
+        "label": "产量",
+        "kind": "natural"
+      },
+      {
+        "label": "工时",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  }
+}

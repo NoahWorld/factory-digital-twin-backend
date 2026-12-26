@@ -171,6 +171,1034 @@
     180,
     64
   ],
+  "star-five": [
+    32,
+    32
+  ],
+  "regular-polygon": [
+    32,
+    32
+  ],
+  "radial-sector": [
+    32,
+    32
+  ],
+  "radial-arc": [
+    32,
+    32
+  ],
+  "annulus": [
+    32,
+    32
+  ],
+  "slanted-box": [
+    32,
+    32
+  ],
+  "gear-wheel": [
+    32,
+    32
+  ],
+  "plus-cross": [
+    32,
+    32
+  ],
+  "lunar-phase": [
+    32,
+    32
+  ],
+  "water-drop": [
+    32,
+    32
+  ],
+  "orthogonal-link": [
+    32,
+    32
+  ],
+  "bezier-link": [
+    32,
+    32
+  ],
+  "fork-link": [
+    32,
+    32
+  ],
+  "join-link": [
+    32,
+    32
+  ],
+  "bus-link": [
+    32,
+    32
+  ],
+  "return-link": [
+    32,
+    32
+  ],
+  "measure-link": [
+    32,
+    32
+  ],
+  "overpass-link": [
+    32,
+    32
+  ],
+  "terminator-node": [
+    32,
+    32
+  ],
+  "storage-node": [
+    32,
+    32
+  ],
+  "document-node": [
+    32,
+    32
+  ],
+  "crown-beam": [
+    190,
+    38
+  ],
+  "tab-index": [
+    84,
+    28
+  ],
+  "bracket-pair": [
+    96,
+    42
+  ],
+  "calibration-frame": [
+    128,
+    86
+  ],
+  "target-lock": [
+    56,
+    56
+  ],
+  "callout-elbow": [
+    84,
+    42
+  ],
+  "digital-rain": [
+    138,
+    80
+  ],
+  "prism-field": [
+    152,
+    60
+  ],
+  "bubble-lift": [
+    108,
+    76
+  ],
+  "title-wings": [
+    200,
+    36
+  ],
+  "ribbon-tag": [
+    100,
+    36
+  ],
+  "side-spine": [
+    24,
+    110
+  ],
+  "chapter-rail": [
+    140,
+    28
+  ],
+  "comet-frame": [
+    120,
+    72
+  ],
+  "beacon-pin": [
+    32,
+    48
+  ],
+  "orbit-base": [
+    100,
+    56
+  ],
+  "hazard-band": [
+    110,
+    24
+  ],
+  "aurora-mist": [
+    160,
+    80
+  ],
+  "contour-field": [
+    160,
+    80
+  ],
+  "honeycomb-field": [
+    144,
+    72
+  ],
+  "orbit-links": [
+    144,
+    80
+  ],
+  "triangle": [
+    32,
+    32
+  ],
+  "diamond": [
+    32,
+    32
+  ],
+  "hexagon": [
+    32,
+    32
+  ],
+  "trapezoid": [
+    32,
+    32
+  ],
+  "block-arrow": [
+    32,
+    32
+  ],
+  "ellipse": [
+    32,
+    32
+  ],
+  "light-divider": [
+    100,
+    16
+  ],
+  "focus-corners": [
+    64,
+    48
+  ],
+  "pulse-marker": [
+    24,
+    24
+  ],
+  "wave-bars": [
+    84,
+    32
+  ],
+  "scatter-plot": [
+    336,
+    226
+  ],
+  "matrix-heatmap": [
+    336,
+    226
+  ],
+  "distribution-box": [
+    336,
+    226
+  ],
+  "histogram": [
+    336,
+    226
+  ],
+  "waterfall": [
+    336,
+    226
+  ],
+  "conversion-funnel": [
+    336,
+    226
+  ],
+  "agenda-calendar": [
+    336,
+    226
+  ],
+  "task-gantt": [
+    336,
+    226
+  ],
+  "task-board": [
+    336,
+    226
+  ],
+  "pivot-table": [
+    336,
+    226
+  ],
+  "tree-table": [
+    336,
+    226
+  ],
+  "fold-panels": [
+    336,
+    226
+  ],
+  "step-guide": [
+    336,
+    226
+  ],
+  "transfer-list": [
+    336,
+    226
+  ],
+  "checklist": [
+    336,
+    226
+  ],
+  "seat-map": [
+    336,
+    226
+  ],
+  "keyword-filter": [
+    264,
+    100
+  ],
+  "category-tabs": [
+    264,
+    100
+  ],
+  "date-filter": [
+    358,
+    100
+  ],
+  "number-filter": [
+    264,
+    100
+  ],
+  "pareto-chart": [
+    336,
+    226
+  ],
+  "individual-control": [
+    336,
+    226
+  ],
+  "agreement-chart": [
+    336,
+    226
+  ],
+  "linear-fit": [
+    336,
+    226
+  ],
+  "step-cdf": [
+    336,
+    226
+  ],
+  "violin-plot": [
+    336,
+    226
+  ],
+  "forest-plot": [
+    336,
+    226
+  ],
+  "lorenz-curve": [
+    336,
+    226
+  ],
+  "size-bubbles": [
+    336,
+    226
+  ],
+  "hierarchy-sun": [
+    336,
+    226
+  ],
+  "area-tree": [
+    336,
+    226
+  ],
+  "flow-sankey": [
+    336,
+    226
+  ],
+  "rank-bump": [
+    336,
+    226
+  ],
+  "ohlc-candle": [
+    336,
+    226
+  ],
+  "state-ribbon": [
+    336,
+    226
+  ],
+  "parallel-axes": [
+    336,
+    226
+  ],
+  "stream-bands": [
+    336,
+    226
+  ],
+  "likert-balance": [
+    336,
+    226
+  ],
+  "day-intensity": [
+    336,
+    226
+  ],
+  "arc-network": [
+    336,
+    226
+  ],
+  "population-pyramid": [
+    336,
+    226
+  ],
+  "paired-quantile": [
+    336,
+    226
+  ],
+  "polar-rose": [
+    336,
+    226
+  ],
+  "change-dumbbell": [
+    336,
+    226
+  ],
+  "digit-counter": [
+    336,
+    226
+  ],
+  "liquid-level": [
+    336,
+    226
+  ],
+  "needle-gauge": [
+    336,
+    226
+  ],
+  "battery-grid": [
+    336,
+    226
+  ],
+  "target-bullet": [
+    336,
+    226
+  ],
+  "temperature-column": [
+    336,
+    226
+  ],
+  "waffle-share": [
+    336,
+    226
+  ],
+  "tiny-trends": [
+    336,
+    226
+  ],
+  "attendance-pictogram": [
+    336,
+    226
+  ],
+  "rating-spread": [
+    336,
+    226
+  ],
+  "elapsed-total": [
+    336,
+    226
+  ],
+  "weighted-tags": [
+    336,
+    226
+  ],
+  "net-balance": [
+    336,
+    226
+  ],
+  "ean-label": [
+    336,
+    226
+  ],
+  "bit-panel": [
+    336,
+    226
+  ],
+  "text-entry": [
+    336,
+    226
+  ],
+  "quantity-stepper": [
+    336,
+    226
+  ],
+  "tuning-slider": [
+    336,
+    226
+  ],
+  "star-review": [
+    336,
+    226
+  ],
+  "bulletin-roll": [
+    336,
+    226
+  ],
+  "text-diff": [
+    336,
+    226
+  ],
+  "task-countdown": [
+    336,
+    226
+  ],
+  "unit-converter": [
+    336,
+    226
+  ],
+  "code-lookup": [
+    336,
+    226
+  ],
+  "phrase-builder": [
+    336,
+    226
+  ],
+  "quiz-card": [
+    336,
+    226
+  ],
+  "lap-watch": [
+    336,
+    226
+  ],
+  "branch-picker": [
+    336,
+    226
+  ],
+  "shift-clock": [
+    336,
+    226
+  ],
+  "cascade-picker": [
+    336,
+    226
+  ],
+  "facet-picker": [
+    336,
+    226
+  ],
+  "duplicate-check": [
+    336,
+    226
+  ],
+  "period-picker": [
+    336,
+    226
+  ],
+  "rank-picker": [
+    336,
+    226
+  ],
+  "nearest-match": [
+    336,
+    226
+  ],
+  "limit-picker": [
+    336,
+    226
+  ],
+  "matrix-lookup": [
+    336,
+    226
+  ],
+  "priority-order": [
+    336,
+    226
+  ],
+  "service-desk": [
+    336,
+    226
+  ],
+  "approval-chain": [
+    336,
+    226
+  ],
+  "stock-replenish": [
+    336,
+    226
+  ],
+  "duty-roster": [
+    336,
+    226
+  ],
+  "option-vote": [
+    336,
+    226
+  ],
+  "budget-ledger": [
+    336,
+    226
+  ],
+  "staff-index": [
+    336,
+    226
+  ],
+  "receipt-check": [
+    336,
+    226
+  ],
+  "risk-log": [
+    336,
+    226
+  ],
+  "decision-grid": [
+    336,
+    226
+  ],
+  "expiry-list": [
+    336,
+    226
+  ],
+  "tile-panel": [
+    336,
+    226
+  ],
+  "story-deck": [
+    336,
+    226
+  ],
+  "popup-panel": [
+    336,
+    226
+  ],
+  "directory-panel": [
+    336,
+    226
+  ],
+  "split-panel": [
+    336,
+    226
+  ],
+  "hotspot-panel": [
+    336,
+    226
+  ],
+  "masonry-panel": [
+    336,
+    226
+  ],
+  "page-spread": [
+    336,
+    226
+  ],
+  "radial-panel": [
+    336,
+    226
+  ],
+  "drawer-panel": [
+    336,
+    226
+  ],
+  "plant-zones": [
+    336,
+    226
+  ],
+  "route-migration": [
+    336,
+    226
+  ],
+  "trail-replay": [
+    336,
+    226
+  ],
+  "site-bubbles": [
+    336,
+    226
+  ],
+  "field-density": [
+    336,
+    226
+  ],
+  "geo-fence": [
+    336,
+    226
+  ],
+  "site-topology": [
+    336,
+    226
+  ],
+  "service-zones": [
+    336,
+    226
+  ],
+  "flow-vector": [
+    336,
+    226
+  ],
+  "floor-plan": [
+    336,
+    226
+  ],
+  "oee-breakdown": [
+    336,
+    226
+  ],
+  "plan-progress": [
+    336,
+    226
+  ],
+  "takt-check": [
+    336,
+    226
+  ],
+  "uptime-split": [
+    336,
+    226
+  ],
+  "first-pass": [
+    336,
+    226
+  ],
+  "defect-causes": [
+    336,
+    226
+  ],
+  "stop-loss": [
+    336,
+    226
+  ],
+  "station-wip": [
+    336,
+    226
+  ],
+  "line-constraint": [
+    336,
+    226
+  ],
+  "unit-energy": [
+    336,
+    226
+  ],
+  "lot-history": [
+    336,
+    226
+  ],
+  "shift-compare": [
+    336,
+    226
+  ],
+  "solder-printer": [
+    180,
+    100
+  ],
+  "solder-placer": [
+    180,
+    100
+  ],
+  "solder-inserter": [
+    180,
+    100
+  ],
+  "solder-wave": [
+    180,
+    100
+  ],
+  "assembly-screwdriver": [
+    180,
+    100
+  ],
+  "assembly-servo-press": [
+    180,
+    100
+  ],
+  "assembly-burn-in": [
+    180,
+    100
+  ],
+  "assembly-test-cabinet": [
+    180,
+    100
+  ],
+  "transport-agv": [
+    180,
+    100
+  ],
+  "transport-charger": [
+    180,
+    100
+  ],
+  "transport-buffer": [
+    180,
+    100
+  ],
+  "transport-lift": [
+    180,
+    100
+  ],
+  "smt-loader": [
+    180,
+    100
+  ],
+  "smt-spi": [
+    180,
+    100
+  ],
+  "smt-reflow": [
+    180,
+    100
+  ],
+  "smt-aoi": [
+    180,
+    100
+  ],
+  "smt-laser": [
+    180,
+    100
+  ],
+  "smt-unloader": [
+    180,
+    100
+  ],
+  "tht-selective": [
+    180,
+    100
+  ],
+  "tht-cutter": [
+    180,
+    100
+  ],
+  "tht-flux": [
+    180,
+    100
+  ],
+  "tht-preheater": [
+    180,
+    100
+  ],
+  "assembly-dispenser": [
+    180,
+    100
+  ],
+  "assembly-welder": [
+    180,
+    100
+  ],
+  "assembly-labeler": [
+    180,
+    100
+  ],
+  "assembly-packer": [
+    180,
+    100
+  ],
+  "server-flasher": [
+    180,
+    100
+  ],
+  "server-power": [
+    180,
+    100
+  ],
+  "server-airflow": [
+    180,
+    100
+  ],
+  "agv-lifter": [
+    180,
+    100
+  ],
+  "agv-forklift": [
+    180,
+    100
+  ],
+  "agv-dock": [
+    180,
+    100
+  ],
+  "agv-swap": [
+    180,
+    100
+  ],
+  "transfer-cache": [
+    180,
+    100
+  ],
+  "transfer-shuttle": [
+    180,
+    100
+  ],
+  "transfer-turner": [
+    180,
+    100
+  ],
+  "convey-belt": [
+    80,
+    56
+  ],
+  "convey-rollers": [
+    80,
+    56
+  ],
+  "convey-diverter": [
+    80,
+    56
+  ],
+  "convey-stop": [
+    80,
+    56
+  ],
+  "convey-index": [
+    80,
+    56
+  ],
+  "convey-chute": [
+    80,
+    56
+  ],
+  "convey-chain": [
+    80,
+    56
+  ],
+  "convey-scan": [
+    80,
+    56
+  ],
+  "fluid-tank": [
+    80,
+    56
+  ],
+  "fluid-pump": [
+    80,
+    56
+  ],
+  "fluid-valve": [
+    80,
+    56
+  ],
+  "fluid-filter": [
+    80,
+    56
+  ],
+  "fluid-mixer": [
+    80,
+    56
+  ],
+  "fluid-exchanger": [
+    80,
+    56
+  ],
+  "fluid-tower": [
+    80,
+    56
+  ],
+  "fluid-compressor": [
+    80,
+    56
+  ],
+  "act-stack-light": [
+    80,
+    56
+  ],
+  "act-cylinder": [
+    80,
+    56
+  ],
+  "act-gripper": [
+    80,
+    56
+  ],
+  "act-servo-joint": [
+    80,
+    56
+  ],
+  "act-vacuum-cup": [
+    80,
+    56
+  ],
+  "act-tape-reel": [
+    80,
+    56
+  ],
+  "act-photoeye": [
+    80,
+    56
+  ],
+  "act-vision-camera": [
+    80,
+    56
+  ],
+  "stock-rack": [
+    80,
+    56
+  ],
+  "stock-pallet": [
+    80,
+    56
+  ],
+  "stock-hopper": [
+    80,
+    56
+  ],
+  "stock-scale": [
+    80,
+    56
+  ],
+  "meter-pressure": [
+    80,
+    56
+  ],
+  "meter-phases": [
+    80,
+    56
+  ],
+  "meter-loop": [
+    80,
+    56
+  ],
+  "meter-encoder": [
+    80,
+    56
+  ],
+  "convey-weigher": [
+    80,
+    56
+  ],
+  "convey-merger": [
+    80,
+    56
+  ],
+  "fluid-boiler": [
+    80,
+    56
+  ],
+  "fluid-blower": [
+    80,
+    56
+  ],
+  "act-motor": [
+    80,
+    56
+  ],
+  "act-inverter": [
+    80,
+    56
+  ],
+  "act-gate": [
+    80,
+    56
+  ],
+  "stock-silo": [
+    80,
+    56
+  ],
+  "stock-crane": [
+    80,
+    56
+  ],
+  "meter-watt": [
+    80,
+    56
+  ],
+  "meter-thermocouple": [
+    80,
+    56
+  ],
+  "meter-flow": [
+    80,
+    56
+  ],
   "card-title": [
     120,
     32

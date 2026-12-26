@@ -1,0 +1,239 @@
+{
+  "star-five": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "regular-polygon": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "radial-sector": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "radial-arc": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": true
+  },
+  "annulus": {
+    "shape": true,
+    "direction": false,
+    "ratio": true,
+    "open": false
+  },
+  "slanted-box": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "gear-wheel": {
+    "shape": true,
+    "direction": false,
+    "ratio": true,
+    "open": false
+  },
+  "plus-cross": {
+    "shape": true,
+    "direction": false,
+    "ratio": true,
+    "open": false
+  },
+  "lunar-phase": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "water-drop": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "orthogonal-link": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": true
+  },
+  "bezier-link": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": true
+  },
+  "fork-link": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": true
+  },
+  "join-link": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": true
+  },
+  "bus-link": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": true
+  },
+  "return-link": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": true
+  },
+  "measure-link": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": true
+  },
+  "overpass-link": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": true
+  },
+  "terminator-node": {
+    "shape": true,
+    "direction": false,
+    "ratio": false,
+    "open": false
+  },
+  "storage-node": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "document-node": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "crown-beam": {
+    "shape": false
+  },
+  "tab-index": {
+    "shape": false
+  },
+  "bracket-pair": {
+    "shape": false
+  },
+  "calibration-frame": {
+    "shape": false
+  },
+  "target-lock": {
+    "shape": false
+  },
+  "callout-elbow": {
+    "shape": false
+  },
+  "digital-rain": {
+    "shape": false
+  },
+  "prism-field": {
+    "shape": false
+  },
+  "bubble-lift": {
+    "shape": false
+  },
+  "title-wings": {
+    "shape": false
+  },
+  "ribbon-tag": {
+    "shape": false
+  },
+  "side-spine": {
+    "shape": false
+  },
+  "chapter-rail": {
+    "shape": false
+  },
+  "comet-frame": {
+    "shape": false
+  },
+  "beacon-pin": {
+    "shape": false
+  },
+  "orbit-base": {
+    "shape": false
+  },
+  "hazard-band": {
+    "shape": false
+  },
+  "aurora-mist": {
+    "shape": false
+  },
+  "contour-field": {
+    "shape": false
+  },
+  "honeycomb-field": {
+    "shape": false
+  },
+  "orbit-links": {
+    "shape": false
+  },
+  "triangle": {
+    "shape": true,
+    "direction": true,
+    "ratio": false,
+    "open": false
+  },
+  "diamond": {
+    "shape": true,
+    "direction": false,
+    "ratio": false,
+    "open": false
+  },
+  "hexagon": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "trapezoid": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "block-arrow": {
+    "shape": true,
+    "direction": true,
+    "ratio": true,
+    "open": false
+  },
+  "ellipse": {
+    "shape": true,
+    "direction": false,
+    "ratio": false,
+    "open": false
+  },
+  "light-divider": {
+    "shape": false
+  },
+  "focus-corners": {
+    "shape": false
+  },
+  "pulse-marker": {
+    "shape": false
+  },
+  "wave-bars": {
+    "shape": false
+  }
+}
