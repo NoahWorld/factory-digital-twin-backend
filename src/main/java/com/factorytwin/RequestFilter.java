@@ -41,7 +41,9 @@ public class RequestFilter extends OncePerRequestFilter {
     long start = System.nanoTime();
     try {
       boolean browse = mode.equals("online-browse");
-      if (!mode.equals("api") && !browse && !r.getRequestURI().equals("/health"))
+      // A local HTTP API backed by the remote database and bucket. The production API
+      // remains responsible for bucket CORS, scheduled collection and background cleanup.
+      if (!mode.equals("api") && !mode.equals("online-api") && !browse && !r.getRequestURI().equals("/health"))
         throw new ApiException(
             404, "route_not_found", "This process only runs " + mode + " workloads.");
       boolean unsafe = !Set.of("GET", "HEAD", "OPTIONS").contains(r.getMethod());

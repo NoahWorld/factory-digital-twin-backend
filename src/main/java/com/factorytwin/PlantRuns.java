@@ -116,8 +116,8 @@ class PlantRuns {
       new PlantRunSpec(Json.parse((String)row.get("frames"))).checkChanges(selected, changes);
       projects.reserve(user);
       String id = "run-" + Json.id();
-      db.update("INSERT INTO plant_runs(id,version_id,frame_id,seconds,changes,live) VALUES(?,?,?,?,?::jsonb,?)",
-          id, row.get("id"), selected, seconds, changes.toString(), input.live());
+      db.update("INSERT INTO plant_runs(id,version_id,frame_id,seconds,changes,live,stage) VALUES(?,?,?,?,?::jsonb,?,?)",
+          id, row.get("id"), selected, seconds, changes.toString(), input.live(), projects.queue.stage);
       auth.audit(user, project, "plant.run", Json.obj("runId",id,"version",version,"frameId",selected,"live",input.live()));
       return detail(project,id);
     });

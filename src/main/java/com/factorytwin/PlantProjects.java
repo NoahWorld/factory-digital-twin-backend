@@ -28,7 +28,15 @@ class PlantProjects {
   private final Auth auth;
   private final PlantFiles files;
 
+  final PlantQueue queue;
+
   PlantProjects(JdbcTemplate db, TransactionTemplate tx, Auth auth, PlantFiles files) {
+    this(db, tx, auth, files, new PlantQueue("api", ""));
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired
+  PlantProjects(JdbcTemplate db, TransactionTemplate tx, Auth auth, PlantFiles files, PlantQueue queue) {
+    this.queue = queue;
     this.db = db;
     this.tx = tx;
     this.auth = auth;
@@ -181,8 +189,8 @@ class PlantProjects {
         number = nextVersion(id);
       }
       db.update("""
-          INSERT INTO plant_versions(id,project_id,version,filename,object_key,source_bytes) VALUES (?,?,?,?,?,?)
-          """, Json.id(), id, number, filename, key, size);
+          INSERT INTO plant_versions(id,project_id,version,filename,object_key,source_bytes,stage) VALUES (?,?,?,?,?,?,?)
+          """, Json.id(), id, number, filename, key, size, queue.stage);
       files.attach(key);
       auth.audit(user, id, original == null ? "plant.upload" : "plant.reimport",
           Json.obj("version", number, "bytes", size));
@@ -217,9 +225,9 @@ class PlantProjects {
       var row = latest(id);
       if (!current.get("job").equals(row.get("job"))) throw invalidRetry();
       int n = db.update("""
-          UPDATE plant_versions SET status='queued',stage='queued',message='等待重新解析',attempts=0
+          UPDATE plant_versions SET status='queued',stage=?,message='等待重新解析',attempts=0
           WHERE id=? AND status='failed'
-          """, row.get("job"));
+          """, queue.stage, row.get("job"));
       if (n != 1) throw invalidRetry();
       auth.audit(user, id, "plant.retry", Json.obj("version", row.get("version")));
       return Json.obj("project", project(user, project, latest(id)));

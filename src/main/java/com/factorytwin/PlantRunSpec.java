@@ -132,7 +132,7 @@ final class PlantRunSpec {
     int segments = 50_000, poses = 20_000, channels = 3_000, samples = 100_000;
   }
 
-  private static final Set<String> DYNAMIC_KINDS = Set.of(
+  static final Set<String> DYNAMIC_KINDS = Set.of(
       "display","variable","state","position","rotation","visible","count","chart");
 
   private static boolean finite(JsonNode value) {
@@ -151,7 +151,7 @@ final class PlantRunSpec {
     Json.require(!quaternion || nonzero, "旋转四元数不能全部为零。");
   }
 
-  private static void checkSample(String kind, JsonNode value) {
+  static void checkSample(String kind, JsonNode value) {
     switch (kind) {
       case "position" -> checkVector(value,3,false);
       case "rotation" -> checkVector(value,4,true);

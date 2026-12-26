@@ -83,7 +83,7 @@ class PlantProjectsTest {
       var run = ((ObjectNode)runs.create("p",body,request)).path("run");
       assertTrue(run.path("live").isBoolean());
       assertEquals(enabled,run.path("live").booleanValue());
-      verify(db).update(startsWith("INSERT INTO plant_runs"),anyString(),eq("v"),eq("f2"),eq(10),eq("[]"),eq(enabled));
+      verify(db).update(startsWith("INSERT INTO plant_runs"),anyString(),eq("v"),eq("f2"),eq(10),eq("[]"),eq(enabled),eq("queued"));
     }
   }
 
@@ -140,8 +140,22 @@ class PlantProjectsTest {
     assertThrows(ApiException.class, () -> PlantWorker.checkFrames(frames));
   }
 
+  @Test void onlineWorkerOnlyChecksItsOwnQueueAndNeverRecoversGlobalJobs() {
+    assertThrows(IllegalStateException.class, () -> new PlantQueue("online-api", ""));
+    var queue = new PlantQueue("online-api", "0123456789abcdef0123456789abcdef");
+    var isolated = new PlantWorker(db, tx, files, live, token, queue);
+    isolated.recover();
+    verifyNoInteractions(tx, db);
+    var job = ((ObjectNode)isolated.claim(Json.obj("runs",true))).path("job");
+    assertTrue(job.isNull());
+    verify(db).queryForList(contains("r.stage=?"), anyString(), anyString(), eq(queue.stage), eq(queue.stage));
+    verify(db).queryForList(contains("plant_versions WHERE status='queued' AND stage=?"),
+        anyString(), anyString(), eq(queue.stage));
+    verifyNoMoreInteractions(db);
+  }
+
   @Test void importClaimsAdvertiseTopologyAndLabelsWithoutChangingWorkerRequest() {
-    when(db.queryForList(startsWith("UPDATE plant_versions SET status='processing'"),anyString(),anyString()))
+    when(db.queryForList(startsWith("UPDATE plant_versions SET status='processing'"),anyString(),anyString(),eq("queued")))
         .thenReturn(List.of(Map.of("id","v1","source_bytes",32L)));
     var job = ((ObjectNode)worker.claim(Json.obj("runs",true))).path("job");
     assertEquals("v1", job.path("id").asText());
@@ -283,7 +297,7 @@ class PlantProjectsTest {
     var result = service.retry(user,"p");
     assertEquals(2,result.at("/project/version").intValue());
     verify(db).update(startsWith("INSERT INTO plant_versions"),anyString(),eq("p"),eq(2),
-        eq("model.spp"),eq("new.spp"),eq(1024L));
+        eq("model.spp"),eq("new.spp"),eq(1024L),eq("queued"));
     verify(db,never()).update(startsWith("UPDATE plant_versions"),any(Object[].class));
     verify(files).attach("new.spp");
   }
@@ -641,7 +655,7 @@ class PlantProjectsTest {
     var withTopology = testFrames();
     ((ObjectNode)withTopology.at("/0/objects/0")).put("label","01 上板");
     ((ObjectNode)withTopology.get(0)).set("topology",Json.obj("nodes",List.of(),"edges",List.of()));
-    when(db.queryForList(startsWith("WITH claimed"),anyString(),anyString())).thenReturn(List.of(Map.of(
+    when(db.queryForList(startsWith("WITH claimed"),anyString(),anyString(),eq("queued"),eq("queued"))).thenReturn(List.of(Map.of(
         "id","run-test","frame_id","f2","seconds",10,"frames",withTopology.toString(),"source_bytes",32L,"changes","[]","live",true)));
     assertTrue(((ObjectNode)worker.claim(Json.obj())).path("job").isNull());
     verifyNoInteractions(db);

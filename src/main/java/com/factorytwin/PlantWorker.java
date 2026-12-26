@@ -22,7 +22,7 @@ class PlantWorker {
   private final PlantFiles files;
   private final PlantLive live;
   private final byte[] token;
-  private final String mode;
+  private final PlantQueue queue;
   private static final Map<String,String> STAGES = Map.of(
       "simulating", "正在计算仿真结果",
       "reading", "正在读取 Plant 框架与设备参数",
@@ -30,13 +30,19 @@ class PlantWorker {
       "uploading", "正在保存预览模型");
 
   PlantWorker(JdbcTemplate db, TransactionTemplate tx, PlantFiles files, PlantLive live,
-              @Value("${TWIN_PLANT_WORKER_TOKEN:}") String token, @Value("${twin.mode}") String mode) {
+              String token, String mode) {
+    this(db, tx, files, live, token, new PlantQueue(mode, ""));
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired
+  PlantWorker(JdbcTemplate db, TransactionTemplate tx, PlantFiles files, PlantLive live,
+              @Value("${TWIN_PLANT_WORKER_TOKEN:}") String token, PlantQueue queue) {
     this.db = db;
     this.tx = tx;
     this.files = files;
     this.live = live;
     this.token = token.getBytes(StandardCharsets.UTF_8);
-    this.mode = mode;
+    this.queue = queue;
   }
 
   @ModelAttribute
@@ -53,7 +59,7 @@ class PlantWorker {
 
   @Scheduled(fixedDelay = 30000)
   void recover() {
-    if (!"api".equals(mode)) return;
+    if (!queue.sharedApi) return;
     tx.executeWithoutResult(st -> {
       for (String table : List.of("plant_versions", "plant_runs")) {
         var ids = db.queryForList("""
@@ -84,10 +90,10 @@ class PlantWorker {
     var jobs = db.queryForList("""
         UPDATE plant_versions SET status='processing',stage='reading',message=?,
           lease_owner=?,lease_until=now()+interval '2 minutes',attempts=attempts+1
-        WHERE id=(SELECT id FROM plant_versions WHERE status='queued'
+        WHERE id=(SELECT id FROM plant_versions WHERE status='queued' AND stage=?
           ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED)
         RETURNING id,source_bytes
-        """, STAGES.get("reading"), lease);
+        """, STAGES.get("reading"), lease, queue.stage);
     if (jobs.isEmpty()) return Json.obj("job", null);
     var job = jobs.getFirst();
     return Json.obj("job", Json.obj("id", job.get("id"), "lease", lease, "bytes", job.get("source_bytes"),
@@ -100,13 +106,13 @@ class PlantWorker {
         WITH claimed AS (
           UPDATE plant_runs SET status='processing',stage='reading',message=?,
             lease_owner=?,lease_until=now()+interval '2 minutes',attempts=attempts+1
-          WHERE id=(SELECT id FROM plant_runs r WHERE status='queued'
-            AND NOT EXISTS (SELECT 1 FROM plant_versions v WHERE v.status='queued' AND v.created_at<r.created_at)
+          WHERE id=(SELECT id FROM plant_runs r WHERE status='queued' AND r.stage=?
+            AND NOT EXISTS (SELECT 1 FROM plant_versions v WHERE v.status='queued' AND v.stage=? AND v.created_at<r.created_at)
             ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED)
           RETURNING id,version_id,frame_id,seconds,changes,live
         )
         SELECT r.*,v.source_bytes,v.frames FROM claimed r JOIN plant_versions v ON v.id=r.version_id
-        """, STAGES.get("reading"), lease);
+        """, STAGES.get("reading"), lease, queue.stage, queue.stage);
     if (rows.isEmpty()) return null;
     var row = rows.getFirst();
     // Only the original identity and parameters are used for simulation.

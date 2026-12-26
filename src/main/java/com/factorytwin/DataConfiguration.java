@@ -249,17 +249,19 @@ class DataController {
           413,
           "pagination_required",
           "More than 10000 records; request explicit limit and offset.");
+    var records = rows.stream().limit(size).map(d::present).toList();
+    if (hideConnections) {
+      for (ObjectNode item : records) {
+        if (!IndustrialProfiles.supports(item.path("sourceType").asText())) continue;
+        var config = (ObjectNode) item.get("config");
+        config.put("url", "").put("credentialRef", "");
+        config.put(item.path("sourceType").asText().equals("mqtt") ? "topic" : "view", "");
+      }
+    }
+    if (type.equals("assets")) EquipmentLibrary.attach(d.p, u, project, records);
     return Json.obj(
         type.equals("assets") ? "assets" : "dataSources",
-        rows.stream().limit(size).map(row -> {
-          ObjectNode item = d.present(row);
-          if (hideConnections && IndustrialProfiles.supports(item.path("sourceType").asText())) {
-            var config = (ObjectNode) item.get("config");
-            config.put("url", "").put("credentialRef", "");
-            config.put(item.path("sourceType").asText().equals("mqtt") ? "topic" : "view", "");
-          }
-          return item;
-        }).toList(),
+        records,
         "nextOffset",
         more ? offset + size : null);
   }

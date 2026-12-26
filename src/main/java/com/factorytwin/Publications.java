@@ -93,7 +93,7 @@ public class Publications {
     Map<String, ObjectNode> captured = new LinkedHashMap<>();
     Set<String> pending = new LinkedHashSet<>();
     pending.add(root);
-    Map<String, String> resourceProjects = new LinkedHashMap<>();
+    Map<String, LinkedHashSet<String>> resourceProjects = new LinkedHashMap<>();
     while (!pending.isEmpty()) {
       String projectId = pending.iterator().next();
       pending.remove(projectId);
@@ -105,17 +105,18 @@ public class Publications {
       ObjectNode document = (ObjectNode) new Documents(projects, contracts, projects.covers)
           .read(user, projectId, kind).path(kind);
       List<ObjectNode> assets = records(user, projectId, "assets");
+      EquipmentLibrary.attach(projects,user,projectId,assets);
       List<ObjectNode> dataSources = records(user, projectId, "data_sources");
       List<ObjectNode> bindings = bindings(user, projectId);
       for (JsonNode item : document.path(kind.equals("canvas") ? "nodes" : "instances")) {
         if (kind.equals("canvas")) {
           for (JsonNode ref : item.path("resourceRefs"))
-            resourceProjects.putIfAbsent(ref.asText(), projectId);
+            resourceProjects.computeIfAbsent(ref.asText(), ignored -> new LinkedHashSet<>()).add(projectId);
           if (item.path("type").asText().equals("scene-3d")) {
             String linked = item.path("props").path("sceneProjectId").asText("");
             if (!linked.isBlank() && !captured.containsKey(linked)) pending.add(linked);
           }
-        } else resourceProjects.putIfAbsent(item.path("modelAssetId").asText(), projectId);
+        } else resourceProjects.computeIfAbsent(item.path("modelAssetId").asText(), ignored -> new LinkedHashSet<>()).add(projectId);
       }
       if (kind.equals("scene")) {
         String linked = document.path("linked2dProjectId").asText("");
@@ -135,9 +136,14 @@ public class Publications {
         JsonNode model = contracts.online.metadata(user.tenant(), id);
         if (model == null)
           throw new ApiException(409, "publication_resource_invalid", "Unknown online model: " + id);
-        resourceManifest.add(Json.obj("id", id, "projectId", resourceProjects.get(id),
+        // Each referencing page passed projects.access above. Keep one pinned
+        // resource per ID and preserve the original owner for older viewers.
+        var owners = resourceProjects.get(id);
+        var entry = Json.obj("id", id, "projectId", owners.getFirst(),
             "kind", "model", "source", "online",
-            "byteSize", model.get("byteSize"), "sha256", model.get("sha256")));
+            "byteSize", model.get("byteSize"), "sha256", model.get("sha256"));
+        if (owners.size() > 1) entry.set("projectIds", Json.M.valueToTree(owners));
+        resourceManifest.add(entry);
         continue;
       }
       if (contracts.builtinResource("model", id) != null
