@@ -130,6 +130,54 @@ public class Resources {
     return result;
   }
 
+  ObjectNode catalog(Auth.User user, String project, String kind, Set<String> allowed) {
+    // Authenticate and authorize the local project before consulting the independent model source.
+    List<ObjectNode> assets = new ArrayList<>(list(user, project, kind));
+    if (allowed != null) assets.removeIf(asset -> !allowed.contains(asset.path("id").asText()));
+    ObjectNode response = Json.obj();
+    if (kind.equals("model") && contracts.online.enabled(user.tenant())
+        && (allowed == null || allowed.stream().anyMatch(OnlineModels::isOnline))) {
+      if (allowed == null) response.put("onlineCatalog", true);
+      try {
+        var models = contracts.online.list(user.tenant(), project);
+        var usage = onlineUsage(user.tenant(), project);
+        for (var asset : models) {
+          String id = asset.path("id").asText();
+          if (allowed != null && !allowed.contains(id)) continue;
+          var nodes = usage.getOrDefault(id, List.of());
+          ObjectNode entry = asset.deepCopy();
+          entry.set("usage", Json.obj("count", nodes.size(), "nodes", nodes.stream().limit(20).toList()));
+          assets.add(entry);
+        }
+      } catch (ApiException e) {
+        if (e.status != 503) throw e;
+        org.slf4j.LoggerFactory.getLogger(Resources.class).warn(
+            "online_model_catalog_failed tenant={} project={} code={}", user.tenant(), project, e.code);
+        response.put("onlineError", true);
+      }
+    }
+    response.set(kind + "Assets", Json.M.valueToTree(assets));
+    return response;
+  }
+
+  private Map<String, List<ObjectNode>> onlineUsage(String tenant, String project) {
+    // UNION counts an instance only once when its resourceRefs contain a repeated model ID.
+    var rows = p.db.queryForList("""
+        SELECT d.id, COALESCE(d.body->>'type', 'standalone-3d-instance') AS type, refs.model_id
+        FROM document_items d CROSS JOIN LATERAL (
+          SELECT d.body->>'modelAssetId' AS model_id
+          UNION SELECT jsonb_array_elements_text(d.body->'resourceRefs')
+        ) refs
+        WHERE d.tenant_id=? AND d.project_id=? AND refs.model_id LIKE 'online:%'
+        ORDER BY d.sort_order, d.id
+        """, tenant, project);
+    Map<String, List<ObjectNode>> usage = new HashMap<>();
+    for (var row : rows)
+      usage.computeIfAbsent((String) row.get("model_id"), key -> new ArrayList<>())
+          .add(Json.obj("id", row.get("id"), "type", row.get("type")));
+    return usage;
+  }
+
   public ObjectNode upload(
       Auth.User u, String project, String kind, String filename, InputStream in)
       throws IOException {
@@ -376,9 +424,9 @@ public class Resources {
         st -> {
           p.lock(u, project);
           p.access(u, project, true);
-          if (id.startsWith("builtin:"))
+          if (id.startsWith("builtin:") || OnlineModels.isOnline(id))
             throw new ApiException(
-                403, "system_resource_read_only", "Bundled resources cannot be deleted.");
+                403, "system_resource_read_only", "System and online resources cannot be deleted.");
           var row = row(u, project, id);
           int versions = p.db.queryForObject(
               "SELECT count(*) FROM resources WHERE source_model_id=?", Integer.class, id);
@@ -430,7 +478,7 @@ class ResourceController {
 
   @GetMapping("/{kind:model|image|media}-assets")
   Object list(@PathVariable String project, @PathVariable String kind, HttpServletRequest r) {
-    return Json.obj(kind + "Assets", s.list(s.p.auth.require(r), project, kind));
+    return s.catalog(s.p.auth.require(r), project, kind, null);
   }
 
   @PostMapping("/{kind:model|image|media}-assets")
@@ -453,6 +501,8 @@ class ResourceController {
       HttpServletRequest r) {
     var u = s.p.auth.require(r);
     s.p.access(u, project, false);
+    if (kind.equals("model") && OnlineModels.isOnline(id))
+      return s.contracts.online.download(u.tenant(), id);
     var builtin = s.contracts.builtinResource(kind, id);
     if (builtin != null)
       return ResponseEntity.status(302)

@@ -54,7 +54,7 @@ public class TwinDriveDocuments {
     var access = p.access(u, project, false);
     Json.require(access.path("projectType").asText().equals("3d"), "Data-driven motion requires a 3D project.");
     var doc = stored(u.tenant(), project);
-    doc.put("editable", u.admin() || Set.of("owner", "editor").contains(access.path("projectRole").asText()));
+    doc.put("editable", Projects.editable(u, access));
     if (!doc.path("editable").asBoolean()) redact(doc);
     return doc;
   }
@@ -64,7 +64,7 @@ public class TwinDriveDocuments {
       ObjectNode connection = (ObjectNode) document.path("config").path("connection");
       String url = connection.path("url").asText();
       if (!Set.of(ApiMotionSources.REST_PATH, ApiMotionSources.WS_PATH).contains(url)) connection.put("url", "").put("redacted", true);
-      connection.remove("subscribeMessage");
+      connection.remove(List.of("subscribeMessage", "credentialRef", "topic", "view"));
     }
   }
 
@@ -72,7 +72,7 @@ public class TwinDriveDocuments {
   public ObjectNode save(Auth.User u, String project, ObjectNode input) {
     Json.fields(input, "expectedRevision", "config");
     if (input.path("config").path("source").asText().equals("simulator"))
-      throw new ApiException(410, "legacy_simulation_removed", "Platform simulation was removed; connect a business REST or WebSocket source.");
+      throw new ApiException(410, "legacy_simulation_removed", "Platform simulation was removed; connect a business data source.");
     contracts.validate("TwinDrivePatch", input);
     long expected = Json.integer(input, "expectedRevision", 0, 9007199254740990L);
     p.access(u, project, true);
@@ -84,7 +84,13 @@ public class TwinDriveDocuments {
     validate(config);
     if (!u.canDelete())
       DocumentRetention.retain(previous.path("config"), config, "points", "bindings", "colliders", "collisionRules");
-    validateOrigin(config.path("connection"));
+    JsonNode connection = config.path("connection");
+    String protocol = connection.path("protocol").asText();
+    if (IndustrialProfiles.supports(protocol)) {
+      // Permit disabling an existing connection even after its authorization was revoked.
+      if (config.path("enabled").asBoolean() || !connection.equals(previous.at("/config/connection")))
+        sourceClient.industrial.resolve(u.tenant(), project, protocol, connection);
+    } else validateOrigin(connection);
     validateReferences(u, project, config);
     if (config.path("enabled").asBoolean()) {
       // Serialize admission across tenants/API replicas; subsequent ticks remain tenant scoped.
@@ -329,7 +335,8 @@ class TwinDriveController {
   }
   @PostMapping("/test-source") Object test(@PathVariable String project, @RequestBody ObjectNode input, HttpServletRequest request) {
     Json.fields(input, "connection");
-    documents.authorizeSourceTest(auth.require(request), project);
-    return sources.test(input.path("connection"));
+    var user = auth.require(request);
+    documents.authorizeSourceTest(user, project);
+    return sources.test(user.tenant(), project, input.path("connection"));
   }
 }

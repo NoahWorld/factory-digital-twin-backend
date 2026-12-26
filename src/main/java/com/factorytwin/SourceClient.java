@@ -15,13 +15,18 @@ import org.springframework.stereotype.Component;
 @Component
 public class SourceClient {
   final Set<String> allowed;
+  final IndustrialProfiles industrial;
   final HttpClient http =
       HttpClient.newBuilder()
           .connectTimeout(Duration.ofSeconds(3))
           .followRedirects(HttpClient.Redirect.NEVER)
           .build();
 
-  public SourceClient(@Value("${twin.runtime-allowed-origins}") String origins) {
+  SourceClient(String origins) { this(origins, new IndustrialProfiles("")); }
+
+  @org.springframework.beans.factory.annotation.Autowired
+  public SourceClient(@Value("${twin.runtime-allowed-origins}") String origins, IndustrialProfiles industrial) {
+    this.industrial = industrial;
     allowed = new HashSet<>(Arrays.asList(origins.split(",")));
     allowed.remove("");
   }
@@ -95,6 +100,26 @@ public class SourceClient {
     return current;
   }
 
+  void validateSource(String tenant, String project, JsonNode source) {
+    var cfg = source.path("config");
+    String type = source.path("sourceType").asText();
+    if (IndustrialProfiles.supports(type)) {
+      industrial.resolve(tenant, project, type, cfg);
+      if (cfg.hasNonNull("timestampPath")) pathSyntax(cfg.path("timestampPath").asText());
+    } else if ("rest_polling".equals(type)) validate(cfg);
+    else throw new ApiException(501, "upstream_websocket_not_implemented",
+        "This collector does not support the requested upstream protocol.");
+  }
+
+  ObjectNode collect(String tenant, String project, JsonNode source) {
+    var cfg = source.path("config");
+    String type = source.path("sourceType").asText();
+    if ("rest_polling".equals(type)) return collect(cfg);
+    long started = System.nanoTime();
+    var payload = IndustrialClient.read(industrial.resolve(tenant, project, type, cfg));
+    return sample(cfg, payload, payload.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length, started);
+  }
+
   public ObjectNode collect(JsonNode cfg) {
     validate(cfg);
     int timeout = cfg.path("timeoutMs").asInt();
@@ -121,34 +146,7 @@ public class SourceClient {
       Json.require(
           payload != null && (payload.isObject() || payload.isArray()),
           "Source payload must be a JSON object or array.");
-      String timestamp = null;
-      if (!cfg.path("timestampPath").isNull() && !cfg.path("timestampPath").isMissingNode()) {
-        JsonNode v = value(payload, cfg.path("timestampPath").asText());
-        if (!v.isTextual())
-          throw new ApiException(
-              502,
-              "invalid_source_timestamp",
-              "Configured source timestamp must be an ISO-8601 string.");
-        timestamp = Instant.parse(v.asText()).toString();
-        if (Instant.parse(timestamp).isAfter(Instant.now().plusSeconds(300)))
-          throw new ApiException(
-              502,
-              "source_clock_error",
-              "Source timestamp is more than five minutes in the future.");
-      }
-      return Json.obj(
-          "quality",
-          "good",
-          "collectedAt",
-          Instant.now().toString(),
-          "sourceTimestamp",
-          timestamp,
-          "durationMs",
-          (System.nanoTime() - started) / 1_000_000,
-          "responseBytes",
-          bytes.length,
-          "payload",
-          payload);
+      return sample(cfg, payload, bytes.length, started);
     } catch (ApiException e) {
       throw e;
     } catch (InterruptedException e) {
@@ -165,8 +163,16 @@ public class SourceClient {
     }
   }
 
-  public ObjectNode probe(String id, JsonNode source) {
-    ObjectNode sample = collect(source.path("config"));
+  private static ObjectNode sample(JsonNode cfg, JsonNode payload, int bytes, long started) {
+    String timestamp = cfg.hasNonNull("timestampPath")
+        ? ApiMotionSources.parseTimestamp(value(payload, cfg.path("timestampPath").asText())).toString() : null;
+    return Json.obj("quality", "good", "collectedAt", Instant.now().toString(),
+        "sourceTimestamp", timestamp, "durationMs", (System.nanoTime() - started) / 1_000_000,
+        "responseBytes", bytes, "payload", payload);
+  }
+
+  public ObjectNode probe(String tenant, String project, String id, JsonNode source) {
+    ObjectNode sample = collect(tenant, project, source);
     List<ObjectNode> fields = new ArrayList<>();
     flatten(sample.path("payload"), "$", fields, 0);
     return Json.obj(

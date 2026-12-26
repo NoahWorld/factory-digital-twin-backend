@@ -315,6 +315,12 @@ public class Documents {
   }
 
   public JsonNode resource(Auth.User u, String project, String id, String kind) {
+    if (OnlineModels.isOnline(id)) {
+      JsonNode online = kind.equals("model") ? contracts.online.metadata(u.tenant(), id) : null;
+      if (online == null)
+        throw new ApiException(400, "invalid_resource_reference", "Unknown online model: " + id);
+      return online;
+    }
     JsonNode builtin = contracts.builtinResource(kind, id);
     if (builtin != null) return builtin;
     var rows =

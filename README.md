@@ -85,7 +85,7 @@ docker run --rm --network none --entrypoint python3 dtwin/backend:engineering-v1
 
 2026-09-17 首版，现已从平台单仓库中的 `apps/backend` 独立发布；Java 21 + Spring Boot 3.5.16 + PostgreSQL 17 + Valkey 8.1 + S3 兼容对象存储。现有 Cloudflare Worker 保留，未切换线上流量或搬迁 D1/R2 数据。
 
-一个模块化 Spring Boot 应用，按 `TWIN_MODE=api|collector|worker` 启动三个独立进程，统一代码、版本和迁移。API 负责授权、配置和 WebSocket；collector 集中采集 REST；worker 执行持久化资源检查任务。此部署没有 Kubernetes、服务注册中心或跨服务分布式事务。
+一个模块化 Spring Boot 应用，按 `TWIN_MODE=api|collector|worker` 启动三个独立进程，统一代码、版本和迁移。API 负责授权、配置和 WebSocket；collector 集中采集 REST、MQTT 和 PostgreSQL JDBC；worker 执行持久化资源检查任务。此部署没有 Kubernetes、服务注册中心或跨服务分布式事务。
 
 ## 本机入口
 
@@ -147,7 +147,7 @@ pnpm backend:up:prebuilt
 - 模型、图片、视频/音频资源的受权访问与删除，文件签名检查、自包含 glTF/GLB 检查、SHA-256、私有 S3 与短期签名下载，支持 Range。短期签名链接在过期前具有持有者访问能力。
 - 保留前端原始二进制上传接口；新分片接口 `POST /projects/{id}/uploads` 接收 `{kind,filename,byteSize}`，`POST /uploads/{resourceId}/parts/{number}` 取得 PUT 签名，`POST /uploads/{resourceId}/complete` 完成上传并返回 202。`GET /uploads/{resourceId}` 查看 uploading/processing/ready/failed。单片 5 MiB，完成时核对分片顺序及总字节数；后台检查通过才成为 ready。
 - PostgreSQL 持久任务与采集租约，`SKIP LOCKED` 领取、租约过期处理和采集代次校验；后台进程重启不会依赖丢失的内存任务。普通上传中断后，超过五分钟仍未完成的资源会标记失败，可删除后重传。
-- REST 由 collector 按数据源采集一次，旧前端 `runtime-state` 接口读取共享状态，不再因为展示用户增多而重复请求上游。JSON 字段映射生成统一资产指标；数据过期返回 stale，采集失败返回 offline，不返回伪造实时值。
+- REST、MQTT 和 PostgreSQL JDBC 由 collector 按数据源周期采样，旧前端 `runtime-state` 接口读取共享状态，不再因为展示用户增多而重复请求上游。JSON 字段映射生成统一资产指标；数据过期返回 stale，采集失败返回 offline，不返回伪造实时值。
 - WebSocket `/api/v1/realtime`：Cookie 与 Origin 校验、项目授权、快照、增量、心跳、游标续传、游标过期重新同步、会话撤销与慢客户端断开。对外只发送映射后的资产指标，不广播上游原始 JSON。
 - `/health`、管理员 `/api/v1/audit-events`、`/api/v1/capabilities`、带请求 ID 的 API 日志、采集/任务上下文日志。容器日志按大小轮转。
 
@@ -182,9 +182,21 @@ Java 后端支持项目编辑者和管理员发布 2D 或 3D 项目。项目卡�
 
 公开链接分享与生产交付验收是两个流程；模型映射、数据源连通性、字段阈值、性能和版本等交付检查仍按本仓库 `AGENTS.md` 执行。Cloudflare Worker 验证环境尚未实现公开发布，需使用 Java 后端。
 
+## MQTT 与 PostgreSQL JDBC
+
+向 `api` 和 `collector` 进程提供相同的私有环境变量 `TWIN_SOURCE_PROFILES`。内容为单行 JSON 数组。修改后需重新创建容器。空配置默认拒绝工业源。使用实际租户和项目 ID 替换示例，每个项目分别登记。
+
+```json
+[{"tenant":"local","project":"PROJECT_ID","credentialRef":"line1","url":"mqtts://broker.example:8883","topic":"smt/line1","username":"reader","password":"REPLACE_ME"},{"tenant":"local","project":"PROJECT_ID","credentialRef":"mes","url":"jdbc:postgresql://db.example:5432/plant","view":"public.current_state","username":"reader","password":"REPLACE_ME"}]
+```
+
+- 项目数据源使用 `sourceType: "mqtt" | "jdbc"`。配置包含 url、credentialRef、topic 或 view、intervalSeconds（1–3600）、timeoutMs（500–15000）和可选时间戳路径 timestampPath（如 `$.timestamp`）。保存后由编辑者调用 `POST /api/v1/projects/{id}/data-sources/{sourceId}/test` 探测，沿用原有 `/probe` 路由。
+- 三维动作使用下方的 connection 结构。protocol 为 mqtt 时补充 credentialRef 与 topic，为 jdbc 时补充 credentialRef 与 view。采样时间字段必填。连接测试、连续预览和项目数据源每轮读取一条样本，三维运行态 MQTT 持续订阅，JDBC 按 intervalMs 轮询。
+- MQTT 3.1.1 以 QoS 0 订阅单主题，负载为单个 JSON 对象，建议在 Broker 端同步设置报文上限。匿名 MQTT 可同时省略 username 和 password。JDBC 仅允许只读查询已授权的 PostgreSQL 普通视图或物化视图，需恰好一行标量列。使用仅能读取目标视图的账号。两者均限制 256 KiB。完整步骤见配套前端仓库 `docs/industrial-sources.md`。
+
 ## 接口驱动模型（V5）
 
-`shared/twin-drive.ts` 是唯一字段契约。`GET/PUT /api/v1/projects/{id}/twin-drive` 使用独立 `twin_drive_documents` revision；保存 `{expectedRevision,config}`，读取 `{projectId,revision,config,editable}`。冲突返回 `409 twin_revision_conflict`。新配置只接受 `source:"api"`：先填写一个 REST 或 WebSocket 接口，测试读取字段，再把数值字段绑定到模型。`assetId` 可以为空，字段映射与平台业务资产编号解耦；仍保留实例/模型资源引用、原生动画排他、绑定层级及有界工程数值校验。驱动实例不能同时播放原生动画。
+`shared/twin-drive.ts` 是唯一字段契约。`GET/PUT /api/v1/projects/{id}/twin-drive` 使用独立 `twin_drive_documents` revision；保存 `{expectedRevision,config}`，读取 `{projectId,revision,config,editable}`。冲突返回 `409 twin_revision_conflict`。新配置只接受 `source:"api"`：先填写一个 REST、WebSocket、MQTT 或 JDBC 接口，测试读取字段，再把数值字段绑定到模型。`assetId` 可以为空，字段映射与平台业务资产编号解耦；仍保留实例/模型资源引用、原生动画排他、绑定层级及有界工程数值校验。驱动实例不能同时播放原生动画。
 
 ```js
 connection: {
@@ -200,7 +212,7 @@ connection: {
 
 `POST /api/v1/projects/{id}/twin-drive/test-source` 接受 `{connection}`，只允许项目编辑者/管理员，测试未保存的来源并返回 `{timestamp,fields:[{path,type,value}]}`；最多 128 个标量字段，字符串样例最多 256 字符，不保存完整响应。路径只允许最多 8 层字段/三位数组索引，拒绝表达式与原型字段。时间字段必须是 ISO-8601，采集值必须为数值或布尔值且在点位工程范围内。
 
-后端实际请求 REST/WS，上游地址不会交给浏览器。外部 HTTP(S) 来源必须与 `RUNTIME_ALLOWED_ORIGINS` 精确匹配；WS/WSS 按对应 HTTP(S) origin 校验。禁止 URL 用户名密码、凭据 query、片段、重定向及任意内部代理。相对地址只接受下面两个固定测试路径，并固定连接服务器自身 `127.0.0.1:{server.port}`，不信任请求 Host。后端不透传浏览器 Cookie、Origin 或其他认证头。只读/公开文档对外部来源返回 `url:"",redacted:true` 并移除订阅报文；两个公开合成测试路径保留用于清楚标识测试来源。只读脱敏配置不能保存或测试。
+后端连接上游。只读用户看不到外部连接地址。外部 HTTP(S) 来源必须与 `RUNTIME_ALLOWED_ORIGINS` 精确匹配；WS/WSS 按对应 HTTP(S) origin 校验。禁止 URL 用户名密码、凭据 query、片段、重定向及任意内部代理。相对地址只接受下面两个固定测试路径，并固定连接服务器自身 `127.0.0.1:{server.port}`，不信任请求 Host。后端不透传浏览器 Cookie、Origin 或其他认证头。只读/公开文档对外部来源返回 `url:"",redacted:true` 并移除订阅报文；两个公开合成测试路径保留用于清楚标识测试来源。只读脱敏配置不能保存或测试。
 
 公开合成测试接口无需登录，始终由后端时钟生成同一搬运单元状态：
 
@@ -268,10 +280,10 @@ pnpm backend:backup:verify deploy/local/.local/backups/实际目录
 这是一套可运行的本地首版，不等于已经验收的生产平台：
 
 - 前端已通过同源代理连接 Java；旧页面仍按资产读取缓存。新的项目级 WebSocket、清单分块和直传接口已实现，但前端调用层尚未切换到它们。旧 Worker 的单图生成场景底座在 Java 返回 501，未伪造产物。
-- 上游 WebSocket 数据源执行、`credentialRef` 密钥解析、模型优化/LOD、不可变发布包与版本回滚尚未实现。浏览器到服务器的 WebSocket 与上游数据源 WebSocket 是两件事。
+- 项目数据源的上游 WebSocket 执行、REST 凭据解析、模型优化/LOD、不可变发布包与版本回滚尚未实现。浏览器到服务器的 WebSocket 与上游数据源 WebSocket 是两件事。
 - 数据包含 tenant_id、复合外键与应用授权，隔离已做回归；尚无租户开通/配额/计费、完整 RLS 或 SSO。当前托管可按客户部署独立实例。共享多租户生产部署需额外完成隔离审计与数据库最小权限；本地 Compose 的 `twin` 仍为开发用数据库所有者/超级用户。
 - JSON 请求上限 2 MiB，补丁最多 100 项；模型 25 MiB、图片 8 MiB、视频 100 MiB、音频 30 MiB，沿用现有产品边界。3D 保留 128 实例/24 唯一模型/150 MiB/6000 网格/24 动画实例预算。画布存储保护上限 10,000 节点，不表示浏览器可流畅同时渲染这些节点。
-- 项目、资产和数据源列表支持 `limit/offset/nextOffset`；旧调用不指定分页而超出 1000 项目/10000 条记录时明确返回 `pagination_required`，不会静默截断。前端分页界面与资源列表分页仍需完善；collector 单进程串行采集，API 目前按连接轮询共享流与授权。后续大负载需增加有界并发、按项目共享分发与查询批处理，并据真实模型/源速率/用户数量压测，不能把连接上限当吞吐承诺。
+- 项目、资产和数据源列表支持 `limit/offset/nextOffset`；旧调用不指定分页而超出 1000 项目/10000 条记录时明确返回 `pagination_required`，不会静默截断。前端分页界面与资源列表分页仍需完善；collector 每进程最多同时执行 4 个 MQTT、2 个 JDBC 和 2 个 REST 采样任务，API 目前按连接轮询共享流与授权。后续大负载需增加有界并发、按项目共享分发与查询批处理，并据真实模型/源速率/用户数量压测，不能把连接上限当吞吐承诺。
 - 配置与对象存储之间没有分布式原子事务；失败显式报错并保留资源状态，删除中断可能需要重试及孤儿对象核查。对持久失败暂未提供运维重试 UI。
 - 当前单机数据卷没有跨主机冗余；容器 restart 与备份不能提供主机故障自动切换。宿主机容量、磁盘使用/队列积压告警、指标看板与定期恢复演练尚需部署。
 

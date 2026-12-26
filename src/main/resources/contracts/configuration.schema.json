@@ -7877,125 +7877,6 @@
       ],
       "additionalProperties": false
     },
-    "DataSourceType": {
-      "anyOf": [
-        {
-          "const": "rest_polling"
-        },
-        {
-          "const": "websocket"
-        }
-      ]
-    },
-    "RestPollingConfig": {
-      "type": "object",
-      "properties": {
-        "url": {
-          "type": "string",
-          "maxLength": 8192
-        },
-        "intervalSeconds": {
-          "type": "number"
-        },
-        "timeoutMs": {
-          "type": "number"
-        },
-        "timestampPath": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "maxLength": 8192
-            }
-          ]
-        },
-        "credentialRef": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "maxLength": 8192
-            }
-          ]
-        }
-      },
-      "required": [
-        "url",
-        "intervalSeconds",
-        "timeoutMs",
-        "timestampPath",
-        "credentialRef"
-      ],
-      "additionalProperties": false
-    },
-    "WebSocketConfig": {
-      "type": "object",
-      "properties": {
-        "url": {
-          "type": "string",
-          "maxLength": 8192
-        },
-        "heartbeatSeconds": {
-          "type": "number"
-        },
-        "reconnectMaxSeconds": {
-          "type": "number"
-        },
-        "credentialRef": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "maxLength": 8192
-            }
-          ]
-        }
-      },
-      "required": [
-        "url",
-        "heartbeatSeconds",
-        "reconnectMaxSeconds",
-        "credentialRef"
-      ],
-      "additionalProperties": false
-    },
-    "DataSourceConfig": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/RestPollingConfig"
-        },
-        {
-          "$ref": "#/definitions/WebSocketConfig"
-        }
-      ]
-    },
-    "DataSourceCreateInput": {
-      "type": "object",
-      "properties": {
-        "sourceType": {
-          "$ref": "#/definitions/DataSourceType"
-        },
-        "name": {
-          "type": "string",
-          "maxLength": 8192
-        },
-        "config": {
-          "$ref": "#/definitions/DataSourceConfig"
-        }
-      },
-      "required": [
-        "sourceType",
-        "name",
-        "config"
-      ],
-      "additionalProperties": false
-    },
     "MetricValueType": {
       "anyOf": [
         {
@@ -8061,6 +7942,12 @@
         "protocol": {
           "anyOf": [
             {
+              "const": "mqtt"
+            },
+            {
+              "const": "jdbc"
+            },
+            {
               "const": "websocket"
             },
             {
@@ -8096,6 +7983,38 @@
           ],
           "minLength": 2,
           "maxLength": 8192
+        },
+        "credentialRef": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "topic": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192
+            }
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "view": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8192
+            }
+          ],
+          "minLength": 3,
+          "maxLength": 127,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}[.][A-Za-z_][A-Za-z0-9_]{0,62}$"
         },
         "redacted": {
           "anyOf": [
@@ -8804,6 +8723,271 @@
         "operation"
       ],
       "additionalProperties": false
+    },
+    "MqttConfig": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "intervalSeconds": {
+          "type": "number"
+        },
+        "timeoutMs": {
+          "type": "number"
+        },
+        "timestampPath": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "maxLength": 8192
+            }
+          ]
+        },
+        "credentialRef": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        }
+      },
+      "required": [
+        "url",
+        "intervalSeconds",
+        "timeoutMs",
+        "timestampPath",
+        "credentialRef",
+        "topic"
+      ],
+      "additionalProperties": false
+    },
+    "MqttDataSourceInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "sourceType": {
+          "const": "mqtt"
+        },
+        "config": {
+          "$ref": "#/definitions/MqttConfig"
+        }
+      },
+      "required": [
+        "name",
+        "sourceType",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "JdbcConfig": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "intervalSeconds": {
+          "type": "number"
+        },
+        "timeoutMs": {
+          "type": "number"
+        },
+        "timestampPath": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "maxLength": 8192
+            }
+          ]
+        },
+        "credentialRef": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "view": {
+          "type": "string",
+          "maxLength": 127,
+          "minLength": 3,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,62}[.][A-Za-z_][A-Za-z0-9_]{0,62}$"
+        }
+      },
+      "required": [
+        "url",
+        "intervalSeconds",
+        "timeoutMs",
+        "timestampPath",
+        "credentialRef",
+        "view"
+      ],
+      "additionalProperties": false
+    },
+    "JdbcDataSourceInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "sourceType": {
+          "const": "jdbc"
+        },
+        "config": {
+          "$ref": "#/definitions/JdbcConfig"
+        }
+      },
+      "required": [
+        "name",
+        "sourceType",
+        "config"
+      ],
+      "additionalProperties": false
+    },
+    "RestPollingConfig": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "intervalSeconds": {
+          "type": "number"
+        },
+        "timeoutMs": {
+          "type": "number"
+        },
+        "timestampPath": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "maxLength": 8192
+            }
+          ]
+        },
+        "credentialRef": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "maxLength": 8192
+            }
+          ]
+        }
+      },
+      "required": [
+        "url",
+        "intervalSeconds",
+        "timeoutMs",
+        "timestampPath",
+        "credentialRef"
+      ],
+      "additionalProperties": false
+    },
+    "WebSocketConfig": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 8192
+        },
+        "heartbeatSeconds": {
+          "type": "number"
+        },
+        "reconnectMaxSeconds": {
+          "type": "number"
+        },
+        "credentialRef": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "maxLength": 8192
+            }
+          ]
+        }
+      },
+      "required": [
+        "url",
+        "heartbeatSeconds",
+        "reconnectMaxSeconds",
+        "credentialRef"
+      ],
+      "additionalProperties": false
+    },
+    "DataSourceCreateInput": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/MqttDataSourceInput"
+        },
+        {
+          "$ref": "#/definitions/JdbcDataSourceInput"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "sourceType": {
+              "const": "rest_polling"
+            },
+            "config": {
+              "$ref": "#/definitions/RestPollingConfig"
+            }
+          },
+          "required": [
+            "name",
+            "sourceType",
+            "config"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "sourceType": {
+              "const": "websocket"
+            },
+            "config": {
+              "$ref": "#/definitions/WebSocketConfig"
+            }
+          },
+          "required": [
+            "name",
+            "sourceType",
+            "config"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

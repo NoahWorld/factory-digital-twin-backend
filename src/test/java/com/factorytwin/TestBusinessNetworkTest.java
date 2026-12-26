@@ -58,7 +58,7 @@ class TestBusinessNetworkTest {
             assertTrue(state.path("robot").has("shoulderDeg")); assertTrue(state.path("cargo").has("attachment"));
           }
         } finally { socket.abort(); }
-        ObjectNode ws = service.test(config); ObjectNode rest = service.test(ApiMotionSourcesTest.connection("rest", ApiMotionSources.REST_PATH));
+        ObjectNode ws = service.test("tenant", "project", config); ObjectNode rest = service.test("tenant", "project", ApiMotionSourcesTest.connection("rest", ApiMotionSources.REST_PATH));
         assertTrue(Math.abs(java.time.Instant.parse(ws.path("timestamp").asText()).toEpochMilli() - java.time.Instant.parse(rest.path("timestamp").asText()).toEpochMilli()) < 2000);
         assertTrue(ws.path("fields").findValuesAsText("path").contains("agv.positionM"));
         assertTrue(ws.path("fields").findValuesAsText("path").containsAll(List.of("agv.wheelAngleDeg", "robot.shoulderDeg", "robot.elbowDeg", "robot.wristDeg", "gripper.openingM", "cargo.yawDeg", "cycle.phaseCode")));

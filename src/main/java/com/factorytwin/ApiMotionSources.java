@@ -27,6 +27,7 @@ public class ApiMotionSources {
   static final Pattern TOKEN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*|\\d+");
   final TwinDriveDocuments documents;
   final Set<String> allowed;
+  final IndustrialProfiles industrial;
   final int port;
   final HttpClient http;
   final Logger log = LoggerFactory.getLogger(ApiMotionSources.class);
@@ -36,7 +37,7 @@ public class ApiMotionSources {
   long lastDiscovery;
 
   public ApiMotionSources(TwinDriveDocuments documents, SourceClient sourceClient, @Value("${server.port:8080}") int port) {
-    this.documents = documents; this.allowed = sourceClient.allowed; this.port = port;
+    this.documents = documents; this.industrial = sourceClient.industrial; this.allowed = sourceClient.allowed; this.port = port;
     http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).followRedirects(HttpClient.Redirect.NEVER).build();
   }
   static final class Observation {
@@ -45,6 +46,7 @@ public class ApiMotionSources {
     final ObjectNode config;
     ObjectNode snapshot;
     volatile WebSocket socket;
+    IndustrialClient.Subscription mqtt;
     volatile boolean pending;
     boolean retired;
     long attempt, nextAttempt, lastReceive, lastHeartbeat, sourceSequence = -1;
@@ -68,14 +70,20 @@ public class ApiMotionSources {
     return current;
   }
   static void validateConnection(JsonNode connection, boolean allowEmpty) {
-    Json.fields(connection, "protocol", "url", "timestampPath", "intervalMs", "timeoutMs", "subscribeMessage", "redacted");
+    Json.fields(connection, "protocol", "url", "timestampPath", "intervalMs", "timeoutMs", "subscribeMessage", "credentialRef", "topic", "view", "redacted");
     Json.require(!connection.has("redacted"), "A redacted read-only source configuration cannot be saved or tested.");
     String protocol = Json.text(connection, "protocol", 1, 20);
-    Json.require(Set.of("rest", "websocket").contains(protocol), "Source protocol must be rest or websocket.");
     pathSyntax(Json.text(connection, "timestampPath", 1, 256));
     Json.integer(connection, "intervalMs", 200, 60000); Json.integer(connection, "timeoutMs", 500, 30000);
     String address = Json.text(connection, "url", allowEmpty ? 0 : 1, 2048);
     Json.require(address.equals(connection.path("url").asText()), "Source URL cannot contain surrounding whitespace.");
+    if (IndustrialProfiles.supports(protocol)) {
+      IndustrialProfiles.validate(protocol, connection);
+      return;
+    }
+    Json.require(Set.of("rest", "websocket").contains(protocol), "Unsupported source protocol.");
+    Json.require(!connection.has("credentialRef") && !connection.has("topic") && !connection.has("view"),
+        "Industrial source settings are not valid for this protocol.");
     if (!address.isEmpty()) {
       String internal = protocol.equals("rest") ? REST_PATH : WS_PATH;
       if (!address.equals(internal)) {
@@ -110,7 +118,7 @@ public class ApiMotionSources {
     if (!allowed.contains(origin)) throw new ApiException(403, "source_origin_denied", "Source origin is not in RUNTIME_ALLOWED_ORIGINS.");
     return uri;
   }
-  ObjectNode payload(byte[] bytes) {
+  static ObjectNode payload(byte[] bytes) {
     if (bytes.length > BODY_LIMIT) throw new ApiException(502, "source_payload_too_large", "Source response exceeds 256 KiB.");
     try { JsonNode parsed = Json.M.reader().with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(bytes); if (parsed == null || !parsed.isObject()) throw new ApiException(502, "invalid_source_payload", "Source must return a JSON object."); return (ObjectNode) parsed; }
     catch (IOException error) { throw new ApiException(502, "invalid_source_json", "Source did not return valid JSON."); }
@@ -132,7 +140,9 @@ public class ApiMotionSources {
     }
   }
   static Instant timestamp(JsonNode payload, JsonNode connection) {
-    JsonNode value = value(payload, connection.path("timestampPath").asText());
+    return parseTimestamp(value(payload, connection.path("timestampPath").asText()));
+  }
+  static Instant parseTimestamp(JsonNode value) {
     if (!value.isTextual()) throw new ApiException(502, "invalid_source_timestamp", "Source timestamp field must be an ISO-8601 string.");
     try {
       Instant timestamp = Instant.parse(value.asText());
@@ -140,11 +150,14 @@ public class ApiMotionSources {
       return timestamp;
     } catch (java.time.format.DateTimeParseException error) { throw new ApiException(502, "invalid_source_timestamp", "Source timestamp field must be an ISO-8601 string."); }
   }
-  ObjectNode test(JsonNode connection) {
-    uri(connection); int timeout = connection.path("timeoutMs").asInt();
+  ObjectNode test(String tenant, String project, JsonNode connection) {
+    validateConnection(connection, false);
+    String protocol = connection.path("protocol").asText();
+    int timeout = connection.path("timeoutMs").asInt();
     try {
       ObjectNode sample;
-      if (connection.path("protocol").asText().equals("rest")) sample = fetch(connection);
+      if (IndustrialProfiles.supports(protocol)) sample = IndustrialClient.read(industrial.resolve(tenant, project, protocol, connection));
+      else if (protocol.equals("rest")) sample = fetch(connection);
       else {
         CompletableFuture<ObjectNode> first = new CompletableFuture<>();
         var listener = new UpstreamListener(connection, sampleValue -> first.complete(sampleValue), error -> first.completeExceptionally(error));
@@ -210,6 +223,7 @@ public class ApiMotionSources {
     return new ApiException(timeout ? 504 : 502, timeout ? "source_timeout" : "source_connection_failed", "The business source could not be read; inspect backend source logs.");
   }
   String safeOrigin(JsonNode connection) {
+    if (IndustrialProfiles.supports(connection.path("protocol").asText())) return "project-profile";
     try { URI target = uri(connection); return target.getScheme() + "://" + target.getHost() + (target.getPort() < 0 ? "" : ":" + target.getPort()); }
     catch (ApiException | IllegalArgumentException error) { return "invalid-or-denied"; }
   }
@@ -233,7 +247,8 @@ public class ApiMotionSources {
           throw new ApiException(502, "source_sequence_regressed", "Source sequence or timestamp moved backwards; resave the source configuration after correcting the upstream clock.");
         if (observation.sourceTimestamp != null && time.toString().equals(observation.sourceTimestamp)) {
           if (!payload.equals(observation.lastPayload)) throw new ApiException(502, "source_timestamp_reused", "Source changed values without advancing its sample timestamp.");
-          observation.lastReceive = System.currentTimeMillis(); return;
+          observation.lastReceive = System.currentTimeMillis();
+          if (observation.retryCount == 0) return;
         }
         ObjectNode points = Json.obj();
         for (JsonNode point : observation.config.path("points")) {
@@ -266,7 +281,7 @@ public class ApiMotionSources {
       observation.snapshot.path("points").forEach(point -> ((ObjectNode) point).put("quality", "error"));
       observation.nextAttempt = System.currentTimeMillis() + Math.min(30000, 500L << Math.min(6, observation.retryCount - 1));
       observation.pending = false;
-      if (observation.socket != null) { observation.socket.abort(); observation.socket = null; }
+      disconnect(observation);
       log.warn("motion_source_failed tenant={} project={} revision={} protocol={} origin={} error={} retry={}", observation.tenant, observation.project, observation.revision,
           observation.config.path("connection").path("protocol").asText(), safeOrigin(observation.config.path("connection")), api.code, observation.retryCount, error);
     }
@@ -284,15 +299,43 @@ public class ApiMotionSources {
     if (!document.path("config").path("enabled").asBoolean()) return new Observation(tenant, project, document).snapshot;
     var observation = ensure(tenant, project, document);
     synchronized (observation) {
-      ObjectNode snapshot = observation.snapshot.deepCopy(); long now = System.currentTimeMillis();
+      long now = System.currentTimeMillis();
+      boolean changed = false;
       for (JsonNode point : observation.config.path("points")) {
-        var sample = snapshot.path("points").path(point.path("id").asText());
-        if (sample.isObject() && sample.path("quality").asText().equals("good") && now - Instant.parse(sample.path("timestamp").asText()).toEpochMilli() > point.path("staleAfterMs").asLong()) ((ObjectNode) sample).put("quality", "stale");
+        var sample = observation.snapshot.path("points").path(point.path("id").asText());
+        if ("good".equals(sample.path("quality").asText())
+            && now - Instant.parse(sample.path("timestamp").asText()).toEpochMilli() > point.path("staleAfterMs").asLong()) {
+          ((ObjectNode) sample).put("quality", "stale");
+          changed = true;
+        }
       }
-      return snapshot;
+      // The publisher sends a frame only when the revision or sequence changes.
+      if (changed) observation.snapshot.put("sequence", observation.snapshot.path("sequence").asLong() + 1);
+      return observation.snapshot.deepCopy();
     }
   }
-  void retire(Observation observation) { synchronized (observation) { observation.retired = true; ++observation.attempt; if (observation.socket != null) observation.socket.abort(); } }
+  private static void disconnect(Observation observation) {
+    if (observation.socket != null) { observation.socket.abort(); observation.socket = null; }
+    if (observation.mqtt != null) { observation.mqtt.close(); observation.mqtt = null; }
+  }
+  void retire(Observation observation) {
+    synchronized (observation) { observation.retired = true; ++observation.attempt; disconnect(observation); }
+  }
+
+  private void subscribeMqtt(Observation observation, JsonNode connection, long attempt) {
+    var target = industrial.resolve(observation.tenant, observation.project, "mqtt", connection);
+    var subscription = IndustrialClient.subscribe(target,
+        sample -> accept(observation, sample, attempt), error -> failed(observation, error, attempt));
+    synchronized (observation) {
+      if (observation.retired || observation.attempt != attempt || !observation.pending) {
+        subscription.close();
+        return;
+      }
+      observation.mqtt = subscription;
+      observation.pending = false;
+      observation.lastReceive = System.currentTimeMillis();
+    }
+  }
   public void collect() {
     long now = System.currentTimeMillis();
     if (now - lastDiscovery >= 1000) {
@@ -314,10 +357,16 @@ public class ApiMotionSources {
     for (var observation : observations.values()) synchronized (observation) {
       if (!observation.config.path("enabled").asBoolean() || observation.retired) continue;
       JsonNode connection = observation.config.path("connection");
-      if (observation.socket != null) {
+      if (observation.socket != null || observation.mqtt != null) {
         long timeout = connection.path("timeoutMs").asLong();
-        if (now - observation.lastReceive > timeout) { failed(observation, new ApiException(504, "source_timeout", "No upstream WebSocket sample arrived before the configured timeout.")); continue; }
-        if (now - observation.lastHeartbeat > 10000) {
+        // MQTT devices may only publish on change. Once a sample has arrived,
+        // point age determines freshness and the broker keepalive detects a lost connection.
+        boolean waitingForSample = observation.socket != null || observation.sourceTimestamp == null || observation.retryCount > 0;
+        if (waitingForSample && now - observation.lastReceive > timeout) {
+          failed(observation, new ApiException(504, "source_timeout", "No upstream sample arrived before the configured timeout."));
+          continue;
+        }
+        if (observation.socket != null && now - observation.lastHeartbeat > 10000) {
           long attempt = observation.attempt;
           observation.socket.sendPing(ByteBuffer.allocate(0)).whenComplete((ignored, error) -> { if (error != null) failed(observation, error, attempt); }); observation.lastHeartbeat = now;
         }
@@ -329,8 +378,14 @@ public class ApiMotionSources {
       try {
         workers.submit(() -> {
           try {
-            if (connection.path("protocol").asText().equals("rest")) { accept(observation, fetch(connection), attempt); synchronized (observation) { if (observation.attempt == attempt) observation.pending = false; } }
-            else {
+            String protocol = connection.path("protocol").asText();
+            if ("mqtt".equals(protocol)) subscribeMqtt(observation, connection, attempt);
+            else if ("rest".equals(protocol) || "jdbc".equals(protocol)) {
+              ObjectNode sample = "rest".equals(protocol) ? fetch(connection)
+                  : IndustrialClient.read(industrial.resolve(observation.tenant, observation.project, protocol, connection));
+              accept(observation, sample, attempt);
+              synchronized (observation) { if (observation.attempt == attempt) observation.pending = false; }
+            } else {
               uri(connection);
               var listener = new UpstreamListener(connection, sample -> accept(observation, sample, attempt), error -> failed(observation, error, attempt));
               var pending = builder(connection).buildAsync(uri(connection), listener);

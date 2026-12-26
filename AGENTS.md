@@ -6,6 +6,8 @@
 
 ## 仓库范围
 
+- 本地可选线上模型库仅对 `TWIN_ONLINE_MODELS_TENANT` 对应的租户启用，配套平台仓库 `deploy/local/online-models`。模型列表通过 `onlineCatalog` 和 `onlineError` 区分启用、空库与读取失败。保留旧模型元数据。线上模型按项目权限读取，`online:` ID 绑定对象路径和内容摘要，禁止删除。匿名分享仅能访问文档引用，固定版本核对快照摘要。回归见 `OnlineModelsTest` 和 `OnlineModelAccessTest`。
+
 - Owner 要求在本仓库 `main` 与平台前端 `main` 配套开发。此前既有能力同步及四项场景功能已完成本地验证，当时授权范围为提交并推送两个仓库的 `main`、不包含外部部署；这是历史范围，不限制下述另行授权的服务器发布。原平台 `newpower` 目标保持暂停。
 - 2026-10-13 Owner 授权的 BIM/CAD 工程底座完整前后端已于 `06:57:49.276338Z` 部署到 `http://8.136.35.33:19080` 并通过生产验收。运行后端来自本仓库应用提交 `43ec0a91e2becea96274ee0290a062ff4382e936`，镜像为 `dtwin/backend:43ec0a9-amd64`；配套平台应用提交 `968009b3a0c452fcad56612c7bcbc27a4b43347c`，release `dtwin-engineering-20261013-968009b`。服务器原生禁网 12 项、真实工程几何 5 项、公网接口 10 项、普通 HTTP 浏览器 8 项与工程界面 8 项验收通过，备份恢复及既有业务/其他容器核对一致；V1–V8 迁移成功。后续验收脚本和文档提交不改变已发布应用产物，证据以平台 `deploy/server/DEPLOYMENT.md` 本轮记录为准。
 - `decorations`、`roomAlarms`、`staticMap` 通过原 scene 文档事务保存；settings-only 保留它们及 fluids，省略不清空。报警使用业务 assetId/metricKey 和实例/资源引用，每个 metric 的时间与 sourceId 必须对应，不能取其它源的聚合时间。几何预算及结构由平台共享定义生成，Java补语义与最终引用检查。
@@ -19,9 +21,10 @@
 - 2D/3D 点击动作使用平台仓库的 `shared/twin-actions.ts` 生成契约，Java 在保存文档的同一事务中校验最终节点/实例状态、目标引用及项目权限，失败必须回滚。不得保存任意脚本或绕过关联项目授权；对应回归为 `TwinActionsTest` 和平台仓库的 `pnpm backend:smoke:twin-actions`。
 - `panel-group` 动作按 `interaction.visibilityGroup` 控制纯 2D 组件显隐；引用校验采用事务内最终画布，删除最后成员或混入 3D 节点必须失败，3D 来源仍须验证关联 2D 项目权限。管路允许保存显示分组和默认隐藏，`clickActions` 必须为空；工艺图标仅接受生成白名单。回归覆盖 `TwinActionsTest` 和 `ProcessControlContractTest`。
 - 可选 2D 外部 IoT 点位以平台 `shared/iot-embed.ts` 为契约源。纯文本、指标卡、环形进度节点可保存 `iotBinding={pointKey,valueType,staleAfterSeconds}`，环形进度限 number；名称为 1–200 个 UTF-16 单元、无控制字符和首尾空白，类型为 number/string/boolean，过期时间为 1–86400 秒整数。生成 schema 拒绝 null、未知字段及不支持的组件，Java 在原文档事务内检查最终画布（含未修改节点）的 500 个不同点位预算及同名类型一致性。省略绑定的旧节点不补默认字段；沿用 JSONB、读取/分块、公开分享及固定版本快照保留绑定，不新增迁移或修改原数据源、3D、授权链。运行值仅通过浏览器 `kingdom.iot.points` v1 协议输入，不写回文档；平台旧 Worker 明确拒绝该字段的写入，不得静默丢失。修改后同步生成 `configuration.schema.json`、`iot-binding-limits.json`、`sources.json`，运行 `IotBindingContractTest`、`IotBindingPersistenceTest` 及平台契约检查。
-- 接口驱动采用平台 `shared/twin-drive.ts` 唯一契约，Flyway V5 独立存储 `twin_drive_documents`。新保存仅 `source:"api"`：一个 REST/WS connection、全量点位 sourcePath 与模型绑定；API 的资产 ID 可空，仍校验实例/资源、原生动画排他及工程范围。旧 simulator 文档保留读取用于迁移，但保存/运行/命令明确 `410 legacy_simulation_removed`；不得重新引入模拟调度、initialValue 积分、顺控或 topic 配置。
+- 接口驱动采用平台 `shared/twin-drive.ts` 唯一契约，Flyway V5 独立存储 `twin_drive_documents`。新保存仅 `source:"api"`：一个 REST/WS/MQTT/JDBC connection、全量点位 sourcePath 与模型绑定；API 的资产 ID 可空，仍校验实例/资源、原生动画排他及工程范围。旧 simulator 文档保留读取用于迁移，但保存/运行/命令明确 `410 legacy_simulation_removed`；不得重新引入模拟调度、initialValue 积分、顺控或旧模拟 topic 配置。
 - `@Transactional` 服务通过 Spring CGLIB 代理调用；调用方不得直接读取代理实例字段，使用构造注入或服务方法。控制器首次 GET 与源测试回归必须覆盖真实 CGLIB 代理。
-- `ApiMotionSources` 在后端真实采集 REST/WS，禁止下发客户私有地址/订阅凭据到浏览器或透传浏览器 Cookie/Origin。外部来源使用 `RUNTIME_ALLOWED_ORIGINS` 精确白名单，WS 映射 HTTP(S) origin；相对来源只允许固定测试业务两个路径，并构造 loopback+server.port，不读取 Host。禁止 URL 凭据/片段/重定向；256 KiB 单 JSON 对象、时间/字段范围、超时和工作队列均有界。
+- MQTT 和 JDBC 仅允许服务端 `TWIN_SOURCE_PROFILES` 登记的租户、项目、授权名、地址和精确主题或 PostgreSQL 只读视图。禁用通配、任意 SQL 和 URL 凭据。项目数据源契约来自平台 `apps/web/src/data-sources.ts`，采集器每轮按协议空位领取一条租约，异步采样且发布前复核代际。3D MQTT 长订阅，连接中断重试，静默期按点位时效推送陈旧状态。只读列表和模型配置隐藏工业连接信息，发布版本读取关联项目实时数据要复核其读权限。回归包含 IndustrialClientTest、IndustrialSourcesTest 和 CollectorTest。
+- `ApiMotionSources` 在后端真实采集 REST/WS/MQTT/JDBC。浏览器不直连上游，不接收服务端口令或向上游透传 Cookie/Origin。外部 HTTP/WS 来源使用 `RUNTIME_ALLOWED_ORIGINS` 精确白名单，WS 映射 HTTP(S) origin；相对来源只允许固定测试业务两个路径，并构造 loopback+server.port，不读取 Host。禁止 URL 凭据/片段/重定向；256 KiB 单 JSON 对象、时间/字段范围、超时和工作队列均有界。
 - `/api/v1/twin-drive?projectId=…` 使用同源 Cookie + 精确 Origin，持续复核会话/分享与项目读权限。API 收到 hello 后以 expectedRevision/topics:[] 订阅，subscribed 后才能发送快照；config_changed 后重读并订阅。观察不请求网络、不积分、不获得项目写锁/Redis 租约；实际网络仅由独立 100 ms 采集调度+有界工作线程执行，保存租户/项目配对每秒发现。多 API 允许重复只读观察，不控制设备。
 - 初始 idle 没有点位样本。源失败必须显露 error/error code/retryCount，递增快照序号并冻结最后实际值；时间/序号回退拒绝，不伪造运动或默认值。成功的新样本恢复，旧 WS 回调以采集 attempt 栅栏忽略。浏览器关闭不停止已保存来源，浏览器断线/陈旧冻结、不外推。日志保留租户/项目/revision/协议/安全 origin/根异常，不输出源 query 或订阅报文。
 - `POST /projects/{id}/twin-drive/test-source` 仅编辑者测试未保存 connection，返回有界标量 fields/timestamp，不保存完整 JSON。只读/公开文档外部 URL 清空+redacted:true、移除订阅报文，固定公开测试路径保留以显示合成来源；脱敏配置不允许写回。

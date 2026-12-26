@@ -46,7 +46,7 @@ public class DataConfiguration {
     return rows.getFirst();
   }
 
-  void validate(String type, ObjectNode body) {
+  void validate(String tenant, String project, String type, ObjectNode body) {
     if (type.equals("assets")) {
       if (!body.has("metadata")) body.set("metadata", Json.obj());
       if (!body.has("modelNode")) body.putNull("modelNode");
@@ -63,16 +63,10 @@ public class DataConfiguration {
     } else {
       c.validate("DataSourceCreateInput", body);
       Json.text(body, "name", 1, 100);
-      if (!body.path("sourceType").asText().equals("rest_polling"))
-        throw new ApiException(
-            501,
-            "upstream_websocket_not_implemented",
-            "This release collects HTTP sources. Browser WebSocket subscriptions are available;"
-                + " upstream WebSocket adapters are not yet implemented.");
+      source.validateSource(tenant, project, body);
       JsonNode cfg = body.path("config");
       Json.integer(cfg, "intervalSeconds", 1, 3600);
       Json.integer(cfg, "timeoutMs", 100, 15000);
-      source.validate(cfg);
     }
   }
 
@@ -89,7 +83,7 @@ public class DataConfiguration {
                   ? input.deepCopy()
                   : (ObjectNode) Json.parse(row(u, project, type, id).get("body").toString());
           input.fields().forEachRemaining(e -> body.set(e.getKey(), e.getValue()));
-          validate(type, body);
+          validate(u.tenant(), project, type, body);
           String table = TYPES.get(type);
           if (type.equals("assets")) {
             if (!create) {
@@ -235,7 +229,8 @@ class DataController {
       @RequestParam(required = false) Integer limit,
       @RequestParam(defaultValue = "0") int offset) {
     var u = d.p.auth.require(r);
-    d.p.access(u, project, false);
+    var access = d.p.access(u, project, false);
+    boolean hideConnections = type.equals("data-sources") && !Projects.editable(u, access);
     int size = limit == null ? 10000 : limit;
     Json.require(
         size >= 1 && size <= 10000 && offset >= 0, "Invalid pagination; limit must be 1..10000.");
@@ -256,7 +251,15 @@ class DataController {
           "More than 10000 records; request explicit limit and offset.");
     return Json.obj(
         type.equals("assets") ? "assets" : "dataSources",
-        rows.stream().limit(size).map(d::present).toList(),
+        rows.stream().limit(size).map(row -> {
+          ObjectNode item = d.present(row);
+          if (hideConnections && IndustrialProfiles.supports(item.path("sourceType").asText())) {
+            var config = (ObjectNode) item.get("config");
+            config.put("url", "").put("credentialRef", "");
+            config.put(item.path("sourceType").asText().equals("mqtt") ? "topic" : "view", "");
+          }
+          return item;
+        }).toList(),
         "nextOffset",
         more ? offset + size : null);
   }
@@ -285,12 +288,12 @@ class DataController {
         d.save(d.p.auth.require(r), project, type, id, b));
   }
 
-  @PostMapping("/data-sources/{id}/probe")
+  @PostMapping({"/data-sources/{id}/probe", "/data-sources/{id}/test"})
   Object probe(@PathVariable String project, @PathVariable String id, HttpServletRequest r) {
     var u = d.p.auth.require(r);
     d.p.access(u, project, true);
     JsonNode src = Json.parse(d.row(u, project, "data-sources", id).get("body").toString());
-    return Json.obj("probe", d.source.probe(id, src));
+    return Json.obj("probe", d.source.probe(u.tenant(), project, id, src));
   }
 
   @GetMapping("/assets/{asset}/data-bindings")

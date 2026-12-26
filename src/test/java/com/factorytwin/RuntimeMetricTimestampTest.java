@@ -76,6 +76,7 @@ class RuntimeMetricTimestampTest {
 
   @Test void fixedVersionRuntimeUsesEachMetricSourceTimestamp() {
     doReturn(Json.obj("id","root")).when(projects).access(user,"root",false);
+    doReturn(Json.obj("id","project")).when(projects).access(user,"project",false);
     var snapshot=Json.obj("projects",Json.obj("project",Json.obj(
         "assets",List.of(Json.obj("id","asset-record","assetId","pump-1","assetType","pump","name","Pump")),
         "dataSources",List.of(
@@ -90,8 +91,8 @@ class RuntimeMetricTimestampTest {
         .thenReturn(List.of(Map.of("snapshot",snapshot.toString())));
     var source=mock(SourceClient.class);
     var alarmReads=new java.util.concurrent.atomic.AtomicInteger();
-    when(source.collect(any(JsonNode.class))).thenAnswer(call -> {
-      JsonNode config=call.getArgument(0);
+    when(source.collect(eq("tenant"), eq("project"), any(JsonNode.class))).thenAnswer(call -> {
+      JsonNode config=call.<JsonNode>getArgument(2).path("config");
       if (config.path("source").asText().equals("A")) return state(null,t0,"slow",7);
       return alarmReads.getAndIncrement()==0
           ? state(t1,now.minusSeconds(18).toString(),"alarm",false)

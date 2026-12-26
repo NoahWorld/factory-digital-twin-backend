@@ -1,6 +1,12 @@
 package com.factorytwin;
 
 import com.fasterxml.jackson.databind.*;
+import jakarta.annotation.PreDestroy;
+import java.util.Collections;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import org.slf4j.*;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -14,6 +20,9 @@ public class Collector {
   final RuntimeState runtime;
   final String owner = Json.id();
   final Logger log = LoggerFactory.getLogger(Collector.class);
+  private final ExecutorService workers = Executors.newVirtualThreadPerTaskExecutor();
+  private final Map<String, Semaphore> slots = Map.of(
+      "mqtt", new Semaphore(4), "jdbc", new Semaphore(2), "rest_polling", new Semaphore(2));
 
   public Collector(Projects p, SourceClient client, RuntimeState runtime) {
     this.p = p;
@@ -22,15 +31,21 @@ public class Collector {
   }
 
   @Scheduled(fixedDelay = 100)
-  public void collect() {
+  public synchronized void collect() {
+    if (workers.isShutdown()) return;
+    // Only this scheduler reserves slots. Workers return them after publishing, never before.
+    var ready = slots.entrySet().stream().filter(e -> e.getValue().availablePermits() > 0)
+        .map(Map.Entry::getKey).toList();
+    if (ready.isEmpty()) return;
+    String parameters = String.join(",", Collections.nCopies(ready.size(), "?"));
     var claim =
         p.tx.execute(
             st -> {
               var rows =
                   p.db.queryForList(
                       "SELECT * FROM data_sources WHERE next_poll_at<=now() AND (lease_until IS"
-                          + " NULL OR lease_until<now()) ORDER BY next_poll_at FOR UPDATE SKIP"
-                          + " LOCKED LIMIT 1");
+                          + " NULL OR lease_until<now()) AND body->>'sourceType' IN (" + parameters
+                          + ") ORDER BY next_poll_at FOR UPDATE SKIP LOCKED LIMIT 1", ready.toArray());
               if (rows.isEmpty()) return null;
               var row = rows.getFirst();
               long generation = ((Number) row.get("generation")).longValue() + 1;
@@ -44,14 +59,34 @@ public class Collector {
               return row;
             });
     if (claim == null) return;
+    JsonNode source = Json.parse(claim.get("body").toString());
+    var slot = slots.get(source.path("sourceType").asText());
+    slot.acquireUninterruptibly();
+    workers.execute(() -> {
+      try {
+        sample(claim, source);
+      } catch (RuntimeException error) {
+        log.error("collection_worker_failed tenant={} project={} source={} generation={}",
+            claim.get("tenant_id"), claim.get("project_id"), claim.get("id"), claim.get("generation"), error);
+      } finally {
+        slot.release();
+      }
+    });
+  }
+
+  @PreDestroy
+  public synchronized void stop() {
+    workers.close();
+  }
+
+  private void sample(Map<String, Object> claim, JsonNode source) {
     String id = (String) claim.get("id"),
         tenant = (String) claim.get("tenant_id"),
         project = (String) claim.get("project_id");
     long generation = ((Number) claim.get("generation")).longValue();
-    JsonNode source = Json.parse(claim.get("body").toString());
     JsonNode result;
     try {
-      result = client.collect(source.path("config"));
+      result = client.collect(tenant, project, source);
     } catch (ApiException e) {
       log.warn(
           "collection_failed tenant={} project={} source={} generation={} code={} message={}",

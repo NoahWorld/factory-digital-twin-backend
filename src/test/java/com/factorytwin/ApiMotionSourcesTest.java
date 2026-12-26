@@ -51,14 +51,14 @@ class ApiMotionSourcesTest {
     server.start(); String origin = "http://127.0.0.1:" + server.getAddress().getPort();
     var service = new ApiMotionSources(mock(TwinDriveDocuments.class), new SourceClient(origin), 8080);
     try {
-      var result = service.test(connection("rest", origin + "/state"));
+      var result = service.test("tenant", "project", connection("rest", origin + "/state"));
       assertTrue(result.path("fields").findValuesAsText("path").contains("agv.positionM"));
       assertTrue(result.path("fields").findValuesAsText("type").contains("string"));
       assertFalse(result.has("sample"));
-      assertEquals("source_http_error", assertThrows(ApiException.class, () -> service.test(connection("rest", origin + "/redirect"))).code);
-      body.set("{} {}"); assertEquals("invalid_source_json", assertThrows(ApiException.class, () -> service.test(connection("rest", origin + "/state"))).code);
-      body.set("{\"padding\":\"" + "x".repeat(ApiMotionSources.BODY_LIMIT) + "\"}"); assertEquals("source_payload_too_large", assertThrows(ApiException.class, () -> service.test(connection("rest", origin + "/state"))).code);
-      body.set("{\"timestamp\":42}"); assertEquals("invalid_source_timestamp", assertThrows(ApiException.class, () -> service.test(connection("rest", origin + "/state"))).code);
+      assertEquals("source_http_error", assertThrows(ApiException.class, () -> service.test("tenant", "project", connection("rest", origin + "/redirect"))).code);
+      body.set("{} {}"); assertEquals("invalid_source_json", assertThrows(ApiException.class, () -> service.test("tenant", "project", connection("rest", origin + "/state"))).code);
+      body.set("{\"padding\":\"" + "x".repeat(ApiMotionSources.BODY_LIMIT) + "\"}"); assertEquals("source_payload_too_large", assertThrows(ApiException.class, () -> service.test("tenant", "project", connection("rest", origin + "/state"))).code);
+      body.set("{\"timestamp\":42}"); assertEquals("invalid_source_timestamp", assertThrows(ApiException.class, () -> service.test("tenant", "project", connection("rest", origin + "/state"))).code);
     } finally { service.stop(); server.stop(0); }
   }
   @Test void snapshotsContainOnlyObservedFullSamplesAndErrorsAdvanceSequencePreservingActualPosition() {

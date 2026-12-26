@@ -54,9 +54,9 @@ class TwinDriveControllerTest {
     when(auth.require(request)).thenReturn(user);
     when(projects.access(user, "scene", true)).thenReturn(Json.obj("projectType", "3d"));
     var connection = ApiMotionSourcesTest.connection("rest", ApiMotionSources.REST_PATH); var response = Json.obj("timestamp", "2026-10-09T00:00:00Z", "fields", List.of());
-    when(sources.test(connection)).thenReturn(response);
+    when(sources.test("tenant", "scene", connection)).thenReturn(response);
     assertEquals(response, controller.test("scene", Json.obj("connection", connection), request));
-    verify(projects).access(user, "scene", true); verify(sources).test(connection);
+    verify(projects).access(user, "scene", true); verify(sources).test("tenant", "scene", connection);
     clearInvocations(sources);
     when(projects.access(user, "scene", true)).thenThrow(new ApiException(403, "project_edit_denied", "Viewer cannot edit."));
     assertEquals("project_edit_denied", assertThrows(ApiException.class, () -> controller.test("scene", Json.obj("connection", connection), request)).code);

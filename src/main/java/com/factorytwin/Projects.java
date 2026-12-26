@@ -75,6 +75,11 @@ public class Projects {
         "coverRevision", ((Number) coverRevision).longValue());
   }
 
+  static boolean editable(Auth.User user, ObjectNode project) {
+    return user.publicProjectId() == null
+        && (user.admin() || Set.of("owner", "editor").contains(project.path("projectRole").asText()));
+  }
+
   public ObjectNode access(Auth.User u, String id, boolean write) {
     if (u.publicProjectId() != null) {
       if (!u.publicProjectId().equals(id))
@@ -90,9 +95,7 @@ public class Projects {
     if (!u.canAccess((String) row.get("project_type")))
       throw new ApiException(403, "module_access_denied", "Access to this project module is not granted.");
     ObjectNode project = forUser(u, row);
-    if (write
-        && !u.admin()
-        && !Set.of("owner", "editor").contains(project.path("projectRole").asText()))
+    if (write && !editable(u, project))
       throw new ApiException(
           403, "project_write_forbidden", "Project edit permission is required.");
     return project;

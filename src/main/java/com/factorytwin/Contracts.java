@@ -18,7 +18,14 @@ public class Contracts {
   final JsonNode widgetLimits = resource("widget-limits.json");
   final Map<String, JsonSchema> validators = new HashMap<>();
 
+  final OnlineModels online;
+
   public Contracts() {
+    this(new OnlineModels());
+  }
+
+  Contracts(OnlineModels online) {
+    this.online = online;
     root = resource("configuration.schema.json");
     builtins = resource("builtin-models.json");
     builtinImages = resource("builtin-images.json");
