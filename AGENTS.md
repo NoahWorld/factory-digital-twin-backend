@@ -6,7 +6,7 @@
 
 ## 仓库范围
 
-- 本地可选线上模型库仅对 `TWIN_ONLINE_MODELS_TENANT` 对应的租户启用，配套平台仓库 `deploy/local/online-models`。模型列表通过 `onlineCatalog` 和 `onlineError` 区分启用、空库与读取失败。保留旧模型元数据。线上模型按项目权限读取，`online:` ID 绑定对象路径和内容摘要，禁止删除。匿名分享仅能访问文档引用，固定版本核对快照摘要。回归见 `OnlineModelsTest` 和 `OnlineModelAccessTest`。
+- 模型仅使用当前环境的内置资源及按租户、项目授权的数据库记录与对象存储。本地和线上各自独立，列表、内容、匿名分享及固定版本均不得跨环境读取。激活固定版本时先检查所有资源的存储键，缺失或空白时返回 409 `publication_resource_invalid`，不发起对象存储请求。回归见 `ModelStorageScopeTest`。
 
 - Owner 要求在本仓库 `main` 与平台前端 `main` 配套开发。此前既有能力同步及四项场景功能已完成本地验证，当时授权范围为提交并推送两个仓库的 `main`、不包含外部部署；这是历史范围，不限制下述另行授权的服务器发布。原平台 `newpower` 目标保持暂停。
 - 2026-10-13 Owner 授权的 BIM/CAD 工程底座完整前后端已于 `06:57:49.276338Z` 部署到 `http://8.136.35.33:19080` 并通过生产验收。运行后端来自本仓库应用提交 `43ec0a91e2becea96274ee0290a062ff4382e936`，镜像为 `dtwin/backend:43ec0a9-amd64`；配套平台应用提交 `968009b3a0c452fcad56612c7bcbc27a4b43347c`，release `dtwin-engineering-20261013-968009b`。服务器原生禁网 12 项、真实工程几何 5 项、公网接口 10 项、普通 HTTP 浏览器 8 项与工程界面 8 项验收通过，备份恢复及既有业务/其他容器核对一致；V1–V8 迁移成功。后续验收脚本和文档提交不改变已发布应用产物，证据以平台 `deploy/server/DEPLOYMENT.md` 本轮记录为准。

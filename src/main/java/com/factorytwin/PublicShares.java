@@ -149,7 +149,6 @@ public class PublicShares {
   private Map<String, Long> resolveScope(Auth.User user, String root) {
     Map<String, Long> result = new LinkedHashMap<>();
     Deque<String> pending = new ArrayDeque<>();
-    Set<String> verifiedOnline = new HashSet<>();
     pending.add(root);
     while (!pending.isEmpty()) {
       String id = pending.removeFirst();
@@ -173,11 +172,6 @@ public class PublicShares {
       for (String resourceId : referencedResourceIds(items)) {
         if (resources.contracts.builtin(resourceId) != null
             || resources.contracts.builtinResource("image", resourceId) != null) continue;
-        if (OnlineModels.isOnline(resourceId)) {
-          if (verifiedOnline.add(resourceId))
-            resources.contracts.online.download(user.tenant(), resourceId);
-          continue;
-        }
         Map<String, Object> resource = resources.row(user, id, resourceId);
         if (!"ready".equals(resource.get("state")))
           throw new ApiException(409, "publication_resource_not_ready",
@@ -286,7 +280,8 @@ class PublicShareController {
   Object resources(@PathVariable String id, @PathVariable String kind, @RequestParam String share) {
     Auth.User reader = publication.reader(share, id);
     Set<String> allowed = publication.publicResourceIds(reader, id);
-    return publication.resources.catalog(reader, id, kind, allowed);
+    return Json.obj(kind + "Assets", publication.resources.list(reader, id, kind).stream()
+        .filter(resource -> allowed.contains(resource.path("id").asText())).toList());
   }
 
   @GetMapping("/api/v1/publications/projects/{project}/{kind:model|image|media}-assets/{id}/content")
@@ -296,8 +291,6 @@ class PublicShareController {
     if (!publication.publicResourceIds(reader, project).contains(id))
       throw new ApiException(404, "publication_resource_not_found",
           "Resource is not used by this published project.");
-    if (kind.equals("model") && OnlineModels.isOnline(id))
-      return publication.resources.contracts.online.download(reader.tenant(), id);
     var builtin = publication.resources.contracts.builtinResource(kind, id);
     if (builtin != null)
       return ResponseEntity.status(302).header(HttpHeaders.LOCATION,

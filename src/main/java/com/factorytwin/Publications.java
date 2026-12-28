@@ -93,7 +93,7 @@ public class Publications {
     Map<String, ObjectNode> captured = new LinkedHashMap<>();
     Set<String> pending = new LinkedHashSet<>();
     pending.add(root);
-    Map<String, LinkedHashSet<String>> resourceProjects = new LinkedHashMap<>();
+    Set<String> resourceIds = new LinkedHashSet<>();
     while (!pending.isEmpty()) {
       String projectId = pending.iterator().next();
       pending.remove(projectId);
@@ -110,13 +110,12 @@ public class Publications {
       List<ObjectNode> bindings = bindings(user, projectId);
       for (JsonNode item : document.path(kind.equals("canvas") ? "nodes" : "instances")) {
         if (kind.equals("canvas")) {
-          for (JsonNode ref : item.path("resourceRefs"))
-            resourceProjects.computeIfAbsent(ref.asText(), ignored -> new LinkedHashSet<>()).add(projectId);
+          for (JsonNode ref : item.path("resourceRefs")) resourceIds.add(ref.asText());
           if (item.path("type").asText().equals("scene-3d")) {
             String linked = item.path("props").path("sceneProjectId").asText("");
             if (!linked.isBlank() && !captured.containsKey(linked)) pending.add(linked);
           }
-        } else resourceProjects.computeIfAbsent(item.path("modelAssetId").asText(), ignored -> new LinkedHashSet<>()).add(projectId);
+        } else resourceIds.add(item.path("modelAssetId").asText());
       }
       if (kind.equals("scene")) {
         String linked = document.path("linked2dProjectId").asText("");
@@ -131,21 +130,7 @@ public class Publications {
           "dataBindings", bindings));
     }
     ArrayNode resourceManifest = Json.M.createArrayNode();
-    for (String id : resourceProjects.keySet().stream().sorted().toList()) {
-      if (OnlineModels.isOnline(id)) {
-        JsonNode model = contracts.online.metadata(user.tenant(), id);
-        if (model == null)
-          throw new ApiException(409, "publication_resource_invalid", "Unknown online model: " + id);
-        // Each referencing page passed projects.access above. Keep one pinned
-        // resource per ID and preserve the original owner for older viewers.
-        var owners = resourceProjects.get(id);
-        var entry = Json.obj("id", id, "projectId", owners.getFirst(),
-            "kind", "model", "source", "online",
-            "byteSize", model.get("byteSize"), "sha256", model.get("sha256"));
-        if (owners.size() > 1) entry.set("projectIds", Json.M.valueToTree(owners));
-        resourceManifest.add(entry);
-        continue;
-      }
+    for (String id : resourceIds.stream().sorted().toList()) {
       if (contracts.builtinResource("model", id) != null
           || contracts.builtinResource("image", id) != null) continue;
       var rows = projects.db.queryForList(
@@ -165,25 +150,16 @@ public class Publications {
         "projects", captured, "resources", resourceManifest);
   }
 
-  private ResponseEntity<byte[]> verifiedOnline(String tenant, JsonNode resource) {
-    String id = resource.path("id").asText();
-    ResponseEntity<byte[]> result = contracts.online.download(tenant, id);
-    // Pin against this version as well as checking the catalog's current digest.
-    byte[] bytes = result.getBody();
-    if (bytes == null || bytes.length != resource.path("byteSize").asLong()
-        || !sha(bytes).equals(resource.path("sha256").asText()))
-      throw new ApiException(409, "publication_resource_integrity_failed",
-          "Online model bytes changed: " + id);
-    return result;
-  }
-
-  private void verifyResources(String tenant, JsonNode snapshot) {
+  private void verifyResources(JsonNode snapshot) {
+    // Validate every reference before issuing the first request to this environment's store.
+    for (JsonNode resource : snapshot.path("resources")) {
+      String key = resource.path("objectKey").textValue();
+      if (key == null || key.isBlank())
+        throw new ApiException(409, "publication_resource_invalid",
+            "Missing storage key for resource: " + resource.path("id").asText());
+    }
     for (JsonNode resource : snapshot.path("resources")) {
       String id = resource.path("id").asText();
-      if (OnlineModels.isOnline(id)) {
-        verifiedOnline(tenant, resource);
-        continue;
-      }
       long expectedSize = resource.path("byteSize").asLong();
       try (InputStream in = store.client.getObject(b -> b.bucket(store.bucket)
           .key(resource.path("objectKey").asText()))) {
@@ -238,19 +214,16 @@ public class Publications {
     if (!actualHash.equals(expectedDraftHash))
       throw new ApiException(409, "publication_draft_changed",
           "The project or a linked project changed after preflight. Review the draft again.");
-    verifyResources(user.tenant(), snapshot);
+    verifyResources(snapshot);
     String id = Json.id();
     long revision = snapshot.path("projects").path(project).path("document").path("revision").asLong();
     projects.db.update(
         "INSERT INTO publication_versions(id,tenant_id,project_id,document_revision,title,snapshot,created_by)"
             + " VALUES(?,?,?,?,?,?::jsonb,?)",
         id, user.tenant(), project, revision, title, snapshot.toString(), user.id());
-    for (JsonNode resource : snapshot.path("resources")) {
-      // The local resource FK protects uploads. Online models are pinned in the snapshot itself.
-      if (OnlineModels.isOnline(resource.path("id").asText())) continue;
+    for (JsonNode resource : snapshot.path("resources"))
       projects.db.update("INSERT INTO publication_resources(tenant_id,version_id,resource_id) VALUES(?,?,?)",
           user.tenant(), id, resource.path("id").asText());
-    }
     projects.auth.audit(user, project, "publication.create",
         Json.obj("versionId", id, "draftHash", actualHash, "resources", snapshot.path("resources").size()));
     log.info("publication_created project={} version={} revision={} resources={}",
@@ -338,7 +311,7 @@ public class Publications {
       throw new ApiException(409, "publication_pointer_conflict",
           "Active version changed. Reload the version list before activating or rolling back.");
     JsonNode snapshot = Json.parse(row.get("snapshot").toString());
-    verifyResources(user.tenant(), snapshot);
+    verifyResources(snapshot);
     verifySources(user.tenant(), snapshot);
     int changed = projects.db.update(
         "UPDATE publication_current SET version_id=?,pointer_revision=pointer_revision+1,"
@@ -355,25 +328,15 @@ public class Publications {
   }
 
   @Transactional(readOnly = true)
-  public ResponseEntity<?> content(Auth.User user, String project, String versionId, String resourceId) {
-    var version = versionRow(user, project, versionId);
-    if (OnlineModels.isOnline(resourceId)) {
-      for (JsonNode resource : Json.parse(version.get("snapshot").toString()).path("resources"))
-        if (resourceId.equals(resource.path("id").asText())
-            && "online".equals(resource.path("source").asText())
-            && "model".equals(resource.path("kind").asText()))
-          return verifiedOnline(user.tenant(), resource);
-      throw new ApiException(404, "publication_resource_not_found",
-          "Resource is not part of this publication.");
-    }
+  public String content(Auth.User user, String project, String versionId, String resourceId) {
+    versionRow(user, project, versionId);
     var rows = projects.db.queryForList(
         "SELECT r.object_key FROM publication_resources pr JOIN resources r ON r.id=pr.resource_id"
             + " WHERE pr.tenant_id=? AND pr.version_id=? AND pr.resource_id=?",
         user.tenant(), versionId, resourceId);
     if (rows.isEmpty()) throw new ApiException(404, "publication_resource_not_found",
         "Resource is not part of this publication.");
-    return ResponseEntity.status(302)
-        .header("Location", store.download((String) rows.getFirst().get("object_key"))).build();
+    return store.download((String) rows.getFirst().get("object_key"));
   }
 
   @Transactional(readOnly = true)
@@ -500,9 +463,10 @@ class PublicationController {
   }
 
   @GetMapping("/{id}/resources/{resourceId}/content")
-  ResponseEntity<?> content(@PathVariable String project, @PathVariable String id,
+  ResponseEntity<Void> content(@PathVariable String project, @PathVariable String id,
       @PathVariable String resourceId, HttpServletRequest request) {
-    return publications.content(auth.require(request), project, id, resourceId);
+    String url = publications.content(auth.require(request), project, id, resourceId);
+    return ResponseEntity.status(302).header("Location", url).build();
   }
 
   @GetMapping("/{id}/projects/{snapshotProjectId}/assets/{assetId}/runtime-state")
