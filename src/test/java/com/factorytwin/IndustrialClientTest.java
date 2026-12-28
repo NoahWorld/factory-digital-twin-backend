@@ -148,8 +148,12 @@ class IndustrialClientTest {
     private final FutureTask<Void> session;
 
     Broker(int grantedQos, String... samples) throws IOException {
+      this(grantedQos, samples.length, i -> samples[i]);
+    }
+
+    Broker(int grantedQos, int count, java.util.function.IntFunction<String> sample) throws IOException {
       server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
-      server.setSoTimeout(5000);
+      server.setSoTimeout(30000);
       session = new FutureTask<>(() -> {
         try (var socket = server.accept()) {
           socket.setSoTimeout(5000);
@@ -162,8 +166,13 @@ class IndustrialClientTest {
           String topic = sub.readUTF();
           assertEquals("line/state", topic);
           out.write(new byte[]{(byte) 0x90, 3, (byte) (id >> 8), (byte) id, (byte) grantedQos});
-          for (String sample : samples) {
-            var body = sample.getBytes(UTF_8);
+          for (int i = 0; i < count; i++) {
+            var body = sample.apply(i).getBytes(UTF_8);
+            // A paced run can exceed the client's keepalive interval.
+            while (in.available() > 0) {
+              packet(in, 0xc0); // PINGREQ
+              out.write(new byte[]{(byte) 0xd0, 0});
+            }
             out.writeByte(0x30);
             int length = body.length + 2 + topic.length();
             do {

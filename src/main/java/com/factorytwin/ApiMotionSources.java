@@ -21,6 +21,8 @@ import org.springframework.stereotype.Service;
 public class ApiMotionSources {
   static final String REST_PATH = "/api/v1/test-business/handling-cell/state";
   static final String WS_PATH = "/api/v1/test-business/handling-cell/live";
+  // A full set of data points plus the source timestamp and optional sequence number.
+  static final int MAX_PROBE_FIELDS = TwinDriveDocuments.MAX_POINTS + 2;
   static final int BODY_LIMIT = 256 * 1024;
   static final long MAX_SEQUENCE = 9007199254740991L;
   static final Pattern PATH = Pattern.compile("^(?:\\$\\.)?[A-Za-z_][A-Za-z0-9_]*(?:\\[\\d{1,3}\\]|\\.[A-Za-z_][A-Za-z0-9_]*)*$");
@@ -84,6 +86,16 @@ public class ApiMotionSources {
     Json.require(Set.of("rest", "websocket").contains(protocol), "Unsupported source protocol.");
     Json.require(!connection.has("credentialRef") && !connection.has("topic") && !connection.has("view"),
         "Industrial source settings are not valid for this protocol.");
+    validateAddress(protocol, address);
+    if (connection.has("subscribeMessage")) {
+      Json.require(protocol.equals("websocket"), "Only WebSocket sources accept a subscription message.");
+      JsonNode text = connection.path("subscribeMessage");
+      Json.require(text.isTextual() && text.asText().length() <= 8192 && text.asText().getBytes(StandardCharsets.UTF_8).length <= 32768, "Subscription message exceeds its text budget.");
+      try { JsonNode message = Json.M.reader().with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(text.asText()); Json.require(message != null && (message.isObject() || message.isArray()), "Subscription message must be a JSON object or array."); }
+      catch (com.fasterxml.jackson.core.JsonProcessingException error) { throw new ApiException(400, "invalid_subscription_json", "Subscription message is not valid JSON."); }
+    }
+  }
+  static void validateAddress(String protocol, String address) {
     if (!address.isEmpty()) {
       String internal = protocol.equals("rest") ? REST_PATH : WS_PATH;
       if (!address.equals(internal)) {
@@ -99,17 +111,12 @@ public class ApiMotionSources {
         }
       }
     }
-    if (connection.has("subscribeMessage")) {
-      Json.require(protocol.equals("websocket"), "Only WebSocket sources accept a subscription message.");
-      JsonNode text = connection.path("subscribeMessage");
-      Json.require(text.isTextual() && text.asText().length() <= 8192 && text.asText().getBytes(StandardCharsets.UTF_8).length <= 32768, "Subscription message exceeds its text budget.");
-      try { JsonNode message = Json.M.reader().with(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(text.asText()); Json.require(message != null && (message.isObject() || message.isArray()), "Subscription message must be a JSON object or array."); }
-      catch (com.fasterxml.jackson.core.JsonProcessingException error) { throw new ApiException(400, "invalid_subscription_json", "Subscription message is not valid JSON."); }
-    }
   }
   URI uri(JsonNode connection) {
     validateConnection(connection, false);
-    String address = connection.path("url").asText();
+    return allowedEndpoint(connection.path("url").asText(), port, allowed);
+  }
+  static URI allowedEndpoint(String address, int port, Set<String> allowed) {
     if (address.equals(REST_PATH)) return URI.create("http://127.0.0.1:" + port + REST_PATH);
     if (address.equals(WS_PATH)) return URI.create("ws://127.0.0.1:" + port + WS_PATH);
     URI uri = URI.create(address);
@@ -160,7 +167,7 @@ public class ApiMotionSources {
       else if (protocol.equals("rest")) sample = fetch(connection);
       else {
         CompletableFuture<ObjectNode> first = new CompletableFuture<>();
-        var listener = new UpstreamListener(connection, sampleValue -> first.complete(sampleValue), error -> first.completeExceptionally(error));
+        var listener = new UpstreamListener(connection, (sampleValue, bytes) -> first.complete(sampleValue), error -> first.completeExceptionally(error));
         var pending = builder(connection).buildAsync(uri(connection), listener); WebSocket socket = null;
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeout);
         try { socket = pending.get(timeout, TimeUnit.MILLISECONDS); sample = first.get(Math.max(1, deadline - System.nanoTime()), TimeUnit.NANOSECONDS); }
@@ -173,26 +180,30 @@ public class ApiMotionSources {
     catch (Exception error) { log.warn("motion_source_test_failed protocol={} origin={}", connection.path("protocol"), safeOrigin(connection), error); throw sourceException(error); }
   }
   void flatten(JsonNode node, String path, List<ObjectNode> fields, int depth) {
-    if (fields.size() >= 128 || depth > 8) return;
+    if (fields.size() >= MAX_PROBE_FIELDS || depth > 8) return;
     if (node.isObject()) node.fields().forEachRemaining(entry -> {
       if (entry.getKey().matches("[A-Za-z_][A-Za-z0-9_]*") && !Set.of("__proto__", "prototype", "constructor").contains(entry.getKey()))
         flatten(entry.getValue(), path.isEmpty() ? entry.getKey() : path + "." + entry.getKey(), fields, depth + 1);
     });
-    else if (node.isArray()) for (int i = 0; i < Math.min(1000, node.size()) && fields.size() < 128; i++) flatten(node.get(i), path + "[" + i + "]", fields, depth + 1);
+    else if (node.isArray()) for (int i = 0; i < Math.min(1000, node.size()) && fields.size() < MAX_PROBE_FIELDS; i++) flatten(node.get(i), path + "[" + i + "]", fields, depth + 1);
     else if (!path.isEmpty() && PATH.matcher(path).matches() && (node.isNumber() || node.isBoolean() || node.isTextual()) && (!node.isTextual() || node.asText().length() <= 256))
       fields.add(Json.obj("path", path, "type", node.isNumber() ? "number" : node.isBoolean() ? "boolean" : "string", "value", node));
   }
   WebSocket.Builder builder(JsonNode connection) {
-    var builder = http.newWebSocketBuilder().connectTimeout(Duration.ofMillis(connection.path("timeoutMs").asInt()));
+    return socketBuilder(http, connection, port, connection.path("timeoutMs").asInt());
+  }
+  static WebSocket.Builder socketBuilder(HttpClient http, JsonNode connection, int port, int timeoutMs) {
+    var builder = http.newWebSocketBuilder().connectTimeout(Duration.ofMillis(timeoutMs));
     if (connection.path("url").asText().equals(WS_PATH)) builder.header("Origin", "http://127.0.0.1:" + port);
     return builder;
   }
-  interface SampleConsumer { void accept(ObjectNode sample); }
-  class UpstreamListener implements WebSocket.Listener {
+  interface SampleConsumer { void accept(ObjectNode sample, int bytes); }
+  static class UpstreamListener implements WebSocket.Listener {
     final JsonNode connection; final SampleConsumer samples; final java.util.function.Consumer<Throwable> errors;
     final StringBuilder buffer = new StringBuilder(); int bytes; volatile boolean closed;
     UpstreamListener(JsonNode connection, SampleConsumer samples, java.util.function.Consumer<Throwable> errors) { this.connection = connection; this.samples = samples; this.errors = errors; }
     public void onOpen(WebSocket socket) {
+      if (closed) { socket.abort(); return; }
       socket.request(1);
       if (connection.has("subscribeMessage")) socket.sendText(connection.path("subscribeMessage").asText(), true).whenComplete((ignored, error) -> { if (error != null && !closed) errors.accept(error); });
     }
@@ -202,7 +213,12 @@ public class ApiMotionSources {
         bytes += data.toString().getBytes(StandardCharsets.UTF_8).length;
         if (bytes > BODY_LIMIT) throw new ApiException(502, "source_payload_too_large", "Source WebSocket frame exceeds 256 KiB.");
         buffer.append(data);
-        if (last) { ObjectNode sample = payload(buffer.toString().getBytes(StandardCharsets.UTF_8)); buffer.setLength(0); bytes = 0; samples.accept(sample); }
+        if (last) {
+          byte[] frame = buffer.toString().getBytes(StandardCharsets.UTF_8);
+          buffer.setLength(0);
+          bytes = 0;
+          samples.accept(payload(frame), frame.length);
+        }
         socket.request(1);
       } catch (Exception error) { closed = true; socket.abort(); errors.accept(error); }
       return null;
@@ -250,6 +266,9 @@ public class ApiMotionSources {
           observation.lastReceive = System.currentTimeMillis();
           if (observation.retryCount == 0) return;
         }
+        // Every field in this source packet shares one clock. Format and age it once.
+        String sampledAt = time.toString();
+        long ageMs = System.currentTimeMillis() - time.toEpochMilli();
         ObjectNode points = Json.obj();
         for (JsonNode point : observation.config.path("points")) {
           JsonNode raw = value(payload, point.path("sourcePath").asText());
@@ -257,13 +276,13 @@ public class ApiMotionSources {
           double number = raw.isBoolean() ? (raw.asBoolean() ? 1 : 0) : raw.asDouble();
           if (!Double.isFinite(number) || number < point.path("min").asDouble() || number > point.path("max").asDouble())
             throw new ApiException(502, "source_point_out_of_range", "A mapped source value is outside its engineering range: " + point.path("id").asText());
-          points.set(point.path("id").asText(), Json.obj("value", number, "target", number, "timestamp", time.toString(), "quality", System.currentTimeMillis() - time.toEpochMilli() > point.path("staleAfterMs").asLong() ? "stale" : "good"));
+          points.set(point.path("id").asText(), Json.obj("value", number, "target", number, "timestamp", sampledAt, "quality", ageMs > point.path("staleAfterMs").asLong() ? "stale" : "good"));
         }
-        observation.snapshot.set("points", points); observation.snapshot.put("timestamp", time.toString());
+        observation.snapshot.set("points", points); observation.snapshot.put("timestamp", sampledAt);
         observation.snapshot.put("status", "running"); observation.snapshot.remove(List.of("error", "retryCount"));
         observation.snapshot.put("sequence", observation.snapshot.path("sequence").asLong() + 1);
         if (observation.retryCount > 0) log.info("motion_source_recovered tenant={} project={} revision={} retries={}", observation.tenant, observation.project, observation.revision, observation.retryCount);
-        observation.retryCount = 0; observation.sourceTimestamp = time.toString(); observation.sourceSequence = upstreamSequence;
+        observation.retryCount = 0; observation.sourceTimestamp = sampledAt; observation.sourceSequence = upstreamSequence;
         observation.lastPayload = payload.deepCopy(); observation.lastReceive = System.currentTimeMillis();
       } catch (Exception error) { failed(observation, error, attempt); }
     }
@@ -301,10 +320,11 @@ public class ApiMotionSources {
     synchronized (observation) {
       long now = System.currentTimeMillis();
       boolean changed = false;
+      long ageMs = now - Instant.parse(observation.snapshot.path("timestamp").asText()).toEpochMilli();
       for (JsonNode point : observation.config.path("points")) {
         var sample = observation.snapshot.path("points").path(point.path("id").asText());
         if ("good".equals(sample.path("quality").asText())
-            && now - Instant.parse(sample.path("timestamp").asText()).toEpochMilli() > point.path("staleAfterMs").asLong()) {
+            && ageMs > point.path("staleAfterMs").asLong()) {
           ((ObjectNode) sample).put("quality", "stale");
           changed = true;
         }
@@ -387,7 +407,7 @@ public class ApiMotionSources {
               synchronized (observation) { if (observation.attempt == attempt) observation.pending = false; }
             } else {
               uri(connection);
-              var listener = new UpstreamListener(connection, sample -> accept(observation, sample, attempt), error -> failed(observation, error, attempt));
+              var listener = new UpstreamListener(connection, (sample, bytes) -> accept(observation, sample, attempt), error -> failed(observation, error, attempt));
               var pending = builder(connection).buildAsync(uri(connection), listener);
               WebSocket socket;
               try { socket = pending.get(connection.path("timeoutMs").asLong(), TimeUnit.MILLISECONDS); }

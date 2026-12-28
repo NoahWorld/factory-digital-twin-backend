@@ -167,7 +167,9 @@ class ProcessControlContractTest {
     second.set("iotBinding", Json.obj("pointKey", "temperature", "valueType", "string", "staleAfterSeconds", 30));
     assertThrows(ApiException.class, () -> ProcessControls.canvas(contracts, List.of(bound, second)));
     var nodes = new ArrayList<JsonNode>();
-    for (int i = 0; i < 500; i++) {
+    int limit = contracts.processControlLimits.path("maximumPoints").asInt();
+    assertEquals(1000, limit);
+    for (int i = 0; i < limit; i++) {
       var entry = node("n" + i);
       entry.set("stateBinding", binding("point " + i, "number"));
       nodes.add(entry);
@@ -175,7 +177,7 @@ class ProcessControlContractTest {
     ProcessControls.canvas(contracts, nodes);
     nodes.add(bound);
     assertThrows(ApiException.class, () -> ProcessControls.canvas(contracts, nodes));
-    nodes.set(500, nodes.get(0).deepCopy());
+    nodes.set(limit, nodes.get(0).deepCopy());
     ProcessControls.bindings(contracts, nodes); // Repeated keys count once, without a device-count limit.
   }
 

@@ -9,5 +9,5 @@
   "maximumWidth": 40,
   "maximumNodeIdLength": 120,
   "maximumPointKeyLength": 200,
-  "maximumPoints": 500
+  "maximumPoints": 1000
 }

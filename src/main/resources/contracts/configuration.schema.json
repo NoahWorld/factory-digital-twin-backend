@@ -153,6 +153,30 @@
       ],
       "additionalProperties": false
     },
+    "ComponentFunction": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "maxLength": 4096,
+          "minLength": 1
+        },
+        "sourceId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}(?![\\s\\S])"
+            }
+          ]
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false
+    },
     "TwinMessageAction": {
       "type": "object",
       "properties": {
@@ -1467,6 +1491,126 @@
           "const": "shift-compare"
         },
         {
+          "const": "process-performance"
+        },
+        {
+          "const": "gauge-repeatability"
+        },
+        {
+          "const": "defect-opportunities"
+        },
+        {
+          "const": "tolerance-stack"
+        },
+        {
+          "const": "sampling-acceptance"
+        },
+        {
+          "const": "inspection-confusion"
+        },
+        {
+          "const": "rolled-yield"
+        },
+        {
+          "const": "defect-map"
+        },
+        {
+          "const": "failure-interval"
+        },
+        {
+          "const": "maintenance-meter"
+        },
+        {
+          "const": "repair-aging"
+        },
+        {
+          "const": "vibration-spectrum"
+        },
+        {
+          "const": "calibration-window"
+        },
+        {
+          "const": "wear-forecast"
+        },
+        {
+          "const": "fault-recurrence"
+        },
+        {
+          "const": "workload-stack"
+        },
+        {
+          "const": "job-dispatch"
+        },
+        {
+          "const": "setup-campaign"
+        },
+        {
+          "const": "staffing-gap"
+        },
+        {
+          "const": "yield-backplan"
+        },
+        {
+          "const": "kanban-sizing"
+        },
+        {
+          "const": "serial-handoff"
+        },
+        {
+          "const": "release-window"
+        },
+        {
+          "const": "mix-pitch"
+        },
+        {
+          "const": "stock-abc"
+        },
+        {
+          "const": "projected-stock"
+        },
+        {
+          "const": "expiry-pick"
+        },
+        {
+          "const": "kit-coverage"
+        },
+        {
+          "const": "bin-occupancy"
+        },
+        {
+          "const": "pallet-layer"
+        },
+        {
+          "const": "count-variance"
+        },
+        {
+          "const": "pick-route"
+        },
+        {
+          "const": "time-tariff"
+        },
+        {
+          "const": "peak-demand"
+        },
+        {
+          "const": "idle-savings"
+        },
+        {
+          "const": "meter-delta"
+        },
+        {
+          "const": "energy-balance"
+        },
+        {
+          "const": "emission-inventory"
+        },
+        {
+          "const": "cost-variance"
+        },
+        {
+          "const": "break-even"
+        },
+        {
           "const": "keyword-filter"
         },
         {
@@ -1609,6 +1753,9 @@
         },
         {
           "const": "process-pipe"
+        },
+        {
+          "const": "dashboard-embed"
         }
       ]
     },
@@ -2167,6 +2314,102 @@
         "flowing",
         "direction",
         "speed"
+      ],
+      "additionalProperties": false
+    },
+    "DashboardEmbedProps": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^(?![\\u0009-\\u000d\\u0020\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff])[^\\u0000-\\u001f\\u007f-\\u009f]*[^\\u0009-\\u000d\\u0020\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff\\u0000-\\u001f\\u007f-\\u009f](?![\\s\\S])"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "const": "panel"
+            },
+            {
+              "const": "project"
+            },
+            {
+              "const": "external"
+            }
+          ]
+        },
+        "target": {
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*(?![\\s\\S])"
+        },
+        "fit": {
+          "anyOf": [
+            {
+              "const": "contain"
+            },
+            {
+              "const": "stretch"
+            },
+            {
+              "const": "cover"
+            }
+          ]
+        },
+        "viewportWidth": {
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 7680
+        },
+        "viewportHeight": {
+          "type": "integer",
+          "minimum": 180,
+          "maximum": 4320
+        },
+        "refreshSeconds": {
+          "type": "integer",
+          "anyOf": [
+            {
+              "const": 0
+            },
+            {
+              "minimum": 10,
+              "maximum": 86400
+            }
+          ]
+        },
+        "interactive": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "allowFullscreen": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "source",
+        "target",
+        "fit",
+        "viewportWidth",
+        "viewportHeight",
+        "refreshSeconds",
+        "interactive",
+        "allowFullscreen"
       ],
       "additionalProperties": false
     },
@@ -5379,6 +5622,13 @@
     "CanvasNode": {
       "type": "object",
       "properties": {
+        "componentFunction": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ComponentFunction"
+            }
+          ]
+        },
         "interaction": {
           "anyOf": [
             {
@@ -5584,6 +5834,27 @@
             "properties": {
               "props": {
                 "$ref": "#/definitions/DecorationProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "dashboard-embed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/definitions/DashboardEmbedProps"
               }
             }
           }
@@ -6345,7 +6616,47 @@
                   "line-constraint",
                   "unit-energy",
                   "lot-history",
-                  "shift-compare"
+                  "shift-compare",
+                  "workload-stack",
+                  "job-dispatch",
+                  "setup-campaign",
+                  "staffing-gap",
+                  "yield-backplan",
+                  "kanban-sizing",
+                  "serial-handoff",
+                  "release-window",
+                  "mix-pitch",
+                  "stock-abc",
+                  "projected-stock",
+                  "expiry-pick",
+                  "kit-coverage",
+                  "bin-occupancy",
+                  "pallet-layer",
+                  "count-variance",
+                  "pick-route",
+                  "time-tariff",
+                  "peak-demand",
+                  "idle-savings",
+                  "meter-delta",
+                  "energy-balance",
+                  "emission-inventory",
+                  "cost-variance",
+                  "break-even",
+                  "process-performance",
+                  "gauge-repeatability",
+                  "defect-opportunities",
+                  "tolerance-stack",
+                  "sampling-acceptance",
+                  "inspection-confusion",
+                  "rolled-yield",
+                  "defect-map",
+                  "failure-interval",
+                  "maintenance-meter",
+                  "repair-aging",
+                  "vibration-spectrum",
+                  "calibration-window",
+                  "wear-forecast",
+                  "fault-recurrence"
                 ]
               }
             }
@@ -8592,14 +8903,14 @@
           "items": {
             "$ref": "#/definitions/TwinPoint"
           },
-          "maxItems": 128
+          "maxItems": 1000
         },
         "bindings": {
           "type": "array",
           "items": {
             "$ref": "#/definitions/TwinMotionBinding"
           },
-          "maxItems": 128
+          "maxItems": 1000
         },
         "colliders": {
           "type": "array",
@@ -8916,6 +9227,17 @@
         },
         "reconnectMaxSeconds": {
           "type": "number"
+        },
+        "timestampPath": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "maxLength": 8192
+            }
+          ]
         },
         "credentialRef": {
           "anyOf": [

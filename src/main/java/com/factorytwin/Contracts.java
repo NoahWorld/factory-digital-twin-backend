@@ -229,12 +229,47 @@ public class Contracts {
         "Machine components accept IoT points, not resource or data-binding references.");
   }
 
+  // An embed stores only a reference. Never fetch the address from the API server.
+  private static boolean validDashboardTarget(JsonNode props) {
+    String target = props.path("target").asText();
+    if (target.isEmpty()) return true;
+    if (!props.path("source").asText().equals("external"))
+      return target.matches("[A-Za-z0-9_-]{1,128}");
+    if (target.length() > 2048 || target.indexOf('\ufeff') >= 0) return false;
+    try {
+      var uri = new java.net.URI(target);
+      if (!"http".equalsIgnoreCase(uri.getScheme()) && !"https".equalsIgnoreCase(uri.getScheme()))
+        return false;
+      String authority = uri.getRawAuthority();
+      if (authority == null || authority.contains("@") || authority.contains("%")) return false;
+      // URI.getHost() cannot read non-ASCII host names directly.
+      if (uri.getHost() == null) {
+        int port = authority.lastIndexOf(':');
+        String host = port < 0 ? authority : authority.substring(0, port);
+        String suffix = port < 0 ? "" : authority.substring(port);
+        uri = new java.net.URI("https://" + java.net.IDN.toASCII(host) + suffix);
+      }
+      return uri.getHost() != null && uri.getPort() != 0 && uri.getPort() <= 65535;
+    } catch (java.net.URISyntaxException | IllegalArgumentException invalid) {
+      return false;
+    }
+  }
+
   public void canvasNode(JsonNode n) {
     ProcessControls.node(this, n);
+    if (n.has("componentFunction")) {
+      // Function bodies are inert, multi-line canvas configuration. Never evaluate them on the server.
+      String code = n.at("/componentFunction/code").asText("");
+      Json.require(code.length() <= 4096 && !code.isBlank()
+          && code.chars().noneMatch(c -> c < 32 && c != '\n' && c != '\r' && c != '\t'),
+          "组件函数需填写 1 至 4096 个字符，不得为空或包含无效控制字符。");
+    }
     identifier(n.path("id").asText());
     String type = n.path("type").asText();
     if (machineLimits.has(type)) machine(n, machineLimits.get(type));
     if (widgetLimits.has(type)) WidgetContracts.validate(n, widgetLimits.get(type));
+    if (type.equals("dashboard-embed"))
+      Json.require(validDashboardTarget(n.path("props")), "Invalid embedded dashboard address or identifier.");
     JsonNode size = minimumSizes.path(type);
     Json.require(size.isArray(), "Unsupported canvas node type.");
     number(n.path("x"), -7680, 7680, "x");
@@ -279,6 +314,7 @@ public class Contracts {
             "process-pipe",
             "scene-3d",
             "asset-detail",
+            "dashboard-embed",
             "card-title",
             "vector-icon",
             "radar-sweep",

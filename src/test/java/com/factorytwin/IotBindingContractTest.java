@@ -116,9 +116,9 @@ class IotBindingContractTest {
     assertThrows(ApiException.class, () -> validate(node));
   }
 
-  @Test void wholeCanvasDeduplicatesPointsAndRejectsConflictingTypesOrMoreThan500Keys() {
+  @Test void wholeCanvasDeduplicatesPointsAndRejectsConflictingTypesOrMoreThan1000Keys() {
     List<JsonNode> nodes = new ArrayList<>();
-    for (int i = 0; i < 500; i++) {
+    for (int i = 0; i < 1000; i++) {
       var node = node("node-" + i, "plain-text");
       node.set("iotBinding", binding("point-" + i, "number"));
       nodes.add(node);
@@ -131,7 +131,7 @@ class IotBindingContractTest {
     var conflict = assertThrows(ApiException.class, () -> contracts.canvasIotBindings(nodes));
     assertEquals("invalid_canvas_iot_binding", conflict.code);
     assertTrue(conflict.getMessage().contains("point-0"));
-    duplicate.set("iotBinding", binding("point-500", "number"));
+    duplicate.set("iotBinding", binding("point-1000", "number"));
     assertThrows(ApiException.class, () -> contracts.canvasIotBindings(nodes));
   }
 }

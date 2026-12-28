@@ -87,6 +87,10 @@
     260,
     180
   ],
+  "dashboard-embed": [
+    260,
+    160
+  ],
   "metric-card": [
     200,
     120
@@ -876,6 +880,166 @@
     226
   ],
   "shift-compare": [
+    336,
+    226
+  ],
+  "workload-stack": [
+    336,
+    226
+  ],
+  "job-dispatch": [
+    336,
+    226
+  ],
+  "setup-campaign": [
+    336,
+    226
+  ],
+  "staffing-gap": [
+    336,
+    226
+  ],
+  "yield-backplan": [
+    336,
+    226
+  ],
+  "kanban-sizing": [
+    336,
+    226
+  ],
+  "serial-handoff": [
+    336,
+    226
+  ],
+  "release-window": [
+    336,
+    226
+  ],
+  "mix-pitch": [
+    336,
+    226
+  ],
+  "stock-abc": [
+    336,
+    226
+  ],
+  "projected-stock": [
+    336,
+    226
+  ],
+  "expiry-pick": [
+    336,
+    226
+  ],
+  "kit-coverage": [
+    336,
+    226
+  ],
+  "bin-occupancy": [
+    336,
+    226
+  ],
+  "pallet-layer": [
+    336,
+    226
+  ],
+  "count-variance": [
+    336,
+    226
+  ],
+  "pick-route": [
+    336,
+    226
+  ],
+  "time-tariff": [
+    336,
+    226
+  ],
+  "peak-demand": [
+    336,
+    226
+  ],
+  "idle-savings": [
+    336,
+    226
+  ],
+  "meter-delta": [
+    336,
+    226
+  ],
+  "energy-balance": [
+    336,
+    226
+  ],
+  "emission-inventory": [
+    336,
+    226
+  ],
+  "cost-variance": [
+    336,
+    226
+  ],
+  "break-even": [
+    336,
+    226
+  ],
+  "process-performance": [
+    336,
+    226
+  ],
+  "gauge-repeatability": [
+    336,
+    226
+  ],
+  "defect-opportunities": [
+    336,
+    226
+  ],
+  "tolerance-stack": [
+    336,
+    226
+  ],
+  "sampling-acceptance": [
+    336,
+    226
+  ],
+  "inspection-confusion": [
+    336,
+    226
+  ],
+  "rolled-yield": [
+    336,
+    226
+  ],
+  "defect-map": [
+    336,
+    226
+  ],
+  "failure-interval": [
+    336,
+    226
+  ],
+  "maintenance-meter": [
+    336,
+    226
+  ],
+  "repair-aging": [
+    336,
+    226
+  ],
+  "vibration-spectrum": [
+    336,
+    226
+  ],
+  "calibration-window": [
+    336,
+    226
+  ],
+  "wear-forecast": [
+    336,
+    226
+  ],
+  "fault-recurrence": [
     336,
     226
   ],

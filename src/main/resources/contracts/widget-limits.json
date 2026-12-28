@@ -2301,5 +2301,957 @@
       }
     ],
     "maxRows": 100
+  },
+  "workload-stack": {
+    "columns": [
+      {
+        "label": "工位",
+        "kind": "text"
+      },
+      {
+        "label": "工步",
+        "kind": "text"
+      },
+      {
+        "label": "标准工时（秒）",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "job-dispatch": {
+    "columns": [
+      {
+        "label": "工单",
+        "kind": "text"
+      },
+      {
+        "label": "工时（分）",
+        "kind": "positive"
+      },
+      {
+        "label": "限时交付（分）",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "setup-campaign": {
+    "columns": [
+      {
+        "label": "批号",
+        "kind": "text"
+      },
+      {
+        "label": "配方",
+        "kind": "text"
+      },
+      {
+        "label": "切入耗时（分）",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "staffing-gap": {
+    "columns": [
+      {
+        "label": "班组",
+        "kind": "text"
+      },
+      {
+        "label": "计划件数",
+        "kind": "natural"
+      },
+      {
+        "label": "人分/件",
+        "kind": "positive"
+      },
+      {
+        "label": "人均有效分钟",
+        "kind": "positive"
+      },
+      {
+        "label": "在岗人数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "yield-backplan": {
+    "columns": [
+      {
+        "label": "工序",
+        "kind": "text"
+      },
+      {
+        "label": "通过率（%）",
+        "kind": "percent"
+      },
+      {
+        "label": "本站最低交付（件）",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "kanban-sizing": {
+    "columns": [
+      {
+        "label": "物料",
+        "kind": "text"
+      },
+      {
+        "label": "耗用（件/时）",
+        "kind": "positive"
+      },
+      {
+        "label": "周转分钟",
+        "kind": "positive"
+      },
+      {
+        "label": "余量（%）",
+        "kind": "percent"
+      },
+      {
+        "label": "件/箱",
+        "kind": "natural"
+      },
+      {
+        "label": "当前箱数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "serial-handoff": {
+    "columns": [
+      {
+        "label": "任务",
+        "kind": "text"
+      },
+      {
+        "label": "总件数",
+        "kind": "natural"
+      },
+      {
+        "label": "转运批量",
+        "kind": "natural"
+      },
+      {
+        "label": "前序秒/件",
+        "kind": "positive"
+      },
+      {
+        "label": "后序秒/件",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "release-window": {
+    "columns": [
+      {
+        "label": "订单",
+        "kind": "text"
+      },
+      {
+        "label": "承诺到货日",
+        "kind": "date"
+      },
+      {
+        "label": "件数",
+        "kind": "natural"
+      },
+      {
+        "label": "日产件数",
+        "kind": "natural"
+      },
+      {
+        "label": "在途天数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "mix-pitch": {
+    "columns": [
+      {
+        "label": "产品",
+        "kind": "text"
+      },
+      {
+        "label": "计划件数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "stock-abc": {
+    "columns": [
+      {
+        "label": "物料",
+        "kind": "text"
+      },
+      {
+        "label": "年用量",
+        "kind": "natural"
+      },
+      {
+        "label": "单价（元）",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "projected-stock": {
+    "columns": [
+      {
+        "label": "日期",
+        "kind": "date"
+      },
+      {
+        "label": "库存调整（首日填期初）",
+        "kind": "number"
+      },
+      {
+        "label": "到货",
+        "kind": "natural"
+      },
+      {
+        "label": "需求",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "expiry-pick": {
+    "columns": [
+      {
+        "label": "批次",
+        "kind": "text"
+      },
+      {
+        "label": "到期日（含）",
+        "kind": "date"
+      },
+      {
+        "label": "可用件数",
+        "kind": "natural"
+      },
+      {
+        "label": "新增需求",
+        "kind": "natural"
+      },
+      {
+        "label": "最早可拣日",
+        "kind": "date"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "kit-coverage": {
+    "columns": [
+      {
+        "label": "物料",
+        "kind": "text"
+      },
+      {
+        "label": "每套用量",
+        "kind": "natural"
+      },
+      {
+        "label": "可用量",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "bin-occupancy": {
+    "columns": [
+      {
+        "label": "巷道",
+        "kind": "text"
+      },
+      {
+        "label": "货位",
+        "kind": "text"
+      },
+      {
+        "label": "实存",
+        "kind": "natural"
+      },
+      {
+        "label": "上限",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0,
+      1
+    ]
+  },
+  "pallet-layer": {
+    "columns": [
+      {
+        "label": "箱型",
+        "kind": "text"
+      },
+      {
+        "label": "托长 mm",
+        "kind": "positive"
+      },
+      {
+        "label": "托宽 mm",
+        "kind": "positive"
+      },
+      {
+        "label": "箱长 mm",
+        "kind": "positive"
+      },
+      {
+        "label": "箱宽 mm",
+        "kind": "positive"
+      },
+      {
+        "label": "堆叠层数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "count-variance": {
+    "columns": [
+      {
+        "label": "物料",
+        "kind": "text"
+      },
+      {
+        "label": "账面数量",
+        "kind": "natural"
+      },
+      {
+        "label": "实盘数量",
+        "kind": "natural"
+      },
+      {
+        "label": "单位成本（元）",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "pick-route": {
+    "columns": [
+      {
+        "label": "拣选点",
+        "kind": "text"
+      },
+      {
+        "label": "横向位置（米）",
+        "kind": "positive"
+      },
+      {
+        "label": "纵向位置（米）",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "time-tariff": {
+    "columns": [
+      {
+        "label": "时段",
+        "kind": "text"
+      },
+      {
+        "label": "用电 kWh",
+        "kind": "positive"
+      },
+      {
+        "label": "电价（元/kWh）",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "peak-demand": {
+    "columns": [
+      {
+        "label": "时段",
+        "kind": "text"
+      },
+      {
+        "label": "平均功率 kW",
+        "kind": "positive"
+      },
+      {
+        "label": "约定上限 kW",
+        "kind": "positive"
+      },
+      {
+        "label": "持续分钟",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "idle-savings": {
+    "columns": [
+      {
+        "label": "设备组",
+        "kind": "text"
+      },
+      {
+        "label": "台数",
+        "kind": "natural"
+      },
+      {
+        "label": "单台待机 W",
+        "kind": "positive"
+      },
+      {
+        "label": "可关闭小时/天",
+        "kind": "positive"
+      },
+      {
+        "label": "天数",
+        "kind": "natural"
+      },
+      {
+        "label": "电价 元/kWh",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "meter-delta": {
+    "columns": [
+      {
+        "label": "表号",
+        "kind": "text"
+      },
+      {
+        "label": "上次读数",
+        "kind": "positive"
+      },
+      {
+        "label": "本次读数",
+        "kind": "positive"
+      },
+      {
+        "label": "倍率",
+        "kind": "positive"
+      },
+      {
+        "label": "回零模数（0 禁用）",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "energy-balance": {
+    "columns": [
+      {
+        "label": "计量点",
+        "kind": "text"
+      },
+      {
+        "label": "类别",
+        "kind": "text",
+        "options": [
+          "输入",
+          "消耗",
+          "外送"
+        ]
+      },
+      {
+        "label": "电量 kWh",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "emission-inventory": {
+    "columns": [
+      {
+        "label": "来源",
+        "kind": "text"
+      },
+      {
+        "label": "活动单位",
+        "kind": "text"
+      },
+      {
+        "label": "活动量",
+        "kind": "positive"
+      },
+      {
+        "label": "因子 kgCO₂e/单位",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "cost-variance": {
+    "columns": [
+      {
+        "label": "材料",
+        "kind": "text"
+      },
+      {
+        "label": "标准用量",
+        "kind": "positive"
+      },
+      {
+        "label": "标准单价",
+        "kind": "positive"
+      },
+      {
+        "label": "实际用量",
+        "kind": "positive"
+      },
+      {
+        "label": "实际单价",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100
+  },
+  "break-even": {
+    "columns": [
+      {
+        "label": "方案",
+        "kind": "text"
+      },
+      {
+        "label": "固定费用（元）",
+        "kind": "positive"
+      },
+      {
+        "label": "单价（元）",
+        "kind": "positive"
+      },
+      {
+        "label": "单位变动成本（元）",
+        "kind": "positive"
+      },
+      {
+        "label": "预计销量",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100
+  },
+  "process-performance": {
+    "columns": [
+      {
+        "label": "特性",
+        "kind": "text"
+      },
+      {
+        "label": "规格下限",
+        "kind": "number"
+      },
+      {
+        "label": "规格上限",
+        "kind": "number"
+      },
+      {
+        "label": "均值",
+        "kind": "number"
+      },
+      {
+        "label": "总体标准差",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "gauge-repeatability": {
+    "columns": [
+      {
+        "label": "试样",
+        "kind": "text"
+      },
+      {
+        "label": "初测",
+        "kind": "number"
+      },
+      {
+        "label": "复测",
+        "kind": "number"
+      },
+      {
+        "label": "三测",
+        "kind": "number"
+      },
+      {
+        "label": "允许极差",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "defect-opportunities": {
+    "columns": [
+      {
+        "label": "检验批",
+        "kind": "text"
+      },
+      {
+        "label": "产品件数",
+        "kind": "natural"
+      },
+      {
+        "label": "机会数/件",
+        "kind": "natural"
+      },
+      {
+        "label": "缺陷数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "tolerance-stack": {
+    "columns": [
+      {
+        "label": "组成环",
+        "kind": "text"
+      },
+      {
+        "label": "方向",
+        "kind": "text",
+        "options": [
+          "增环",
+          "减环"
+        ]
+      },
+      {
+        "label": "名义尺寸",
+        "kind": "positive"
+      },
+      {
+        "label": "负偏差幅值",
+        "kind": "positive"
+      },
+      {
+        "label": "正偏差幅值",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "sampling-acceptance": {
+    "columns": [
+      {
+        "label": "来料批",
+        "kind": "text"
+      },
+      {
+        "label": "计划抽样数",
+        "kind": "natural"
+      },
+      {
+        "label": "已抽件数",
+        "kind": "natural"
+      },
+      {
+        "label": "不合格件",
+        "kind": "natural"
+      },
+      {
+        "label": "接收上限 Ac",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "inspection-confusion": {
+    "columns": [
+      {
+        "label": "工位",
+        "kind": "text"
+      },
+      {
+        "label": "检出不良",
+        "kind": "natural"
+      },
+      {
+        "label": "漏检不良",
+        "kind": "natural"
+      },
+      {
+        "label": "误报良品",
+        "kind": "natural"
+      },
+      {
+        "label": "正确放行",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "rolled-yield": {
+    "columns": [
+      {
+        "label": "工序",
+        "kind": "text"
+      },
+      {
+        "label": "首检数",
+        "kind": "natural"
+      },
+      {
+        "label": "一次通过数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "defect-map": {
+    "columns": [
+      {
+        "label": "位号",
+        "kind": "text"
+      },
+      {
+        "label": "缺陷类型",
+        "kind": "text"
+      },
+      {
+        "label": "距左边（%）",
+        "kind": "percent"
+      },
+      {
+        "label": "距上边（%）",
+        "kind": "percent"
+      },
+      {
+        "label": "次数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0,
+      1
+    ]
+  },
+  "failure-interval": {
+    "columns": [
+      {
+        "label": "设备",
+        "kind": "text"
+      },
+      {
+        "label": "运行小时",
+        "kind": "positive"
+      },
+      {
+        "label": "故障次数",
+        "kind": "natural"
+      },
+      {
+        "label": "已修工时",
+        "kind": "positive"
+      },
+      {
+        "label": "已修次数",
+        "kind": "natural"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "maintenance-meter": {
+    "columns": [
+      {
+        "label": "维护项",
+        "kind": "text"
+      },
+      {
+        "label": "上次读数 h",
+        "kind": "positive"
+      },
+      {
+        "label": "当前读数 h",
+        "kind": "positive"
+      },
+      {
+        "label": "保养间隔 h",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "repair-aging": {
+    "columns": [
+      {
+        "label": "工单",
+        "kind": "text"
+      },
+      {
+        "label": "响应耗时（分）",
+        "kind": "positive"
+      },
+      {
+        "label": "暂停分钟",
+        "kind": "positive"
+      },
+      {
+        "label": "约定分钟",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "vibration-spectrum": {
+    "columns": [
+      {
+        "label": "频率 Hz",
+        "kind": "positive"
+      },
+      {
+        "label": "幅值 mm/s",
+        "kind": "positive"
+      },
+      {
+        "label": "上限 mm/s",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "calibration-window": {
+    "columns": [
+      {
+        "label": "量具",
+        "kind": "text"
+      },
+      {
+        "label": "生效日",
+        "kind": "date"
+      },
+      {
+        "label": "有效至",
+        "kind": "date"
+      },
+      {
+        "label": "核查日",
+        "kind": "date"
+      }
+    ],
+    "maxRows": 100,
+    "orderedDates": [
+      1,
+      2
+    ],
+    "uniqueBy": [
+      0
+    ]
+  },
+  "wear-forecast": {
+    "columns": [
+      {
+        "label": "部件",
+        "kind": "text"
+      },
+      {
+        "label": "初测厚度 mm",
+        "kind": "positive"
+      },
+      {
+        "label": "复测厚度 mm",
+        "kind": "positive"
+      },
+      {
+        "label": "下限 mm",
+        "kind": "positive"
+      },
+      {
+        "label": "间隔机时 h",
+        "kind": "positive"
+      }
+    ],
+    "maxRows": 100,
+    "uniqueBy": [
+      0
+    ]
+  },
+  "fault-recurrence": {
+    "columns": [
+      {
+        "label": "设备",
+        "kind": "text"
+      },
+      {
+        "label": "故障代码",
+        "kind": "text"
+      },
+      {
+        "label": "发生日期",
+        "kind": "date"
+      }
+    ],
+    "maxRows": 100
   }
 }

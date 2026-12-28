@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 /** The control configuration is versioned independently from scene presentation and covers. */
 @Service
 public class TwinDriveDocuments {
+  static final int MAX_POINTS = 1000;
+  static final int MAX_BINDINGS = 1000;
   static final int MAX_AUTOMATIC_PROJECTS = 128;
   private final Projects p;
   private final Contracts contracts;
@@ -70,6 +72,16 @@ public class TwinDriveDocuments {
 
   @Transactional
   public ObjectNode save(Auth.User u, String project, ObjectNode input) {
+    return write(u, project, input, false);
+  }
+
+  @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+  public void restoreDisabled(Auth.User u, String project, ObjectNode config) {
+    config.put("enabled", false);
+    write(u, project, Json.obj("expectedRevision", 0, "config", config), true);
+  }
+
+  private ObjectNode write(Auth.User u, String project, ObjectNode input, boolean inactiveImport) {
     Json.fields(input, "expectedRevision", "config");
     if (input.path("config").path("source").asText().equals("simulator"))
       throw new ApiException(410, "legacy_simulation_removed", "Platform simulation was removed; connect a business data source.");
@@ -86,7 +98,10 @@ public class TwinDriveDocuments {
       DocumentRetention.retain(previous.path("config"), config, "points", "bindings", "colliders", "collisionRules");
     JsonNode connection = config.path("connection");
     String protocol = connection.path("protocol").asText();
-    if (IndustrialProfiles.supports(protocol)) {
+    if (inactiveImport) {
+      // validate(config) has checked the protocol and syntax. There is no live authorization.
+      Json.require(!config.path("enabled").asBoolean(), "Confirm the new connection before enabling motion.");
+    } else if (IndustrialProfiles.supports(protocol)) {
       // Permit disabling an existing connection even after its authorization was revoked.
       if (config.path("enabled").asBoolean() || !connection.equals(previous.at("/config/connection")))
         sourceClient.industrial.resolve(u.tenant(), project, protocol, connection);
@@ -191,11 +206,11 @@ public class TwinDriveDocuments {
     ApiMotionSources.validateConnection(config.path("connection"), !config.path("enabled").asBoolean() && config.path("points").isEmpty());
     Json.require(!config.has("simulation") && config.path("procedures").isArray() && config.path("procedures").isEmpty(), "API sources do not use platform simulation procedures.");
     Json.require(!config.path("enabled").asBoolean() || (!config.path("points").isEmpty() && !config.path("bindings").isEmpty()), "Enable API motion only after binding at least one model action.");
-    Json.require(config.toString().getBytes(StandardCharsets.UTF_8).length <= 512 * 1024, "Data-drive configuration exceeds 512 KiB.");
+    Json.require(config.toString().getBytes(StandardCharsets.UTF_8).length <= 1024 * 1024, "Data-drive configuration exceeds 1 MiB.");
     if (config.has("description")) Json.require(config.path("description").isTextual()
         && config.path("description").asText().length() <= 4000, "Description must be a string of at most 4000 characters.");
-    var points = unique(config.path("points"), "points", 128);
-    var bindings = unique(config.path("bindings"), "bindings", 128);
+    var points = unique(config.path("points"), "points", MAX_POINTS);
+    var bindings = unique(config.path("bindings"), "bindings", MAX_BINDINGS);
     var colliders = unique(config.path("colliders"), "colliders", 64);
     var rules = unique(config.path("collisionRules"), "collision rules", 128);
     var procedures = unique(config.path("procedures"), "procedures", 16);
