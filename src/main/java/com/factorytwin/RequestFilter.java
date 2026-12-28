@@ -43,7 +43,13 @@ public class RequestFilter extends OncePerRequestFilter {
       boolean browse = mode.equals("online-browse");
       // A local HTTP API backed by the remote database and bucket. The production API
       // remains responsible for bucket CORS, scheduled collection and background cleanup.
-      if (!mode.equals("api") && !mode.equals("online-api") && !browse && !r.getRequestURI().equals("/health"))
+      // The collector may subscribe to its own synthetic WS source. Its handshake interceptor
+      // independently checks both the loopback peer and the server's actual local port.
+      boolean localSample = mode.equals("collector") && ApiMotionSources.WS_PATH.equals(r.getRequestURI())
+          && "GET".equals(r.getMethod()) && "websocket".equalsIgnoreCase(r.getHeader("Upgrade"))
+          && "127.0.0.1".equals(r.getRemoteAddr())
+          && ("http://127.0.0.1:" + r.getLocalPort()).equals(r.getHeader("Origin"));
+      if (!mode.equals("api") && !mode.equals("online-api") && !browse && !localSample && !r.getRequestURI().equals("/health"))
         throw new ApiException(
             404, "route_not_found", "This process only runs " + mode + " workloads.");
       boolean unsafe = !Set.of("GET", "HEAD", "OPTIONS").contains(r.getMethod());
@@ -69,7 +75,9 @@ public class RequestFilter extends OncePerRequestFilter {
           && r.getRequestURI().matches("/api/v1/plant-worker/[^/]+/complete");
       boolean plantLive = r.getMethod().equals("POST")
           && r.getRequestURI().matches("/api/v1/plant-worker/[^/]+/live");
-      long limit = plantLive ? PlantLive.MAX_BYTES
+      boolean projectImport = "POST".equals(r.getMethod()) && "/api/v1/projects/import".equals(r.getRequestURI());
+      long limit = projectImport ? 80L * 1024 * 1024 + 4096
+          : plantLive ? PlantLive.MAX_BYTES
           : plantModel ? PlantFiles.FRAME_LIMIT
           : (engineeringUpload || plantUpload) ? 101L * 1024 * 1024
           : plantManifest ? 16L * 1024 * 1024

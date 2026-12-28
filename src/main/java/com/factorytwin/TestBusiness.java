@@ -20,6 +20,11 @@ public class TestBusiness {
   TestBusiness(Clock clock) { this.clock = clock; }
   public ObjectNode state() { return stateAt(clock.millis()); }
 
+  // Keep full robot telemetry for the 3D drive; the sample table displays hundredths of a degree.
+  private static ObjectNode joint(String name, double degrees) {
+    return Json.obj("joint", name, "angleDeg", Math.round(degrees * 100) / 100.0);
+  }
+
   static ObjectNode stateAt(long now) {
     long sample = Math.floorDiv(now, 200) * 200;
     Frame frame = frameAt(Math.floorMod(sample, GEOMETRY.cycleMs()));
@@ -31,6 +36,12 @@ public class TestBusiness {
         "robot", Json.obj("angleDeg", arm.yawDeg() * 4 / 3 - 60, "baseYawDeg", arm.yawDeg(),
             "shoulderDeg", arm.shoulderDeg(), "elbowDeg", arm.elbowDeg(), "wristDeg", arm.wristDeg(),
             "tcp", Json.obj("xM", tcp.x(), "yM", tcp.y(), "zM", tcp.z())),
+        // Project the same sampled joints as rows for a 2D table or chart.
+        "items", List.of(
+            joint("底座", arm.yawDeg()),
+            joint("肩部", arm.shoulderDeg()),
+            joint("肘部", arm.elbowDeg()),
+            joint("腕部", arm.wristDeg())),
         "gripper", Json.obj("openingM", frame.openingM()),
         "cargo", Json.obj("xM", cargo.x(), "yM", cargo.y(), "zM", cargo.z(),
             "yawDeg", frame.cargoYawDeg(), "attachment", frame.attachment()),

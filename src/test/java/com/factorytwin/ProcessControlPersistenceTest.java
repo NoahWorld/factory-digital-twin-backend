@@ -92,6 +92,27 @@ class ProcessControlPersistenceTest {
     assertTrue(documents.read(user, "canvas", "canvas").at("/canvas/theme/intro").isMissingNode());
   }
 
+  @Test void componentFunctionPersistsOnlyCodeAndProjectSourceReference() {
+    ObjectNode node = ProcessControlContractTest.node("indicator");
+    var function = node.putObject("componentFunction");
+    function.put("code", "if (data) {\n  component.visible = data.running;\n}").put("sourceId", "other");
+    when(db.queryForList(contains("FROM data_sources"), eq(String.class), eq("tenant"), eq("canvas")))
+        .thenReturn(List.of("sensor"));
+    assertEquals("component_source_invalid", assertThrows(ApiException.class, () ->
+        documents.patch(user, "canvas", "canvas", ProcessControlContractTest.patch(0, node))).code);
+    assertTrue(stored.isEmpty());
+    function.put("sourceId", "sensor");
+    var init = ProcessControlContractTest.node("init");
+    init.putObject("componentFunction").put("code", "component.visible = true;");
+    documents.patch(user, "canvas", "canvas", ProcessControlContractTest.patch(0, node, init));
+    assertEquals(node, stored.get("indicator"));
+    assertEquals(init, stored.get("init"));
+    assertEquals(node, documents.read(user, "canvas", "canvas").at("/canvas/nodes/0"));
+    node.remove("componentFunction");
+    documents.patch(user, "canvas", "canvas", ProcessControlContractTest.patch(1, node));
+    assertEquals(node, stored.get("indicator"));
+  }
+
   private ObjectNode boundNode() {
     ObjectNode node = ProcessControlContractTest.pipe("bound", null);
     node.set("stateBinding", ProcessControlContractTest.binding("inletTemperature", "number"));

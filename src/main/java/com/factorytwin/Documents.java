@@ -135,12 +135,42 @@ public class Documents {
 
   @Transactional
   public ObjectNode patch(Auth.User u, String id, String kind, ObjectNode b) {
+    return write(u, id, kind, b, false);
+  }
+
+  // The new project's first revision is one atomic graph. Validate schemas in bounded pages,
+  // then check all inter-node references together, including forward and cyclic references.
+  ObjectNode restore(Auth.User user, String project, String kind, ObjectNode patch) {
+    Json.integer(patch, "expectedRevision", 0, 0);
+    return write(user, project, kind, patch, true);
+  }
+
+  private void validatePatch(String kind, ObjectNode b) {
     if (kind.equals("canvas")) contracts.normalizeCanvasPatch(b);
     else {
       SceneExtensions.shallowBudget(b);
       contracts.normalizeScenePatch(b);
     }
     contracts.validate(kind.equals("canvas") ? "CanvasPatch" : "StandaloneScenePatch", b);
+  }
+
+  private ObjectNode write(Auth.User u, String id, String kind, ObjectNode b, boolean restoring) {
+    if (!restoring) validatePatch(kind, b);
+    else {
+      boolean canvas = kind.equals("canvas");
+      String items = canvas ? "upsertNodes" : "upsertInstances";
+      JsonNode entries = b.remove(items);
+      Json.require(entries != null && entries.isArray() && entries.size() <= (canvas ? 10000 : 128),
+          "工程节点数量或格式无效。");
+      ArrayNode validated = Json.M.createArrayNode();
+      for (int from = 0; from < Math.max(1, entries.size()); from += 100) {
+        ArrayNode page = b.putArray(items);
+        for (int i = from; i < Math.min(from + 100, entries.size()); i++) page.add(entries.get(i));
+        validatePatch(kind, b);
+        validated.addAll(page);
+      }
+      b.set(items, validated);
+    }
     if (kind.equals("scene") && b.has("fluids")) contracts.fluids(b.get("fluids"));
     if (kind.equals("scene")) for (String field : SceneExtensions.FIELDS)
       if (b.has(field)) SceneExtensions.validate(field, b.get(field));
@@ -169,12 +199,13 @@ public class Documents {
         settingsKey = kind.equals("canvas") ? "theme" : "settings";
     JsonNode upserts = b.path(itemsKey), deletes = b.path(deleteKey);
     if (!deletes.isEmpty()) u.requireDelete();
-    Json.require(upserts.size() + deletes.size() <= 100, "A patch can change at most 100 items.");
+    Json.require(restoring ? deletes.isEmpty() : upserts.size() + deletes.size() <= 100, "A patch can change at most 100 items.");
     Json.require(
         upserts.size() + deletes.size() > 0 || b.has(settingsKey) || b.has("linked2dProjectId") || b.has("fluids") || SceneExtensions.changed(b),
         "A patch must contain a change.");
     if (!u.canDelete() && kind.equals("canvas"))
       DocumentRetention.canvas(p.db, u.tenant(), id, upserts);
+    if (kind.equals("canvas")) DataConfiguration.validateFunctionSources(p, u, id, upserts);
     Set<String> changed = new HashSet<>();
     for (JsonNode item : upserts) {
       String itemId = item.path("id").asText();
@@ -187,17 +218,19 @@ public class Documents {
               id,
               ref.asText(),
               item.path("type").asText().equals("model-3d") ? "model" : "image");
-        for (JsonNode ref : item.path("dataBindingRefs"))
-          Json.require(
-              p.db.queryForObject(
-                      "SELECT count(*) FROM data_bindings WHERE tenant_id=? AND project_id=? AND"
-                          + " id=?",
-                      Integer.class,
-                      u.tenant(),
-                      id,
-                      ref.asText())
-                  == 1,
-              "Binding does not belong to this project.");
+        if (!Datasets.validateReference(p, u, id, item)) {
+          for (JsonNode ref : item.path("dataBindingRefs"))
+            Json.require(
+                p.db.queryForObject(
+                        "SELECT count(*) FROM data_bindings WHERE tenant_id=? AND project_id=? AND"
+                            + " id=?",
+                        Integer.class,
+                        u.tenant(),
+                        id,
+                        ref.asText())
+                    == 1,
+                "Binding does not belong to this project.");
+        }
         if (item.path("type").asText().equals("scene-3d")
             && !item.path("props").path("sceneProjectId").isNull()) {
           JsonNode linked = p.access(u, item.path("props").path("sceneProjectId").asText(), false);
@@ -311,7 +344,7 @@ public class Documents {
             b.has("fluids"),
             "fluidCount",
             b.has("fluids") ? b.path("fluids").size() : null));
-    return read(u, id, kind);
+    return restoring ? p.access(u, id, false) : read(u, id, kind);
   }
 
   public JsonNode resource(Auth.User u, String project, String id, String kind) {

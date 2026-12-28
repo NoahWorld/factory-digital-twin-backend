@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class SourceClient {
   final Set<String> allowed;
   final IndustrialProfiles industrial;
+  final WebSocketSources streams;
   final HttpClient http =
       HttpClient.newBuilder()
           .connectTimeout(Duration.ofSeconds(3))
@@ -24,14 +25,37 @@ public class SourceClient {
 
   SourceClient(String origins) { this(origins, new IndustrialProfiles("")); }
 
+  SourceClient(String origins, IndustrialProfiles industrial) { this(origins, industrial, 8080); }
+
   @org.springframework.beans.factory.annotation.Autowired
-  public SourceClient(@Value("${twin.runtime-allowed-origins}") String origins, IndustrialProfiles industrial) {
+  public SourceClient(@Value("${twin.runtime-allowed-origins}") String origins, IndustrialProfiles industrial,
+      @Value("${server.port:8080}") int port) {
     this.industrial = industrial;
     allowed = new HashSet<>(Arrays.asList(origins.split(",")));
     allowed.remove("");
+    streams = new WebSocketSources(http, allowed, port);
+  }
+
+  @org.springframework.scheduling.annotation.Scheduled(fixedDelay = 1000)
+  void maintainStreams() { streams.maintain(); }
+
+  @jakarta.annotation.PreDestroy
+  void closeStreams() { streams.close(); }
+
+  static int intervalSeconds(JsonNode source) {
+    return "websocket".equals(source.path("sourceType").asText()) ? 1
+        : source.path("config").path("intervalSeconds").asInt();
   }
 
   public void validate(JsonNode cfg) {
+    String origin = validateRestSyntax(cfg);
+    if (!allowed.contains(origin))
+      throw new ApiException(403, "source_origin_denied",
+          "Source origin is not in RUNTIME_ALLOWED_ORIGINS: " + origin);
+  }
+
+  // Editable archives may carry an inactive endpoint from a different deployment.
+  static String validateRestSyntax(JsonNode cfg) {
     String address = Json.text(cfg, "url", 1, 2048);
     URI uri;
     try {
@@ -40,17 +64,12 @@ public class SourceClient {
       throw new ApiException(400, "invalid_source_url", "Invalid source URL.");
     }
     Json.require(
-        Set.of("http", "https").contains(uri.getScheme())
+        uri.getScheme() != null && Set.of("http", "https").contains(uri.getScheme())
             && uri.getHost() != null
             && uri.getRawUserInfo() == null
             && uri.getFragment() == null,
         "Source URL must be HTTP(S) without credentials or a fragment.");
     String origin = uri.getScheme() + "://" + uri.getRawAuthority();
-    if (!allowed.contains(origin))
-      throw new ApiException(
-          403,
-          "source_origin_denied",
-          "Source origin is not in RUNTIME_ALLOWED_ORIGINS: " + origin);
     if (uri.getQuery() != null)
       Json.require(
           !uri.getQuery().matches("(?i).*(token|password|secret|api.?key|authorization)=.*"),
@@ -62,6 +81,7 @@ public class SourceClient {
           "Configure a credential provider before using credentialRef.");
     if (!cfg.path("timestampPath").isNull() && !cfg.path("timestampPath").isMissingNode())
       pathSyntax(cfg.path("timestampPath").asText());
+    return origin;
   }
 
   static final Pattern PART =
@@ -107,7 +127,8 @@ public class SourceClient {
       industrial.resolve(tenant, project, type, cfg);
       if (cfg.hasNonNull("timestampPath")) pathSyntax(cfg.path("timestampPath").asText());
     } else if ("rest_polling".equals(type)) validate(cfg);
-    else throw new ApiException(501, "upstream_websocket_not_implemented",
+    else if ("websocket".equals(type)) streams.endpoint(cfg);
+    else throw new ApiException(400, "unsupported_source_protocol",
         "This collector does not support the requested upstream protocol.");
   }
 
@@ -115,6 +136,7 @@ public class SourceClient {
     var cfg = source.path("config");
     String type = source.path("sourceType").asText();
     if ("rest_polling".equals(type)) return collect(cfg);
+    if ("websocket".equals(type)) return streams.read(tenant, project, source.path("id").asText(), cfg);
     long started = System.nanoTime();
     var payload = IndustrialClient.read(industrial.resolve(tenant, project, type, cfg));
     return sample(cfg, payload, payload.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length, started);
@@ -163,7 +185,7 @@ public class SourceClient {
     }
   }
 
-  private static ObjectNode sample(JsonNode cfg, JsonNode payload, int bytes, long started) {
+  static ObjectNode sample(JsonNode cfg, JsonNode payload, int bytes, long started) {
     String timestamp = cfg.hasNonNull("timestampPath")
         ? ApiMotionSources.parseTimestamp(value(payload, cfg.path("timestampPath").asText())).toString() : null;
     return Json.obj("quality", "good", "collectedAt", Instant.now().toString(),
@@ -172,7 +194,9 @@ public class SourceClient {
   }
 
   public ObjectNode probe(String tenant, String project, String id, JsonNode source) {
-    ObjectNode sample = collect(tenant, project, source);
+    ObjectNode sample = "websocket".equals(source.path("sourceType").asText())
+        ? streams.read(tenant, project, id, source.path("config"))
+        : collect(tenant, project, source);
     List<ObjectNode> fields = new ArrayList<>();
     flatten(sample.path("payload"), "$", fields, 0);
     return Json.obj(

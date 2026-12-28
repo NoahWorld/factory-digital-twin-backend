@@ -23,13 +23,34 @@ public class DataConfiguration {
   static final Map<String, String> TYPES =
       Map.of("assets", "assets", "data-sources", "data_sources");
 
+  // Called inside the project lock shared with source edits. One lookup for any number of nodes.
+  static void validateFunctionSources(Projects projects, Auth.User user, String project, JsonNode nodes) {
+    var ids = new HashSet<String>();
+    for (JsonNode node : nodes) {
+      var id = node.at("/componentFunction/sourceId");
+      if (!id.isMissingNode()) ids.add(id.asText());
+    }
+    if (ids.isEmpty()) return;
+    ids.removeAll(projects.db.queryForList("""
+        SELECT id FROM data_sources WHERE tenant_id=? AND project_id=?
+          AND body->>'sourceType' IN ('rest_polling','websocket')
+        """, String.class, user.tenant(), project));
+    if (!ids.isEmpty())
+      throw new ApiException(400, "component_source_invalid", "组件函数只能绑定本工程已保存的 HTTP 或 WebSocket 数据源。");
+  }
+
   ObjectNode present(Map<String, Object> row) {
     ObjectNode body = (ObjectNode) Json.parse(row.get("body").toString());
     body.put("id", (String) row.get("id"))
         .put("projectId", (String) row.get("project_id"))
         .put("createdAt", Json.timestamp(row.get("created_at")))
         .put("updatedAt", Json.timestamp(row.get("updated_at")));
+    if (Boolean.TRUE.equals(row.get("needs_review"))) body.put("needsReview", true);
     return body;
+  }
+
+  static ApiException reviewRequired() {
+    return new ApiException(409, "source_review_required", "请先在数据源中核对连接配置并保存，再采集数据。");
   }
 
   Map<String, Object> row(Auth.User u, String project, String type, String id) {
@@ -64,6 +85,7 @@ public class DataConfiguration {
       c.validate("DataSourceCreateInput", body);
       Json.text(body, "name", 1, 100);
       source.validateSource(tenant, project, body);
+      if ("websocket".equals(body.path("sourceType").asText())) return;
       JsonNode cfg = body.path("config");
       Json.integer(cfg, "intervalSeconds", 1, 3600);
       Json.integer(cfg, "timeoutMs", 100, 15000);
@@ -117,15 +139,27 @@ public class DataConfiguration {
                 u.tenant(),
                 project,
                 body.toString());
-          else
+          else {
+            if (!Set.of("rest_polling", "websocket").contains(body.path("sourceType").asText())
+                && Boolean.TRUE.equals(p.db.queryForObject(
+                    "SELECT EXISTS(SELECT 1 FROM project_datasets WHERE tenant_id=? AND project_id=? AND source_id=?)",
+                    Boolean.class, u.tenant(), project, record)))
+              throw new ApiException(409, "dataset_source_in_use", "已有数据集引用此数据源，请先更换数据集来源。");
+            if (!Set.of("rest_polling", "websocket").contains(body.path("sourceType").asText())
+                && Boolean.TRUE.equals(p.db.queryForObject("""
+                    SELECT EXISTS(SELECT 1 FROM document_items WHERE tenant_id=? AND project_id=?
+                      AND body->'componentFunction'->>'sourceId'=?)
+                    """, Boolean.class, u.tenant(), project, record)))
+              throw new ApiException(409, "component_source_in_use", "已有组件函数引用此数据源，请先更换组件来源。");
             p.db.update(
                 "UPDATE data_sources SET"
-                    + " body=?::jsonb,updated_at=now(),generation=generation+1,lease_owner=NULL,lease_until=NULL,next_poll_at=now()"
+                    + " body=?::jsonb,updated_at=now(),needs_review=false,generation=generation+1,lease_owner=NULL,lease_until=NULL,next_poll_at=now()"
                     + " WHERE tenant_id=? AND project_id=? AND id=?",
                 body.toString(),
                 u.tenant(),
                 project,
                 record);
+          }
           p.auth.audit(u, project, type + ".save", Json.obj("id", record));
           return present(row(u, project, type, record));
         });
@@ -252,6 +286,11 @@ class DataController {
     var records = rows.stream().limit(size).map(d::present).toList();
     if (hideConnections) {
       for (ObjectNode item : records) {
+        if ("websocket".equals(item.path("sourceType").asText())) {
+          var config = (ObjectNode) item.get("config");
+          if (!ApiMotionSources.WS_PATH.equals(config.path("url").asText())) config.put("url", "");
+          continue;
+        }
         if (!IndustrialProfiles.supports(item.path("sourceType").asText())) continue;
         var config = (ObjectNode) item.get("config");
         config.put("url", "").put("credentialRef", "");
@@ -294,8 +333,39 @@ class DataController {
   Object probe(@PathVariable String project, @PathVariable String id, HttpServletRequest r) {
     var u = d.p.auth.require(r);
     d.p.access(u, project, true);
-    JsonNode src = Json.parse(d.row(u, project, "data-sources", id).get("body").toString());
+    var row = d.row(u, project, "data-sources", id);
+    if (Boolean.TRUE.equals(row.get("needs_review"))) throw DataConfiguration.reviewRequired();
+    JsonNode src = Json.parse(row.get("body").toString());
     return Json.obj("probe", d.source.probe(u.tenant(), project, id, src));
+  }
+
+  // Unlike a dataset projection, a function may need the complete upstream JSON.
+  // Restrict this to editors, like the source probe. Share links never grant that right.
+  @PostMapping("/data-sources/{id}/component-sample")
+  ObjectNode componentSample(@PathVariable String project, @PathVariable String id, HttpServletRequest r) {
+    var u = d.p.auth.require(r);
+    if (u.publicProjectId() != null)
+      throw new ApiException(403, "component_source_forbidden", "公开分享不可读取原始数据。");
+    var access = d.p.access(u, project, true);
+    Json.require("2d".equals(access.path("projectType").asText()), "组件函数仅适用于二维工程。");
+    var row = d.row(u, project, "data-sources", id);
+    if (Boolean.TRUE.equals(row.get("needs_review"))) throw DataConfiguration.reviewRequired();
+    var source = (ObjectNode) Json.parse(row.get("body").toString());
+    String protocol = source.path("sourceType").asText();
+    if (!Set.of("rest_polling", "websocket").contains(protocol))
+      throw new ApiException(400, "component_source_invalid", "请选择 HTTP 或 WebSocket 数据源。");
+    source.put("id", id);
+    ObjectNode sample;
+    try {
+      sample = d.source.collect(u.tenant(), project, source);
+    } catch (ApiException e) {
+      throw new ApiException(e.status, e.code, "组件数据采集失败，请检查已保存的数据源。");
+    }
+    var result = Json.obj("collectedAt", sample.path("collectedAt"),
+        "sourceTimestamp", sample.path("sourceTimestamp"), "sourceType", protocol,
+        "intervalSeconds", SourceClient.intervalSeconds(source));
+    result.set("data", sample.get("payload"));
+    return Json.obj().set("sample", result);
   }
 
   @GetMapping("/assets/{asset}/data-bindings")

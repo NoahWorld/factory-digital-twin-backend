@@ -62,8 +62,11 @@ public class Publications {
   }
 
   private List<ObjectNode> records(Auth.User user, String project, String table) {
+    // A frozen publication must not start sampling a draft connection.
+    String value = table.equals("data_sources")
+        ? "(CASE WHEN needs_review THEN body || '{\"needsReview\":true}'::jsonb ELSE body END)" : "body";
     return projects.db.query(
-        "SELECT id,body::text,created_at,updated_at FROM " + table
+        "SELECT id," + value + "::text,created_at,updated_at FROM " + table
             + " WHERE tenant_id=? AND project_id=? ORDER BY id",
         (row, ignored) -> {
           ObjectNode body = (ObjectNode) Json.parse(row.getString(2));
@@ -293,6 +296,7 @@ public class Publications {
   private void verifySources(String tenant, JsonNode snapshot) {
     for (JsonNode project : snapshot.path("projects")) {
       for (JsonNode source : project.path("dataSources")) {
+        if (source.path("needsReview").asBoolean()) continue;
         // Keep rollback independent of transient upstream outages. Runtime polling reports failures.
         sources.validateSource(tenant, source.path("projectId").asText(), source);
       }
@@ -365,6 +369,7 @@ public class Publications {
       JsonNode source = sourceById.get(sourceId);
       if (source == null) throw new ApiException(409, "publication_binding_invalid",
           "Snapshot binding refers to missing source " + sourceId);
+      if (source.path("needsReview").asBoolean()) throw DataConfiguration.reviewRequired();
       JsonNode state = collected.computeIfAbsent(sourceId,
           ignored -> sources.collect(user.tenant(), snapshotProjectId, source));
       int age = binding.path("staleAfterSeconds").asInt();
@@ -392,7 +397,7 @@ public class Publications {
           "collectedAt", state.path("collectedAt"), "quality", "good",
           "staleAfterSeconds", age));
       stale = Math.min(stale, age);
-      poll = Math.min(poll, source.path("config").path("intervalSeconds").asInt());
+      poll = Math.min(poll, SourceClient.intervalSeconds(source));
       if (earliest == null || received.isBefore(earliest)) earliest = received;
     }
     if (metrics.isEmpty()) throw new ApiException(409, "asset_has_no_bindings",

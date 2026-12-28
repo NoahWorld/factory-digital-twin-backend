@@ -105,7 +105,7 @@ public class Operations implements ApplicationRunner {
         "runtimeWebSocketPath",
         "/api/v1/realtime",
         "upstreamWebSocket",
-        false,
+        true,
         "sceneBackgroundGeneration",
         false,
         "publication",

@@ -221,7 +221,7 @@ public class RuntimeState {
               "staleAfterSeconds",
               maxAge));
       stale = Math.min(stale, maxAge);
-      poll = Math.min(poll, config.path("config").path("intervalSeconds").asInt());
+      poll = Math.min(poll, SourceClient.intervalSeconds(config));
       collectedAt =
           collectedAt == null || received.isBefore(Instant.parse(collectedAt))
               ? received.toString()

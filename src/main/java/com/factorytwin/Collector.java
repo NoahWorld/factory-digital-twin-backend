@@ -22,7 +22,8 @@ public class Collector {
   final Logger log = LoggerFactory.getLogger(Collector.class);
   private final ExecutorService workers = Executors.newVirtualThreadPerTaskExecutor();
   private final Map<String, Semaphore> slots = Map.of(
-      "mqtt", new Semaphore(4), "jdbc", new Semaphore(2), "rest_polling", new Semaphore(2));
+      "mqtt", new Semaphore(4), "jdbc", new Semaphore(2), "rest_polling", new Semaphore(2),
+      "websocket", new Semaphore(4));
 
   public Collector(Projects p, SourceClient client, RuntimeState runtime) {
     this.p = p;
@@ -43,7 +44,7 @@ public class Collector {
             st -> {
               var rows =
                   p.db.queryForList(
-                      "SELECT * FROM data_sources WHERE next_poll_at<=now() AND (lease_until IS"
+                      "SELECT * FROM data_sources WHERE NOT needs_review AND next_poll_at<=now() AND (lease_until IS"
                           + " NULL OR lease_until<now()) AND body->>'sourceType' IN (" + parameters
                           + ") ORDER BY next_poll_at FOR UPDATE SKIP LOCKED LIMIT 1", ready.toArray());
               if (rows.isEmpty()) return null;
@@ -59,7 +60,8 @@ public class Collector {
               return row;
             });
     if (claim == null) return;
-    JsonNode source = Json.parse(claim.get("body").toString());
+    var source = (com.fasterxml.jackson.databind.node.ObjectNode) Json.parse(claim.get("body").toString());
+    if ("websocket".equals(source.path("sourceType").asText())) source.put("id", claim.get("id").toString());
     var slot = slots.get(source.path("sourceType").asText());
     slot.acquireUninterruptibly();
     workers.execute(() -> {
@@ -126,7 +128,7 @@ public class Collector {
           p.db.update(
               "UPDATE data_sources SET lease_until=NULL,lease_owner=NULL,next_poll_at=now()+(? *"
                   + " interval '1 second') WHERE id=? AND generation=?",
-              source.path("config").path("intervalSeconds").asInt(),
+              SourceClient.intervalSeconds(source),
               id,
               generation);
         });
