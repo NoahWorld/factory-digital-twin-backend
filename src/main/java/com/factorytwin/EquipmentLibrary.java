@@ -135,7 +135,7 @@ class EquipmentLibrary {
     if (count != 1) throw conflict("记录已变更，请刷新后重试。");
   }
 
-  private void requireProduct(Auth.User user,String id) {
+  void requireProduct(Auth.User user,String id) {
     Json.require(!projects.db.queryForList("SELECT id FROM equipment_products WHERE tenant_id=? AND id=? FOR KEY SHARE",
         user.tenant(),id).isEmpty(),"引用的产品或面板不存在。");
   }

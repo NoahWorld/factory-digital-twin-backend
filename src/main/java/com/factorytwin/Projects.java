@@ -35,6 +35,41 @@ public class Projects {
           + " LEFT JOIN documents d ON d.tenant_id=p.tenant_id AND d.project_id=p.id WHERE p.tenant_id=?"
           + " AND (? OR pm.user_id IS NOT NULL)";
 
+  ObjectNode create(Auth.User u, JsonNode b) {
+    String membership = u.newProjectRole().orElseThrow(() -> new ApiException(
+        403, "project_create_forbidden", "Project creation permission is required."));
+    String name = Json.text(b, "name", 2, 100);
+    String type = b.path("projectType").asText("2d");
+    Json.require(Set.of("2d", "3d").contains(type), "projectType must be 2d or 3d.");
+    if (!u.canAccess(type))
+      throw new ApiException(403, "module_access_denied", "Access to this project module is not granted.");
+    return tx.execute(
+        st -> {
+          String id = Json.id();
+          db.update(
+              "INSERT INTO projects(id,tenant_id,name,project_type) VALUES(?,?,?,?)",
+              id,
+              u.tenant(),
+              name,
+              type);
+          db.update(
+              "INSERT INTO project_members(tenant_id,project_id,user_id,role)"
+                  + " VALUES(?,?,?,?)",
+              u.tenant(),
+              id,
+              u.id(),
+              membership);
+          db.update(
+              "INSERT INTO documents(tenant_id,project_id,kind,settings) VALUES(?,?,?,?::jsonb)",
+              u.tenant(),
+              id,
+              type.equals("2d") ? "canvas" : "scene",
+              (type.equals("2d") ? Documents.theme() : Documents.settings(contracts)).toString());
+          auth.audit(u, id, "project.create", Json.obj("projectType", type));
+          return Json.obj("project", access(u, id, false));
+        });
+  }
+
   public ObjectNode present(Map<String, Object> row) {
     Object coverRevision = row.get("cover_revision");
     if (!(coverRevision instanceof Number)) {
@@ -170,38 +205,7 @@ class ProjectController {
   @ResponseStatus(HttpStatus.CREATED)
   Object create(@RequestBody JsonNode b, HttpServletRequest r) {
     var u = p.auth.require(r);
-    String membership = u.newProjectRole().orElseThrow(() -> new ApiException(
-        403, "project_create_forbidden", "Project creation permission is required."));
-    String name = Json.text(b, "name", 2, 100);
-    String type = b.path("projectType").asText("2d");
-    Json.require(Set.of("2d", "3d").contains(type), "projectType must be 2d or 3d.");
-    if (!u.canAccess(type))
-      throw new ApiException(403, "module_access_denied", "Access to this project module is not granted.");
-    return p.tx.execute(
-        st -> {
-          String id = Json.id();
-          p.db.update(
-              "INSERT INTO projects(id,tenant_id,name,project_type) VALUES(?,?,?,?)",
-              id,
-              u.tenant(),
-              name,
-              type);
-          p.db.update(
-              "INSERT INTO project_members(tenant_id,project_id,user_id,role)"
-                  + " VALUES(?,?,?,?)",
-              u.tenant(),
-              id,
-              u.id(),
-              membership);
-          p.db.update(
-              "INSERT INTO documents(tenant_id,project_id,kind,settings) VALUES(?,?,?,?::jsonb)",
-              u.tenant(),
-              id,
-              type.equals("2d") ? "canvas" : "scene",
-              (type.equals("2d") ? Documents.theme() : Documents.settings(p.contracts)).toString());
-          p.auth.audit(u, id, "project.create", Json.obj("projectType", type));
-          return Json.obj("project", p.access(u, id, false));
-        });
+    return p.create(u, b);
   }
 
   @GetMapping("/{id}")

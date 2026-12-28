@@ -147,7 +147,7 @@ pnpm backend:up:prebuilt
 - 模型、图片、视频/音频资源的受权访问与删除，文件签名检查、自包含 glTF/GLB 检查、SHA-256、私有 S3 与短期签名下载，支持 Range。短期签名链接在过期前具有持有者访问能力。
 - 保留前端原始二进制上传接口；新分片接口 `POST /projects/{id}/uploads` 接收 `{kind,filename,byteSize}`，`POST /uploads/{resourceId}/parts/{number}` 取得 PUT 签名，`POST /uploads/{resourceId}/complete` 完成上传并返回 202。`GET /uploads/{resourceId}` 查看 uploading/processing/ready/failed。单片 5 MiB，完成时核对分片顺序及总字节数；后台检查通过才成为 ready。
 - PostgreSQL 持久任务与采集租约，`SKIP LOCKED` 领取、租约过期处理和采集代次校验；后台进程重启不会依赖丢失的内存任务。普通上传中断后，超过五分钟仍未完成的资源会标记失败，可删除后重传。
-- REST、MQTT 和 PostgreSQL JDBC 由 collector 按数据源周期采样，旧前端 `runtime-state` 接口读取共享状态，不再因为展示用户增多而重复请求上游。JSON 字段映射生成统一资产指标；数据过期返回 stale，采集失败返回 offline，不返回伪造实时值。
+- REST、WebSocket、MQTT 和 PostgreSQL JDBC 由 collector 按数据源周期采样，旧前端 `runtime-state` 接口读取共享状态，不再因为展示用户增多而重复请求上游。JSON 字段映射生成统一资产指标；数据过期返回 stale，采集失败返回 offline，不返回伪造实时值。
 - WebSocket `/api/v1/realtime`：Cookie 与 Origin 校验、项目授权、快照、增量、心跳、游标续传、游标过期重新同步、会话撤销与慢客户端断开。对外只发送映射后的资产指标，不广播上游原始 JSON。
 - `/health`、管理员 `/api/v1/audit-events`、`/api/v1/capabilities`、带请求 ID 的 API 日志、采集/任务上下文日志。容器日志按大小轮转。
 
@@ -171,6 +171,10 @@ ws.onmessage = event => {
 生产 HTTPS 页面使用 `wss://`。消息具体样例与行为见 `scripts/backend-smoke.mjs`。单连接最多订阅 4 个项目；当前 API 进程最多 500 条连接，输入 8 KiB，发送缓冲有界。事件流是约 512 条的短期恢复窗口，不是历史数据库；Valkey 数据丢失/窗口过期时必须重新拉快照。断线恢复不代表跨系统恰好一次。
 
 外部采集必须在 `.env` 中显式设置 `RUNTIME_ALLOWED_ORIGINS`（完整 scheme + host + port，多个用逗号分隔），默认空值拒绝全部采集。允许列表应只包含受控设备网关；应用检查不能替代网络出口防火墙和 DNS 管理。禁止重定向，超时最多 15 秒，响应最多 256 KiB。
+
+项目数据源支持连接后直接推送 JSON 对象文本的 WebSocket。保存时设置 `sourceType=websocket`、`config.url`、`heartbeatSeconds` 和 `reconnectMaxSeconds`（均为 1–3600 的整数秒），`credentialRef` 须为 null。源时间可指定 `timestampPath` 如 `$.timestamp`，值为 ISO 8601 字符串。WS/WSS 映射至 HTTP/HTTPS 精确校验允许列表，禁止 URL 凭据和片段。仅内置样例允许使用相对路径 `/api/v1/test-business/handling-cell/live`，由后端连接当前进程的回环地址。后端不转发浏览器凭据，不向数据源发送业务指令或订阅消息。
+
+编辑者通过数据源测试接口发现字段和预览。二维数据集可投影 REST 或 WebSocket 的数组，内置示例的 $.items 含四个关节的 $.joint 和 $.angleDeg。普通项目运行时由已有 `TWIN_MODE=collector` 进程每秒读取连接最新帧，沿用租约、点位绑定、Valkey 和运行端推送。固定版本按其快照配置取值。API 和采集进程分别维护各自的连接，按租户、项目、源及配置隔离，单进程最多 64 条。首帧超时 5 秒，发送心跳和断线退避重连，停止读取 15 秒后释放连接。未收到新帧时保留原始采集时间，按绑定的过期阈值判断陈旧。
 
 本机为了集成测试已允许 `http://host.docker.internal:8790`，测试脚本只在测试期间启动明确的模拟数据源。它不是客户数据连接。删除此允许项并重建应用容器即可关闭该入口。
 
@@ -243,7 +247,7 @@ ws.send(JSON.stringify({type:'subscribe', expectedRevision, topics:[]}));
 
 旧 `source:"simulator"` 文档和用户数据仍可读取用于迁移；旧模拟调度/命令已移除，保存旧配置或调用旧运行接口返回 `410 legacy_simulation_removed`。新 API 配置不接受 simulation、topic 或顺控 procedures。碰撞只作为浏览器配置盒的重叠事件，不是 PLC 安全联锁。
 
-预算：配置 512 KiB、点位/绑定各 128、碰撞盒 64、碰撞规则 128、姿态采样每绑定 64。网关每 API 最多 128 条连接、输入 32 KiB、每连接每秒 40 条消息、发送缓冲 512 KiB/5 秒；测试源 WS 最多 128 连接、输入 8 KiB、发送缓冲 64 KiB/5 秒、原生 ping 15 秒/Pong 超时 45 秒。上限不代表压测吞吐承诺。
+预算：配置 1 MiB、点位/绑定各 1000、探测字段 1002（含时间戳与序号）、碰撞盒 64、碰撞规则 128、姿态采样每绑定 64。网关每 API 最多 128 条连接、输入 32 KiB、每连接每秒 40 条消息、发送缓冲 512 KiB/5 秒；测试源 WS 最多 128 连接、输入 8 KiB、发送缓冲 64 KiB/5 秒、原生 ping 15 秒/Pong 超时 45 秒。上限不代表压测吞吐承诺。
 
 回归：`ApiMotionSourcesTest`、`TestBusinessTest`、`TestBusinessNetworkTest` 验证实际 HTTP/WS 每个反馈字段与同一时钟一致、整周期 FK/夹持接触/车轮方向/平滑边界、响应预算、来源权限、无观察者采集、字段错误/序号回退和旧回调栅栏；`TestBusinessTest` 同时导出忽略的 `target/handling-cell-states.json`（20 ms 连续实际轨迹）供独立 GLB 验收；`TwinDriveDocumentsTest`、`TwinDriveRuntimeTest`、`TwinDriveWebSocketTest` 验证共享契约、引用/动画冲突、版本订阅、权限撤销与旧模拟退出。
 
@@ -280,7 +284,7 @@ pnpm backend:backup:verify deploy/local/.local/backups/实际目录
 这是一套可运行的本地首版，不等于已经验收的生产平台：
 
 - 前端已通过同源代理连接 Java；旧页面仍按资产读取缓存。新的项目级 WebSocket、清单分块和直传接口已实现，但前端调用层尚未切换到它们。旧 Worker 的单图生成场景底座在 Java 返回 501，未伪造产物。
-- 项目数据源的上游 WebSocket 执行、REST 凭据解析、模型优化/LOD、不可变发布包与版本回滚尚未实现。浏览器到服务器的 WebSocket 与上游数据源 WebSocket 是两件事。
+- REST 凭据解析、模型优化/LOD、不可变发布包与版本回滚尚未实现。浏览器到服务器的 WebSocket 与上游数据源 WebSocket 是两件事。
 - 数据包含 tenant_id、复合外键与应用授权，隔离已做回归；尚无租户开通/配额/计费、完整 RLS 或 SSO。当前托管可按客户部署独立实例。共享多租户生产部署需额外完成隔离审计与数据库最小权限；本地 Compose 的 `twin` 仍为开发用数据库所有者/超级用户。
 - JSON 请求上限 2 MiB，补丁最多 100 项；模型 25 MiB、图片 8 MiB、视频 100 MiB、音频 30 MiB，沿用现有产品边界。3D 保留 128 实例/24 唯一模型/150 MiB/6000 网格/24 动画实例预算。画布存储保护上限 10,000 节点，不表示浏览器可流畅同时渲染这些节点。
 - 项目、资产和数据源列表支持 `limit/offset/nextOffset`；旧调用不指定分页而超出 1000 项目/10000 条记录时明确返回 `pagination_required`，不会静默截断。前端分页界面与资源列表分页仍需完善；collector 每进程最多同时执行 4 个 MQTT、2 个 JDBC 和 2 个 REST 采样任务，API 目前按连接轮询共享流与授权。后续大负载需增加有界并发、按项目共享分发与查询批处理，并据真实模型/源速率/用户数量压测，不能把连接上限当吞吐承诺。
