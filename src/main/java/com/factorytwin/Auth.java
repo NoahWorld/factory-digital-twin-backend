@@ -188,6 +188,22 @@ public class Auth {
     return session.user();
   }
 
+  // Workbench OAuth grants distinct people sessions on one shared viewer account.
+  // Derive the private namespace from the authenticated session, never from the request body.
+  static String ownerScope(JdbcTemplate db, Auth.User user, String token) {
+    if (!"workbench_editor".equals(user.role())) return "";
+    if (token == null) throw new ApiException(401, "unauthenticated", "请重新登录。");
+    var scopes = db.queryForList("""
+        SELECT json_build_array(c.issuer,c.client_id,s.workbench_subject)::text
+        FROM sessions s JOIN workbench_demo_clients c
+          ON c.tenant_id=s.tenant_id AND c.user_id=s.user_id
+        WHERE s.token_hash=? AND s.tenant_id=? AND s.user_id=?
+          AND s.workbench_subject IS NOT NULL AND s.expires_at>now()
+        """, String.class, Auth.hash(token), user.tenant(), user.id());
+    if (scopes.size() != 1) throw new ApiException(401, "unauthenticated", "工作台会话已失效，请重新登录。");
+    return Auth.hash(scopes.getFirst());
+  }
+
   public String token(HttpServletRequest r) {
     if (r.getCookies() != null)
       for (Cookie c : r.getCookies()) if (c.getName().equals(COOKIE)) return c.getValue();
