@@ -83,8 +83,73 @@ class PlantProjectsTest {
       var run = ((ObjectNode)runs.create("p",body,request)).path("run");
       assertTrue(run.path("live").isBoolean());
       assertEquals(enabled,run.path("live").booleanValue());
-      verify(db).update(startsWith("INSERT INTO plant_runs"),anyString(),eq("v"),eq("f2"),eq(10),eq("[]"),eq(enabled),eq("queued"));
+      verify(db).update(startsWith("INSERT INTO plant_runs"),anyString(),eq("v"),eq("f2"),eq(10),eq("[]"),eq(enabled),eq("queued"),eq(1d));
     }
+  }
+
+  @Test void onlyCompletedDraftsCanBeSavedAndRetriesAreIdempotent() {
+    var auth = mock(Auth.class);
+    var request = new MockHttpServletRequest();
+    var projects = mock(PlantProjects.class);
+    var runs = new PlantRuns(projects,auth,db,tx);
+    when(tx.execute(any())).thenAnswer(i -> i.<TransactionCallback<?>>getArgument(0).doInTransaction(null));
+    var draft = Map.<String,Object>of("id","run-x","status","ready","changes","[]","draft_until",java.time.Instant.now().plusSeconds(60),"created_at",java.time.Instant.now());
+    when(db.queryForList(contains("r.draft_until>now()"),eq("p"),eq("run-x"))).thenReturn(List.of(draft));
+    assertFalse(((ObjectNode)runs.get("p","run-x",request)).at("/run/saved").asBoolean(true));
+    when(db.update(contains("r.draft_until>clock_timestamp()"),eq("p"),eq("run-x"))).thenReturn(1,0);
+    when(db.queryForObject(contains("r.draft_until IS NULL"),eq(Boolean.class),eq("p"),eq("run-x"))).thenReturn(true);
+    for(int i=0;i<2;i++)assertTrue(((ObjectNode)runs.save("p","run-x",request)).path("saved").asBoolean());
+    verify(auth).audit(any(),eq("p"),eq("plant.run.save"),any());
+    assertEquals(409,assertThrows(ApiException.class,()->runs.save("p","expired",request)).status);
+    doThrow(PlantProjects.missing()).when(projects).access(any(),eq("other"),eq(true),eq(true));
+    assertThrows(ApiException.class,()->runs.save("other","run-x",request));
+    verify(db,never()).update(anyString(),eq("other"),anyString());
+  }
+
+  @Test void clockChecksRevisionPermissionAndLease() {
+    var auth = mock(Auth.class);
+    var request = new MockHttpServletRequest();
+    var projects = mock(PlantProjects.class);
+    var runs = new PlantRuns(projects,auth,db,tx);
+    when(tx.execute(any())).thenAnswer(i -> i.<TransactionCallback<?>>getArgument(0).doInTransaction(null));
+    var body = Json.obj("speed",0.5,"paused",true,"revision",2);
+    assertThrows(ApiException.class, () -> runs.clock("p","run-x",body.deepCopy().put("speed",3),request));
+    when(db.update(contains("AND r.clock_revision=?"),eq(0.5),eq(true),eq("p"),eq("run-x"),eq(2))).thenReturn(1,0);
+    when(db.queryForList(startsWith("SELECT v.project_id"),eq("p"),eq("run-x"))).thenReturn(
+        List.of(Map.of("id","run-x","live",true,"changes","[]","live_paused",true,"clock_revision",3,"created_at",java.time.Instant.now())));
+    assertTrue(((ObjectNode)runs.clock("p","run-x",body,request)).at("/run/paused").asBoolean());
+    verify(projects).access(any(),eq("p"),eq(true),eq(true));
+    assertThrows(ApiException.class, () -> runs.clock("p","run-x",body,request));
+    request.addHeader("X-Plant-Lease","lease");
+    var beat = Json.obj("stage","simulating","applied",-1);
+    when(db.queryForList(contains("RETURNING live_speed"),eq("simulating"),anyString(),eq(-1),eq("run-x"),eq("lease"),eq(-1)))
+        .thenReturn(List.of(Map.of("live_speed",0.5,"live_paused",true,"clock_revision",3)),List.of());
+    assertEquals(3,((ObjectNode)worker.heartbeat("run-x",beat,request)).path("revision").asInt());
+    assertThrows(ApiException.class, () -> worker.heartbeat("run-x",beat,request));
+  }
+
+  @Test void cancellingLiveRunChecksProjectAndOnlyRevokesPendingLeaseOnce() {
+    var user = new Auth.User("u","t","u@example.invalid","u","u","delivery_manager",true,true);
+    var auth = mock(Auth.class);
+    var request = new MockHttpServletRequest();
+    when(auth.require(request)).thenReturn(user);
+    var projects = mock(PlantProjects.class);
+    var runs = new PlantRuns(projects,auth,db,tx);
+    when(tx.execute(any())).thenAnswer(i -> i.<TransactionCallback<?>>getArgument(0).doInTransaction(null));
+    when(db.update(contains("AND r.live AND r.status IN ('queued','processing')"),eq("p"),eq("run-x")))
+        .thenReturn(1,0,0);
+    var row = new HashMap<String,Object>(Map.of("id","run-x","project_id","p","version",1,"frame_id","all",
+        "seconds",60,"changes","[]","live",true,"status","failed","stage","cancelled","created_at",java.time.Instant.now()));
+    when(db.queryForList(startsWith("SELECT v.project_id"),eq("p"),eq("run-x"))).thenReturn(List.of(row));
+    for (int i=0;i<2;i++)
+      assertEquals("cancelled",((ObjectNode)runs.cancel("p","run-x",request)).at("/run/stage").asText());
+    row.put("status","ready"); row.put("stage","ready");
+    assertEquals("ready",((ObjectNode)runs.cancel("p","run-x",request)).at("/run/status").asText());
+    verify(projects,times(3)).access(user,"p",true,true);
+    verify(auth).audit(eq(user),eq("p"),eq("plant.run.cancel"),any());
+    doThrow(PlantProjects.missing()).when(projects).access(user,"other",true,true);
+    assertThrows(ApiException.class, () -> runs.cancel("other","run-x",request));
+    verify(db,never()).update(anyString(),eq("other"),anyString());
   }
 
   @Test void aLiveSnapshotAllowsOneRootButNeverEscapesTheControllerOrSubtree() {
@@ -345,6 +410,7 @@ class PlantProjectsTest {
     var changes = body.putArray("changes").add(time).add(capacity);
     String stored = Json.M.createArrayNode().add(capacity).add(time.deepCopy().put("value",3)).toString();
     when(db.queryForList(argThat((String sql) -> sql.contains("WHERE v.project_id=?")
+            && sql.contains("r.draft_until IS NULL")
             && sql.contains("v.version=? AND r.frame_id=? AND r.seconds=?")
             && sql.contains("r.changes @> ?::jsonb AND r.changes <@ ?::jsonb")
             && sql.endsWith("ORDER BY r.created_at DESC,r.id DESC LIMIT 1\n")),
@@ -353,6 +419,7 @@ class PlantProjectsTest {
             "seconds",10,"changes",stored,"status","ready","created_at",java.time.Instant.now(),
             "result",testResult().toString())));
     var match = ((ObjectNode)runs.match("p",body,request)).path("run");
+    assertTrue(match.path("saved").asBoolean());
     assertEquals("run-old",match.path("id").asText());
     assertFalse(match.path("live").asBoolean(true));
     assertEquals(testResult(),match.path("result"));

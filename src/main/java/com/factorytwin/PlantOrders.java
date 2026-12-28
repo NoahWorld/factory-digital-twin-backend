@@ -37,8 +37,8 @@ class PlantOrders {
       ), latest AS MATERIALIZED (
         SELECT o.id AS order_id, r.*
         FROM targets o CROSS JOIN LATERAL (
-          SELECT id,status,message,created_at FROM plant_runs
-          WHERE version_id=o.version_id AND frame_id=o.frame_id AND seconds=o.seconds
+          SELECT id,status,stage,message,created_at FROM plant_runs
+          WHERE version_id=o.version_id AND frame_id=o.frame_id AND seconds=o.seconds AND draft_until IS NULL
             AND changes @> o.changes AND changes <@ o.changes
           ORDER BY created_at DESC,id DESC LIMIT 1
         ) r
@@ -54,7 +54,7 @@ class PlantOrders {
         FROM scopes s CROSS JOIN LATERAL jsonb_array_elements(s.outputs) e
         WHERE s.complete
       )
-      SELECT o.*, l.id AS run_id, l.status AS run_status, l.message AS run_message,
+      SELECT o.*, l.id AS run_id, l.status AS run_status, l.stage AS run_stage, l.message AS run_message,
         l.created_at AS run_created_at, c.quantity AS production_count
       FROM targets o LEFT JOIN latest l ON l.order_id=o.id
       LEFT JOIN counts c ON c.id=l.id AND c.frame=o.outlet_frame AND c.object=o.outlet_object
@@ -73,7 +73,7 @@ class PlantOrders {
     if (row.get("note") != null) out.put("note", (String)row.get("note"));
     if (row.get("run_id") != null) {
       var latest = Json.obj("id",row.get("run_id"),"status",row.get("run_status"),
-          "message",row.get("run_message"),"createdAt",Json.timestamp(row.get("run_created_at")));
+          "stage",row.get("run_stage"),"message",row.get("run_message"),"createdAt",Json.timestamp(row.get("run_created_at")));
       if (row.get("production_count") instanceof Number count) latest.put("count",count.longValue());
       out.set("latest",latest);
     }

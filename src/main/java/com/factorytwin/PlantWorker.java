@@ -104,7 +104,7 @@ class PlantWorker {
   private JsonNode claimRun(String lease) {
     var rows = db.queryForList("""
         WITH claimed AS (
-          UPDATE plant_runs SET status='processing',stage='reading',message=?,
+          UPDATE plant_runs SET status='processing',stage='reading',clock_applied=-1,message=?,
             lease_owner=?,lease_until=now()+interval '2 minutes',attempts=attempts+1
           WHERE id=(SELECT id FROM plant_runs r WHERE status='queued' AND r.stage=?
             AND NOT EXISTS (SELECT 1 FROM plant_versions v WHERE v.status='queued' AND v.stage=? AND v.created_at<r.created_at)
@@ -162,11 +162,25 @@ class PlantWorker {
 
   @PostMapping("/{id}/heartbeat")
   Object heartbeat(@PathVariable String id, @RequestBody JsonNode body, HttpServletRequest r) {
-    Json.fields(body, "stage");
+    Json.fields(body, "stage", "applied");
     String stage = Json.text(body, "stage", 1, 32);
     Json.require(STAGES.containsKey(stage) && (isRun(id)
         ? Set.of("reading", "simulating", "uploading").contains(stage) : !"simulating".equals(stage)),
         "无效的处理阶段。");
+    if (body.has("applied")) {
+      Json.require(isRun(id) && "simulating".equals(stage), "实时控制仅适用于仿真任务。");
+      int applied = (int)Json.integer(body,"applied",-1,Integer.MAX_VALUE);
+      var rows = db.queryForList("""
+          UPDATE plant_runs SET stage=?,message=?,lease_until=now()+interval '2 minutes',
+            clock_applied=greatest(clock_applied,?)
+          WHERE id=? AND live AND status='processing' AND lease_owner=? AND lease_until>clock_timestamp()
+            AND clock_revision>=?
+          RETURNING live_speed,live_paused,clock_revision
+          """,stage,STAGES.get(stage),applied,id,r.getHeader("X-Plant-Lease"),applied);
+      if (rows.isEmpty()) throw expired();
+      var row = rows.getFirst();
+      return Json.obj("ok",true,"speed",row.get("live_speed"),"paused",row.get("live_paused"),"revision",row.get("clock_revision"));
+    }
     int updated = db.update("""
         UPDATE %s SET stage=?,message=?,lease_until=now()+interval '2 minutes'
         WHERE id=? AND status='processing' AND lease_owner=? AND lease_until>clock_timestamp()
@@ -337,6 +351,7 @@ class PlantWorker {
           .checkResult((String)row.get("frame_id"), (int)row.get("seconds"), result);
       int n = db.update("""
           UPDATE plant_runs SET status='ready',stage='ready',message='仿真完成',result=?::jsonb,
+            draft_until=clock_timestamp()+interval '24 hours',
             lease_owner=NULL,lease_until=NULL
           WHERE id=? AND status='processing' AND lease_owner=? AND lease_until>clock_timestamp()
           """, result.toString(), id, r.getHeader("X-Plant-Lease"));
