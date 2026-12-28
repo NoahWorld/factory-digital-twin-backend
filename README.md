@@ -2,6 +2,8 @@
 
 ## SMT / Plant 独立项目和仿真
 
+**新电脑和 Codex 从这里开始** · [Windows 两仓库启动、Plant 对接与水果灌装线自动验收](scripts/plant-local/README.md)。后端已附带 Windows SPP 节点源码。只接入现有服务请看 [独立节点配置](scripts/spp/README.md)。
+
 `integrated_Plant` 分支中，每份 SPP 可直接建成独立项目。Flyway V13 把 V12 的每条产线迁为独立项目，并保留原成员、版本、来源文件和只读预览。迁移不会自动启动仿真，普通 3D 项目和匿名发布看不到这些材料。模型来自用户，可能包含可执行逻辑，必须使用专用的隔离 Windows 节点，限制文件访问和外联。Java 只校验请求、保存版本和分派任务。
 
 - Java API 和受信任的解析节点分别通过环境注入同一随机 `TWIN_PLANT_WORKER_TOKEN`（至少 32 个可打印 ASCII 字符，不含空格）。没有有效密钥时节点接口不可用，上传可排队，解析需等待可用节点。密钥授予领取全平台解析任务的权限，不能下发浏览器、写进源码或放入 URL。

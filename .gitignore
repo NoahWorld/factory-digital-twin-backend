@@ -14,3 +14,5 @@ engineering/.venv/
 engineering/__pycache__/
 engineering/tests/__pycache__/
 engineering/wheelhouse/
+scripts/spp/.venv/
+scripts/spp/geometry/__pycache__/

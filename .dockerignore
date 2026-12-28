@@ -6,3 +6,5 @@ meshopt/node_modules
 engineering/.venv
 **/__pycache__
 .git
+scripts/spp/.venv
+scripts/spp/geometry/__pycache__
