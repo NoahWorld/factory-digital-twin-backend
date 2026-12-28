@@ -268,6 +268,12 @@ public class Contracts {
     String type = n.path("type").asText();
     if (machineLimits.has(type)) machine(n, machineLimits.get(type));
     if (widgetLimits.has(type)) WidgetContracts.validate(n, widgetLimits.get(type));
+    if (type.equals("plant-panel")) {
+      var panel = n.path("props");
+      boolean parent = panel.path("part").asText().equals("clock");
+      Json.require(parent ? panel.path("ownerId").asText().isEmpty() :
+          !panel.path("ownerId").asText().isEmpty() && panel.path("panelId").asText().isEmpty(), "Invalid panel reference.");
+    }
     if (type.equals("dashboard-embed"))
       Json.require(validDashboardTarget(n.path("props")), "Invalid embedded dashboard address or identifier.");
     JsonNode size = minimumSizes.path(type);
@@ -314,7 +320,7 @@ public class Contracts {
             "process-pipe",
             "scene-3d",
             "asset-detail",
-            "dashboard-embed",
+            "plant-panel", "dashboard-embed",
             "card-title",
             "vector-icon",
             "radar-sweep",

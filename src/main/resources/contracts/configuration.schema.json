@@ -1755,6 +1755,9 @@
           "const": "process-pipe"
         },
         {
+          "const": "plant-panel"
+        },
+        {
           "const": "dashboard-embed"
         }
       ]
@@ -3727,6 +3730,40 @@
         "accentColor",
         "fillColor",
         "backgroundOpacity"
+      ],
+      "additionalProperties": false
+    },
+    "PlantPanelProps": {
+      "type": "object",
+      "properties": {
+        "panelId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]*$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]*$"
+        },
+        "part": {
+          "anyOf": [
+            {
+              "const": "clock"
+            },
+            {
+              "const": "animation"
+            },
+            {
+              "const": "trend"
+            }
+          ]
+        }
+      },
+      "required": [
+        "panelId",
+        "ownerId",
+        "part"
       ],
       "additionalProperties": false
     },
@@ -5834,6 +5871,27 @@
             "properties": {
               "props": {
                 "$ref": "#/definitions/DecorationProps"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "plant-panel"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "$ref": "#/definitions/PlantPanelProps"
               }
             }
           }
