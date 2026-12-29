@@ -212,6 +212,8 @@ public class Documents {
       Json.require(changed.add(itemId), "Duplicate patch item.");
       if (kind.equals("canvas")) {
         contracts.canvasNode(item);
+        if ("plant-panel".equals(item.path("type").asText()))
+          PlantPanels.lockBinding(p.db, u.tenant(), item.path("props").path("panelId").asText());
         for (JsonNode ref : item.path("resourceRefs"))
           resource(
               u,

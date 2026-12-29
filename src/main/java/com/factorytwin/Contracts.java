@@ -270,7 +270,7 @@ public class Contracts {
     if (widgetLimits.has(type)) WidgetContracts.validate(n, widgetLimits.get(type));
     if (type.equals("plant-panel")) {
       var panel = n.path("props");
-      Json.require(!panel.has("chartIndex") || panel.path("part").asText().equals("trend"), "Invalid chart index.");
+      Json.require(!(panel.has("chartIndex") || panel.has("chartStyle") || panel.has("chartTitle")) || panel.path("part").asText().equals("trend"), "Chart options require a chart component.");
       boolean parent = panel.path("part").asText().equals("clock");
       Json.require(parent ? panel.path("ownerId").asText().isEmpty() :
           !panel.path("ownerId").asText().isEmpty() && panel.path("panelId").asText().isEmpty(), "Invalid panel reference.");

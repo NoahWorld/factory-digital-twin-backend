@@ -3733,9 +3733,120 @@
       ],
       "additionalProperties": false
     },
+    "PlantChartStyle": {
+      "type": "object",
+      "properties": {
+        "accent": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "background": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "titleSize": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 32
+        },
+        "valueSize": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 72
+        },
+        "lineWidth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "bars": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 48
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 12,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*(?![\\s\\S])"
+        },
+        "showTitle": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "showTime": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "showGrid": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      },
+      "required": [
+        "accent",
+        "background",
+        "text",
+        "titleSize",
+        "valueSize",
+        "lineWidth",
+        "bars",
+        "decimals",
+        "unit",
+        "showTitle",
+        "showTime",
+        "showGrid"
+      ],
+      "additionalProperties": false
+    },
     "PlantPanelProps": {
       "type": "object",
       "properties": {
+        "chartStyle": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PlantChartStyle"
+            }
+          ]
+        },
+        "chartTitle": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 64,
+              "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*(?![\\s\\S])"
+            }
+          ]
+        },
         "chartIndex": {
           "anyOf": [
             {
