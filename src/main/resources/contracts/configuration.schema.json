@@ -3736,6 +3736,15 @@
     "PlantPanelProps": {
       "type": "object",
       "properties": {
+        "chartIndex": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 23
+            }
+          ]
+        },
         "panelId": {
           "type": "string",
           "maxLength": 80,
