@@ -1,5 +1,6 @@
 {
   "shared/plant-chart.ts": "aaf88bc9ae11632afe44f1d07a1284e9a8048627d2d8733f5b3c0cfa32e4f891",
+  "shared/plant-playback.ts": "580ba63a2d091233e51dfbc9bcb38753974947f155a52d7e79be169b43b41dc1",
   "shared/diagram-paths.ts": "a3e19114076e28ef7b815c9bd82efe8ac4b046d26499114cdaa3acfc165c8921",
   "shared/dashboard-accents.ts": "7cc08e965b61eec0895874677fa493fae2c32b4ab1620b0986b639e5c738fc13",
   "shared/canvas-primitives.ts": "53950f210c945ce8ab473681ca3648ea14f7c69f303cf874ce626c310140e900",
@@ -49,7 +50,7 @@
   "shared/smt-icons/quality.ts": "d86e02d1350ea8adc2a7fd8c28bb4c50968b0b0e20eed3e19bf8f1ad7d18901c",
   "shared/icon-catalog.ts": "0a95e3bc61421f7fed78d18c445bbe6a88076549c0d4fc3478904241d2d9f380",
   "shared/canvas-ornaments.ts": "b903e4eab0a34576f0ee41d4a62e996b8374b6cf01e74c7da9c89df129943955",
-  "apps/api/src/canvas.ts": "5623bc2f8d8c6e125e51e7bfa65e5f2980a5599b7bcb4352f3bec78f2e47e535",
+  "apps/api/src/canvas.ts": "84eee594ea2e74d00dae9244da57642f3f8d30028604acf37e8ffe13bc921a4d",
   "shared/fluids.ts": "b759b1f4001f49d91773a7a850dd440e4b73a0bf8e919eaf1e15d4666af7c21f",
   "shared/scene-decorations.ts": "3bf4f5286b80296b1218a7ca10a2914db69c76d1d262daa4204902284a5de27f",
   "shared/room-alarms.ts": "d655ecec503f884cff0100a57dd9f0608b63373acc100199f2574cf6bcb586fa",

@@ -272,6 +272,9 @@ public class Contracts {
       var panel = n.path("props");
       Json.require(!(panel.has("chartIndex") || panel.has("chartStyle") || panel.has("chartTitle")) || panel.path("part").asText().equals("trend"), "Chart options require a chart component.");
       boolean parent = panel.path("part").asText().equals("clock");
+      Json.require(parent || !panel.has("playback"), "Playback options require the parent panel.");
+      Json.require(!panel.has("modelView") || panel.path("part").asText().equals("animation"),
+          "Model view options require an animation component.");
       Json.require(parent ? panel.path("ownerId").asText().isEmpty() :
           !panel.path("ownerId").asText().isEmpty() && panel.path("panelId").asText().isEmpty(), "Invalid panel reference.");
     }

@@ -3733,6 +3733,143 @@
       ],
       "additionalProperties": false
     },
+    "PlantModelView": {
+      "type": "object",
+      "properties": {
+        "offsetX": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100
+            }
+          ]
+        },
+        "offsetY": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -100,
+              "maximum": 100
+            }
+          ]
+        },
+        "zoom": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 25,
+              "maximum": 500
+            }
+          ]
+        },
+        "azimuth": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -180,
+              "maximum": 180
+            }
+          ]
+        },
+        "elevation": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "PlantPlayback": {
+      "type": "object",
+      "properties": {
+        "autoLoop": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "speed": {
+          "anyOf": [
+            {
+              "const": 2
+            },
+            {
+              "const": 1
+            },
+            {
+              "const": 60
+            },
+            {
+              "const": 240
+            },
+            {
+              "const": 4
+            },
+            {
+              "const": 8
+            },
+            {
+              "const": 0.5
+            },
+            {
+              "const": 16
+            }
+          ]
+        },
+        "hideControls": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "hideTools": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "hideStatus": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        "transparent": {
+          "anyOf": [
+            {
+              "const": false
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
     "PlantChartStyle": {
       "type": "object",
       "properties": {
@@ -3831,6 +3968,20 @@
     "PlantPanelProps": {
       "type": "object",
       "properties": {
+        "modelView": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PlantModelView"
+            }
+          ]
+        },
+        "playback": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/PlantPlayback"
+            }
+          ]
+        },
         "chartStyle": {
           "anyOf": [
             {
