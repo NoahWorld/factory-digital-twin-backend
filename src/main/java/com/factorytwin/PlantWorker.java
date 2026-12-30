@@ -162,7 +162,8 @@ class PlantWorker {
 
   @PostMapping("/{id}/heartbeat")
   Object heartbeat(@PathVariable String id, @RequestBody JsonNode body, HttpServletRequest r) {
-    Json.fields(body, "stage", "applied");
+    Json.fields(body, "stage", "applied", "pauseAt");
+    Json.require(!body.has("pauseAt")||body.has("applied"),"缺少暂停时钟。");
     String stage = Json.text(body, "stage", 1, 32);
     Json.require(STAGES.containsKey(stage) && (isRun(id)
         ? Set.of("reading", "simulating", "uploading").contains(stage) : !"simulating".equals(stage)),
@@ -170,13 +171,16 @@ class PlantWorker {
     if (body.has("applied")) {
       Json.require(isRun(id) && "simulating".equals(stage), "实时控制仅适用于仿真任务。");
       int applied = (int)Json.integer(body,"applied",-1,Integer.MAX_VALUE);
+      int pauseAt=body.has("pauseAt")?(int)Json.integer(body,"pauseAt",0,Integer.MAX_VALUE):-1;
       var rows = db.queryForList("""
           UPDATE plant_runs SET stage=?,message=?,lease_until=now()+interval '2 minutes',
+            live_paused=case when clock_revision=? then true else live_paused end,
+            clock_revision=case when clock_revision=? then clock_revision+1 else clock_revision end,
             clock_applied=greatest(clock_applied,?)
           WHERE id=? AND live AND status='processing' AND lease_owner=? AND lease_until>clock_timestamp()
             AND clock_revision>=?
           RETURNING live_speed,live_paused,clock_revision
-          """,stage,STAGES.get(stage),applied,id,r.getHeader("X-Plant-Lease"),applied);
+          """,stage,STAGES.get(stage),pauseAt,pauseAt,applied,id,r.getHeader("X-Plant-Lease"),applied);
       if (rows.isEmpty()) throw expired();
       var row = rows.getFirst();
       return Json.obj("ok",true,"speed",row.get("live_speed"),"paused",row.get("live_paused"),"revision",row.get("clock_revision"));

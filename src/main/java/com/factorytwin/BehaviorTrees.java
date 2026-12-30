@@ -26,7 +26,7 @@ class BehaviorTrees {
   private static final Set<String> KINDS = Set.of(
       "root", "sequence", "selector", "parallel", "race", "condition", "guard", "repeat",
       "retry", "invert", "alwaysSuccess", "timeout", "wait", "set", "add", "log", "subtree",
-      "device", "success", "failure");
+      "device", "success", "failure", "feedOne", "waitExit","pause","stop");
   private static final Set<String> OPERATORS = Set.of("==", "!=", ">", ">=", "<", "<=");
   private static final RowMapper<ObjectNode> ROW = (rs, index) -> Json.obj(
       "id", rs.getString("id"), "revision", rs.getLong("revision"),
@@ -127,7 +127,8 @@ class BehaviorTrees {
     var ids = new HashSet<String>();
     for (var node : nodes) {
       Json.fields(node, "id", "name", "kind", "x", "y", "children",
-          "breakpoint", "key", "value", "op", "treeId", "message");
+          "breakpoint", "key", "value", "op", "treeId", "message", "target","until");
+      if(node.has("until"))Json.require(node.get("until").isBoolean() && Set.of("condition","guard").contains(node.path("kind").asText()),"条件模式无效。");
       var nodeId = identifier(node.path("id"), 256);
       Json.require(ids.add(nodeId), "节点编号重复。");
       Json.require(KINDS.contains(node.path("kind").asText("")), "节点类型无效。");
@@ -143,6 +144,16 @@ class BehaviorTrees {
       if (node.has("key") && !"".equals(node.get("key").textValue())) identifier(node.get("key"), 64);
       if (node.has("treeId")) text(node.get("treeId"), 256, true);
       if (node.has("message")) text(node.get("message"), 1024, true);
+      if (node.has("target")) {
+        var target=node.path("target");
+        Json.require(Set.of("root","feedOne","waitExit").contains(node.path("kind").asText()),"此节点不能绑定产线设备。");
+        Json.fields(target,"projectId","version","frameId","objectId","label");
+        identifier(target.path("projectId"),100);
+        Json.integer(target,"version",1,Integer.MAX_VALUE);
+        identifier(target.path("frameId"),64);
+        identifier(target.path("objectId"),64);
+        text(target.path("label"),256,false);
+      }
     }
 
     var variables = doc.path("variables");

@@ -122,10 +122,15 @@ class PlantProjectsTest {
     assertThrows(ApiException.class, () -> runs.clock("p","run-x",body,request));
     request.addHeader("X-Plant-Lease","lease");
     var beat = Json.obj("stage","simulating","applied",-1);
-    when(db.queryForList(contains("RETURNING live_speed"),eq("simulating"),anyString(),eq(-1),eq("run-x"),eq("lease"),eq(-1)))
+    when(db.queryForList(contains("RETURNING live_speed"),eq("simulating"),anyString(),eq(-1),eq(-1),eq(-1),eq("run-x"),eq("lease"),eq(-1)))
         .thenReturn(List.of(Map.of("live_speed",0.5,"live_paused",true,"clock_revision",3)),List.of());
     assertEquals(3,((ObjectNode)worker.heartbeat("run-x",beat,request)).path("revision").asInt());
     assertThrows(ApiException.class, () -> worker.heartbeat("run-x",beat,request));
+    when(db.queryForList(contains("live_paused=case"),eq("simulating"),anyString(),eq(3),eq(3),eq(3),eq("run-x"),eq("lease"),eq(3)))
+        .thenReturn(List.of(Map.of("live_speed",1,"live_paused",true,"clock_revision",4)));
+    var reply=(ObjectNode)worker.heartbeat("run-x",Json.obj("stage","simulating","applied",3,"pauseAt",3),request);
+    assertTrue(reply.path("paused").asBoolean());
+    assertEquals(4,reply.path("revision").asInt());
   }
 
   @Test void cancellingLiveRunChecksProjectAndOnlyRevokesPendingLeaseOnce() {
@@ -486,7 +491,79 @@ class PlantProjectsTest {
     }
   }
 
-  @Test void sourceNumberAllowsUnlimitedAndPositiveCountsOnly() {
+  @Test void nativeProgramIsScopedOrderedAndReadOnlyAtDrains(){
+    var spec=new PlantRunSpec(testFrames());
+    var changes=Json.M.createArrayNode();
+    var p=changes.addObject().put("key","BehaviorProgram").put("treeId","example")
+        .put("frameId","f1").put("objectId","tree").put("value",1);
+    var slot=p.putArray("slots").addObject().put("index",0).put("kind","count")
+        .put("value",0).put("frameId","f2").put("objectId","n2");
+    var nodes=p.putArray("steps");
+    nodes.addObject().put("index",0).put("kind","root").put("parent",-1);
+    nodes.addObject().put("index",1).put("kind","sequence").put("parent",0);
+    var check=nodes.addObject().put("index",2).put("kind","condition").put("parent",1)
+        .put("slot",0).put("op",">=").put("until",true).put("value",3);
+    var pause=nodes.addObject().put("index",3).put("kind","pause").put("parent",1);
+    spec.checkChanges("all",changes);
+    slot.put("frameId","f3");
+    assertThrows(ApiException.class,()->spec.checkChanges("all",changes));
+    slot.put("frameId","f2");
+    pause.put("parent",2);
+    assertThrows(ApiException.class,()->spec.checkChanges("all",changes));
+    pause.put("parent",1).put("kind","set").put("slot",0).put("value",12);
+    assertThrows(ApiException.class,()->spec.checkChanges("all",changes));
+    pause.put("kind","log").put("message","test").remove(List.of("slot","value"));
+    spec.checkChanges("all",changes);
+    check.put("op","invalid");
+    assertThrows(ApiException.class,()->spec.checkChanges("all",changes));
+  }
+
+  @Test void counterCanStopOnlyItsSelectedSource() {
+    var frames=testFrames();
+    var source=(ObjectNode)frames.at("/1/objects/0");
+    source.put("type","Source");
+    var spec=new PlantRunSpec(frames);
+    var commands=Json.M.createArrayNode();
+    var flow=commands.addObject().put("frameId","f2").put("objectId","n1").put("key","BehaviorFlow")
+        .put("treeId","demo").put("value",200).put("outletId","n2");
+    var steps=flow.putArray("steps");
+    steps.addObject().put("index",0).put("kind","waitCount");
+    var stop=steps.addObject().put("index",1).put("kind","stopFeed").put("value",0);
+    assertThrows(ApiException.class,()->spec.checkChanges("all",commands));
+    ((ArrayNode)source.get("parameters")).addObject().put("key","Number").put("value","60");
+    spec.checkChanges("all",commands);
+    assertThrows(ApiException.class,()->spec.checkChanges("f3",commands));
+    stop.put("value",1);
+    assertThrows(ApiException.class,()->spec.checkChanges("all",commands));
+    stop.put("value",0).put("index",0);
+    assertThrows(ApiException.class,()->spec.checkChanges("all",commands));
+    stop.put("index",1);
+    flow.put("value",0);
+    assertThrows(ApiException.class,()->spec.checkChanges("all",commands));
+  }
+
+  @Test void flowRequiresAValidOrderedPairInScope() {
+    var frames=testFrames();
+    ((ObjectNode)frames.at("/1/objects/0")).put("type","Source");
+    var spec=new PlantRunSpec(frames);
+    var commands=Json.M.createArrayNode();
+    var flow=commands.addObject().put("frameId","f2").put("objectId","n1").put("key","BehaviorFlow")
+        .put("treeId","demo").put("value",60).put("outletId","n2");
+    var steps=flow.putArray("steps");
+    steps.addObject().put("index",0).put("kind","feedOne");
+    var exit=steps.addObject().put("index",1).put("kind","waitExit");
+    spec.checkChanges("all",commands);
+    assertThrows(ApiException.class,()->spec.checkChanges("f3",commands));
+    exit.put("index",0);
+    assertThrows(ApiException.class,()->spec.checkChanges("all",commands));
+    exit.put("index",1).put("kind","feedOne");
+    assertThrows(ApiException.class,()->spec.checkChanges("all",commands));
+    exit.put("kind","waitExit");
+    flow.put("outletId","n1");
+    assertThrows(ApiException.class,()->spec.checkChanges("all",commands));
+  }
+
+  @Test void sourceNumberAllowsUnlimitedAndNonNegativeCountsOnly() {
     var frames = testFrames();
     var device = (ObjectNode)frames.at("/1/objects/0");
     device.put("type","Source");
@@ -503,7 +580,9 @@ class PlantProjectsTest {
     change.put("value",1);
     assertThrows(ApiException.class, () -> new PlantRunSpec(frames).checkChanges("f2",changes));
     device.put("type","Source");
-    for (var bad : List.of(-2, -0.5, 0, 0.5, 1000001, "-1", true)) {
+    change.put("value",0);
+    new PlantRunSpec(frames).checkChanges("f2",changes);
+    for (var bad : List.of(-2, -0.5, 0.5, 1000001, "-1", true)) {
       change.set("value",Json.M.valueToTree(bad));
       assertThrows(ApiException.class, () -> new PlantRunSpec(frames).checkChanges("f2",changes));
     }

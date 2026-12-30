@@ -84,7 +84,7 @@ final class PlantRunSpec {
     boolean allowed = switch (key) {
       case "ProcTime", "SetupTime", "Interval" -> n >= 0;
       case "Capacity" -> n > 0 && n == Math.floor(n);
-      case "Number" -> "Source".equals(device.path("type").textValue()) && (n == -1 || n > 0 && n == Math.floor(n));
+      case "Number" -> "Source".equals(device.path("type").textValue()) && n >= -1 && n == Math.floor(n);
       case "Length", "Speed" -> n > 0;
       default -> false;
     };
@@ -96,14 +96,57 @@ final class PlantRunSpec {
   static void checkChangeShape(JsonNode changes) {
     Json.require(changes.isArray() && changes.size() <= 500, "每次仿真最多修改 500 个参数。");
     Set<List<String>> keys = new HashSet<>();
+    boolean hasFlow=false;
     for (var change : changes) {
-      Json.fields(change, "frameId","objectId","key","value");
+      if (PlantProgram.KEY.equals(change.path("key").asText())) {
+        Json.require(!hasFlow,"一次仿真只能选择一个控制程序。");
+        hasFlow=true;
+        PlantProgram.check(change);
+      } else if ("BehaviorFlow".equals(change.path("key").asText())) {
+        Json.require(!hasFlow,"单次仿真只能选择一棵物流行为树。");
+        hasFlow=true;
+        checkFlow(change);
+      } else Json.fields(change, "frameId","objectId","key","value");
       String frame = identifier(change,"frameId"), object = identifier(change,"objectId");
       String key = identifier(change,"key");
       Json.require(keys.add(List.of(frame,object,key)), "不能重复提交同一参数。");
       var value = change.path("value");
       Json.require(value.isNumber() && Double.isFinite(value.doubleValue()), "变更参数必须为有限数字。");
     }
+  }
+
+  // Only finite, ordered actions cross the worker boundary. Indexes also
+  // disambiguate order in the JSONB containment query for matching results.
+  private static void checkFlow(JsonNode flow) {
+    Json.fields(flow,"frameId","objectId","key","value","treeId","outletId","steps");
+    identifier(flow,"treeId");
+    identifier(flow,"outletId");
+    var steps=flow.path("steps");
+    Json.require(steps.isArray() && steps.size()>=2 && steps.size()<=32,"物流动作需要 2 至 32 步。");
+    if ("waitCount".equals(steps.get(0).path("kind").asText())) {
+      Json.integer(flow,"value",1,1_000_000);
+      Json.require(steps.size()==2 && "stopFeed".equals(steps.get(1).path("kind").asText()),
+          "出口计数达标后只能停止供料。");
+      Json.fields(steps.get(0),"index","kind");
+      Json.fields(steps.get(1),"index","kind","value");
+      Json.integer(steps.get(0),"index",0,0);
+      Json.integer(steps.get(1),"index",1,1);
+      Json.integer(steps.get(1),"value",0,0);
+      return;
+    }
+    Json.integer(flow,"value",1,10000);
+    int phase=0, index=0;
+    for(var step:steps){
+      Json.fields(step,"index","kind","value");
+      Json.integer(step,"index",index,index);
+      index++;
+      String kind=step.path("kind").asText();
+      if("wait".equals(kind) && phase!=1) Json.integer(step,"value",0,86400);
+      else if("feedOne".equals(kind) && phase==0 && !step.has("value")) phase=1;
+      else if("waitExit".equals(kind) && phase==1 && !step.has("value")) phase=2;
+      else throw new ApiException(400,"invalid_input","应依次执行单件上料、等待出货。");
+    }
+    Json.require(phase==2,"物流动作缺少上料或等待出货。");
   }
 
   void checkChanges(String selected, JsonNode changes) {
@@ -114,7 +157,27 @@ final class PlantRunSpec {
       String frame = change.get("frameId").textValue(), object = change.get("objectId").textValue();
       String key = change.get("key").textValue();
       Json.require(within(frame, scope), "设备不属于所选框架及其子级。");
+      if (PlantProgram.KEY.equals(key)) {
+        var root=controllers.stream().filter(id->within(frame,Set.of(id))).findFirst().orElseThrow();
+        for(var list:List.of(change.path("slots"),change.path("steps"))) for(var address:list){
+          if(!address.has("objectId"))continue;
+          String fid=identifier(address,"frameId"),kind=identifier(address,"kind");
+          Json.require(within(fid,scope)&&within(fid,Set.of(root)),"行为树设备需要位于同一事件控制器范围内。");
+          var target=node(fid,identifier(address,"objectId"));
+          if(PlantProgram.PARAMETERS.contains(kind))
+            Json.require(hasNumericParameter(target,kind) && (!kind.equals("Number")||target.path("type").asText().equals("Source")),"设备参数绑定无效。");
+          else Json.require(target.path("type").asText().equals(kind.equals("feedOne")?"Source":"Drain"),"供料源或出口绑定无效。");
+        }
+        continue;
+      }
       var device = node(frame, object);
+      if ("BehaviorFlow".equals(key)) {
+        Json.require("Source".equals(device.path("type").asText()),"上料控制只能使用供料源。");
+        if ("waitCount".equals(change.at("/steps/0/kind").asText()))
+          Json.require(hasNumericParameter(device,"Number"),"停止供料需要可用的投料数量参数。");
+        checkOutlet(selected,frame,identifier(change,"outletId"));
+        continue;
+      }
       checkValue(device, key, change.path("value"));
       Json.require(hasNumericParameter(device, key), "未找到参数或其原值不是可修改的数值。");
     }

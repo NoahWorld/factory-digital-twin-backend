@@ -163,6 +163,8 @@ class PlantOrders {
       var row = version(project,v,true);
       var spec = new PlantRunSpec(Json.parse((String)row.get("frames")));
       spec.checkChanges(selected,changes);
+      for(var item:changes) Json.require(!"BehaviorFlow".equals(item.path("key").asText()) &&
+          !PlantProgram.KEY.equals(item.path("key").asText()),"行为树请在产线内运行。");
       spec.checkOutlet(selected,frame,object);
       var versionId = row.get("id");
       String id = create ? "order-" + Json.id() : existing;
