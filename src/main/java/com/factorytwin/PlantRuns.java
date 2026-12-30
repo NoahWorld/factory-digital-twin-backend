@@ -63,12 +63,14 @@ class PlantRuns {
   }
 
   @GetMapping
-  Object list(@PathVariable String project, @RequestParam(required=false) String version, HttpServletRequest request) {
+  Object list(@PathVariable String project, @RequestParam(required=false) String version,
+      @RequestParam(defaultValue="false") boolean includeDrafts, HttpServletRequest request) {
     projects.access(auth.require(request), project, false, false);
     if (version != null) Json.require(version.matches("[1-9][0-9]{0,8}"), "版本号无效。");
     var rows = db.queryForList(COLUMNS + FROM + """
-        AND r.draft_until IS NULL AND (? OR v.version::text=?) ORDER BY r.created_at DESC,r.id DESC LIMIT 100
-        """, project, version == null, version);
+        AND (r.draft_until IS NULL OR (? AND r.status='ready' AND r.draft_until>now()))
+        AND (? OR v.version::text=?) ORDER BY r.created_at DESC,r.id DESC LIMIT 100
+        """, project, includeDrafts, version == null, version);
     return Json.obj("runs",rows.stream().map(this::run).toList());
   }
 
