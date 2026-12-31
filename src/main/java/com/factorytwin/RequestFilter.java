@@ -11,6 +11,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
 public class RequestFilter extends OncePerRequestFilter {
+  @org.springframework.beans.factory.annotation.Autowired(required=false)
+  private AuditTrail auditTrail;
   private final Set<String> origins;
   private final String mode;
   private static final Logger log = LoggerFactory.getLogger(RequestFilter.class);
@@ -39,6 +41,7 @@ public class RequestFilter extends OncePerRequestFilter {
     s.setHeader("Cache-Control", "no-store");
     MDC.put("requestId", id);
     long start = System.nanoTime();
+    boolean failed = false;
     try {
       boolean browse = mode.equals("online-browse");
       // A local HTTP API backed by the remote database and bucket. The production API
@@ -95,7 +98,16 @@ public class RequestFilter extends OncePerRequestFilter {
       s.setCharacterEncoding("UTF-8");
       s.getWriter()
           .write(Json.obj("error", e.code, "message", e.getMessage(), "requestId", id).toString());
+    } catch (RuntimeException | IOException | ServletException e) {
+      failed = true;
+      throw e;
     } finally {
+      try {
+        if (auditTrail != null && !mode.equals("online-browse"))
+          auditTrail.finish(r, failed ? 500 : s.getStatus(), id, (System.nanoTime()-start)/1_000_000);
+      } catch (RuntimeException e) {
+        log.error("audit_persistence_failed requestId={}",id,e);
+      }
       log.info(
           "http method={} path={} status={} durationMs={}",
           r.getMethod(),

@@ -212,6 +212,7 @@ public class Auth {
 
   public User require(HttpServletRequest r) {
     var user = fromToken(token(r));
+    r.setAttribute(AuditTrail.ACTOR,user);
     if ("DELETE".equals(r.getMethod())) user.requireDelete();
     return user;
   }
@@ -224,15 +225,22 @@ public class Auth {
   }
 
   public void audit(User u, String project, String action, Object details) {
+    String remark = null;
+    if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+        instanceof org.springframework.web.context.request.ServletRequestAttributes attrs) {
+      attrs.getRequest().setAttribute(AuditTrail.ACTOR,u);
+      remark=AuditTrail.remark(attrs.getRequest());
+    }
     db.update(
-        "INSERT INTO audit_events(tenant_id,user_id,project_id,action,request_id,details)"
-            + " VALUES(?,?,?,?,?,?::jsonb)",
+        "INSERT INTO audit_events(tenant_id,user_id,project_id,action,request_id,details,remark,operator_name,account)"
+            + " VALUES(?,?,?,?,?,?::jsonb,?,?,?)",
         u.tenant(),
         u.id(),
         project,
         action,
         Optional.ofNullable(org.slf4j.MDC.get("requestId")).orElse("background"),
-        Json.M.valueToTree(details).toString());
+        Json.M.valueToTree(details).toString(),remark,u.displayName(),
+        u.loginName()==null || u.loginName().isBlank() ? u.email() : u.loginName());
   }
 
   boolean setupRequired() {
@@ -371,11 +379,13 @@ class AuthController {
       throw new ApiException(409, "last_admin_required", "The last active administrator cannot be removed.");
   }
 
+  @AuditRemark("检查初始化状态")
   @GetMapping("/auth/bootstrap-status")
   Object status() {
     return Json.obj("setupRequired", a.setupRequired());
   }
 
+  @AuditRemark("初始化平台")
   @PostMapping("/auth/bootstrap")
   @ResponseStatus(HttpStatus.CREATED)
   Object bootstrap(
@@ -399,6 +409,7 @@ class AuthController {
         });
   }
 
+  @AuditRemark("登录平台")
   @PostMapping("/auth/login")
   Object login(@RequestBody JsonNode body, HttpServletRequest r, HttpServletResponse s) {
     String identifier =
@@ -450,19 +461,25 @@ class AuthController {
     return Json.obj("user", u.present());
   }
 
+  @AuditRemark("查看当前账号")
   @GetMapping("/auth/me")
   Object me(HttpServletRequest r) {
     return Json.obj("user", a.require(r).present());
   }
 
+  @AuditRemark("退出登录")
   @PostMapping("/auth/logout")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void logout(HttpServletRequest r, HttpServletResponse s) {
     String token = a.token(r);
-    if (token != null) a.db.update("DELETE FROM sessions WHERE token_hash=?", Auth.hash(token));
+    if (token != null) {
+      try { a.require(r); } catch (ApiException ignored) { /* expired session */ }
+      a.db.update("DELETE FROM sessions WHERE token_hash=?", Auth.hash(token));
+    }
     a.cookie(s, "", Duration.ZERO);
   }
 
+  @AuditRemark("查看用户列表")
   @GetMapping("/users")
   Object users(HttpServletRequest r) {
     Auth.User u = a.admin(r);
@@ -471,6 +488,7 @@ class AuthController {
         .stream().map(this::managedUser).toList());
   }
 
+  @AuditRemark("查看用户资料")
   @GetMapping("/users/{id}")
   Object user(@PathVariable String id, HttpServletRequest r) {
     Auth.User actor = a.admin(r);
@@ -484,6 +502,7 @@ class AuthController {
     return modules;
   }
 
+  @AuditRemark("创建用户")
   @PostMapping("/users")
   @ResponseStatus(HttpStatus.CREATED)
   Object create(@RequestBody JsonNode b, HttpServletRequest r) {
@@ -496,6 +515,7 @@ class AuthController {
         });
   }
 
+  @AuditRemark("修改用户资料及权限")
   @PutMapping("/users/{id}")
   Object update(@PathVariable String id, @RequestBody JsonNode b, HttpServletRequest r) {
     Auth.User actor = a.admin(r);
@@ -526,12 +546,13 @@ class AuthController {
           hash, actor.tenant(), id);
       if (password != null)
         a.db.update("DELETE FROM sessions WHERE tenant_id=? AND user_id=?", actor.tenant(), id);
-      a.audit(actor, null, "user.updated", Json.obj("userId", id, "role", role,
+      a.audit(actor, null, "user.updated", Json.obj("userId", id, "previousRole", current.get("role"), "role", role,
           "modules", modules, "passwordReset", password != null));
       return Json.obj("user", managedUser(requireManagedUser(actor, id)));
     });
   }
 
+  @AuditRemark("停用用户")
   @DeleteMapping("/users/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void delete(@PathVariable String id, HttpServletRequest r) {
@@ -552,6 +573,7 @@ class AuthController {
     });
   }
 
+  @AuditRemark("恢复用户")
   @PostMapping("/users/{id}/restore")
   Object restore(@PathVariable String id, HttpServletRequest r) {
     Auth.User actor = a.admin(r);
@@ -567,13 +589,14 @@ class AuthController {
     });
   }
 
+  @AuditRemark("调整模块权限")
   @PatchMapping("/users/{id}/modules")
   Object modules(@PathVariable String id, @RequestBody JsonNode b, HttpServletRequest r) {
     Auth.User actor = a.admin(r);
     List<String> modules = Auth.validateModules(b);
     return a.tx.execute(st -> {
       var rows = a.db.queryForList(
-          "SELECT role,active FROM users WHERE tenant_id=? AND id=? FOR UPDATE", actor.tenant(), id);
+          "SELECT role,active,can_access_2d,can_access_3d FROM users WHERE tenant_id=? AND id=? FOR UPDATE", actor.tenant(), id);
       if (rows.isEmpty()) throw new ApiException(404, "user_not_found", "User not found.");
       if (!Boolean.TRUE.equals(rows.getFirst().get("active")))
         throw new ApiException(409, "user_inactive", "Restore the account before editing it.");
@@ -581,11 +604,13 @@ class AuthController {
         throw new ApiException(403, "admin_modules_fixed", "Platform administrators have both modules.");
       a.db.update("UPDATE users SET can_access_2d=?,can_access_3d=? WHERE tenant_id=? AND id=?",
           modules.contains("2d"), modules.contains("3d"), actor.tenant(), id);
-      a.audit(actor, null, "user.modules_changed", Json.obj("userId", id, "modules", modules));
+      a.audit(actor, null, "user.modules_changed", Json.obj("userId", id, "modules", modules,
+          "before",Json.obj("2d",rows.getFirst().get("can_access_2d"),"3d",rows.getFirst().get("can_access_3d"))));
       return Json.obj("userId", id, "modules", modules);
     });
   }
 
+  @AuditRemark("撤销登录会话")
   @PostMapping("/users/{id}/revoke-sessions")
   Object revoke(@PathVariable String id, HttpServletRequest r) {
     Auth.User u = a.admin(r);
