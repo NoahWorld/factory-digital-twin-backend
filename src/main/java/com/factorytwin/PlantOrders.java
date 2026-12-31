@@ -106,6 +106,7 @@ class PlantOrders {
     return row;
   }
 
+  @AuditRemark("查看生产订单")
   @GetMapping
   ObjectNode list(@PathVariable String project, @RequestParam String version, HttpServletRequest request) {
     projects.access(auth.require(request),project,false,false);
@@ -139,12 +140,14 @@ class PlantOrders {
     }
   }
 
+  @AuditRemark("创建生产订单")
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   ObjectNode create(@PathVariable String project, @RequestBody JsonNode body, HttpServletRequest request) {
     return save(auth.require(request),project,null,body);
   }
 
+  @AuditRemark("修改生产订单")
   @PutMapping("/{id}")
   ObjectNode update(@PathVariable String project, @PathVariable String id,
       @RequestBody JsonNode body, HttpServletRequest request) {
@@ -192,6 +195,8 @@ class PlantOrders {
       Json.require(planned==0 || (included && planned==quantity),"订单数量和成品出口必须与排产明细一致。");
       var versionId = row.get("id");
       String id = create ? "order-" + Json.id() : existing;
+      var previous = create ? List.of() : db.queryForList(
+          "SELECT quantity,seconds FROM plant_orders WHERE id=? AND version_id=? FOR UPDATE",id,versionId);
       try {
         if (create) {
           db.update("""
@@ -210,11 +215,13 @@ class PlantOrders {
         throw new ApiException(409,"plant_order_duplicate","此版本已有相同订单编号，请更换编号。");
       }
       auth.audit(user,project,create ? "plant.order.create" : "plant.order.update",
-          Json.obj("id",id,"version",v,"revision",revision+1));
+          Json.obj("id",id,"orderNumber",number,"version",v,"revision",revision+1,"before",previous.isEmpty()?null:previous.getFirst(),
+              "after",Json.obj("quantity",quantity,"seconds",seconds)));
       return Json.obj("order",order(project,v,db.queryForMap(QUERY,versionId,false,id)));
     });
   }
 
+  @AuditRemark("删除生产订单")
   @DeleteMapping("/{id}")
   ObjectNode deleteOrder(@PathVariable String project, @PathVariable String id,
       @RequestParam String revision, HttpServletRequest request) {

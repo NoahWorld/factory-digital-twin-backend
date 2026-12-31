@@ -275,14 +275,24 @@ public class SiteCaptures {
 class SiteCaptureController {
   final SiteCaptures s;
   SiteCaptureController(SiteCaptures s) { this.s = s; }
+  @AuditRemark("查看现场重建能力")
   @GetMapping("/api/v1/site-captures/capabilities") Object capabilities(HttpServletRequest r) { s.p.auth.require(r); return s.capabilities(); }
+  @AuditRemark("查看现场重建任务")
   @GetMapping("/api/v1/projects/{project}/site-captures") Object list(@PathVariable String project, HttpServletRequest r) { return Json.obj("captures", s.list(s.p.auth.require(r), project)); }
+  @AuditRemark("查看现场重建任务")
   @GetMapping("/api/v1/projects/{project}/site-captures/{id}") Object get(@PathVariable String project, @PathVariable String id, HttpServletRequest r) { return Json.obj("capture", s.present(s.row(s.p.auth.require(r), project, id))); }
+  @AuditRemark("创建现场重建任务")
   @PostMapping("/api/v1/projects/{project}/site-captures") @ResponseStatus(HttpStatus.CREATED) Object draft(@PathVariable String project, @RequestBody JsonNode input, HttpServletRequest r) { return Json.obj("capture", s.draft(s.p.auth.require(r), project, input)); }
+  @AuditRemark("上传重建素材")
   @PutMapping("/api/v1/projects/{project}/site-captures/{id}/sources/{index}") Object upload(@PathVariable String project, @PathVariable String id, @PathVariable int index, HttpServletRequest r) throws IOException { return Json.obj("capture", s.upload(s.p.auth.require(r), project, id, index, r)); }
+  @AuditRemark("开始现场重建")
   @PostMapping("/api/v1/projects/{project}/site-captures/{id}/start") @ResponseStatus(HttpStatus.ACCEPTED) Object start(@PathVariable String project, @PathVariable String id, HttpServletRequest r) { return Json.obj("capture", s.start(s.p.auth.require(r), project, id, false)); }
+  @AuditRemark("重试现场重建")
   @PostMapping("/api/v1/projects/{project}/site-captures/{id}/retry") @ResponseStatus(HttpStatus.ACCEPTED) Object retry(@PathVariable String project, @PathVariable String id, HttpServletRequest r) { return Json.obj("capture", s.start(s.p.auth.require(r), project, id, true)); }
+  @AuditRemark("取消现场重建")
   @PostMapping("/api/v1/projects/{project}/site-captures/{id}/cancel") Object cancel(@PathVariable String project, @PathVariable String id, HttpServletRequest r) { return Json.obj("capture", s.cancel(s.p.auth.require(r), project, id)); }
+  @AuditRemark("删除现场重建任务")
   @DeleteMapping("/api/v1/projects/{project}/site-captures/{id}") Object delete(@PathVariable String project, @PathVariable String id, HttpServletRequest r) { s.delete(s.p.auth.require(r), project, id); return Json.obj("deletedCaptureId", id); }
+  @AuditRemark("读取重建成果")
   @GetMapping("/api/v1/projects/{project}/site-captures/{id}/content") void content(@PathVariable String project, @PathVariable String id, HttpServletRequest r, HttpServletResponse response) throws IOException { s.content(s.p.auth.require(r), project, id, response); }
 }

@@ -24,6 +24,7 @@ class PlantPanels {
     this.db = db;
   }
 
+  @AuditRemark("查看仿真面板")
   @GetMapping
   Object list(HttpServletRequest request) {
     var user = auth.require(request);
@@ -48,6 +49,7 @@ class PlantPanels {
     return Json.obj("panels",rows);
   }
 
+  @AuditRemark("删除仿真面板")
   @DeleteMapping("/{id}")
   @Transactional
   public Object remove(@PathVariable String id, HttpServletRequest request) {
@@ -89,12 +91,14 @@ class PlantPanels {
       throw missingPanel();
   }
 
+  @AuditRemark("创建仿真面板")
   @PostMapping
   @Transactional
   public Object create(@RequestBody JsonNode body,HttpServletRequest request) {
     return save(null,body,request);
   }
 
+  @AuditRemark("修改仿真面板")
   @PatchMapping("/{id}")
   @Transactional
   public Object update(@PathVariable String id,@RequestBody JsonNode body,HttpServletRequest request) {

@@ -100,6 +100,7 @@ class Datasets {
     return counts;
   }
 
+  @AuditRemark("查看数据集")
   @GetMapping
   ObjectNode list(@PathVariable String project, HttpServletRequest request) {
     var user = user(request, project, true);
@@ -112,12 +113,14 @@ class Datasets {
     return Json.obj("datasets", rows);
   }
 
+  @AuditRemark("创建数据集")
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   ObjectNode create(@PathVariable String project, @RequestBody ObjectNode input, HttpServletRequest r) {
     return save(user(r, project, true), project, null, 0, definition(input));
   }
 
+  @AuditRemark("保存数据集")
   @PatchMapping("/{id}")
   ObjectNode update(@PathVariable String project, @PathVariable String id,
       @RequestBody ObjectNode input, HttpServletRequest r) {
@@ -177,6 +180,7 @@ class Datasets {
     });
   }
 
+  @AuditRemark("删除数据集")
   @DeleteMapping("/{id}")
   ObjectNode delete(@PathVariable String project, @PathVariable String id,
       @RequestParam String revision, HttpServletRequest r) {
@@ -196,11 +200,13 @@ class Datasets {
     });
   }
 
+  @AuditRemark("预览数据集")
   @PostMapping("/preview")
   ObjectNode preview(@PathVariable String project, @RequestBody ObjectNode input, HttpServletRequest r) {
     return sample(user(r, project, true), project, definition(input));
   }
 
+  @AuditRemark("查询数据集")
   @PostMapping("/{id}/query")
   ObjectNode query(@PathVariable String project, @PathVariable String id, HttpServletRequest r) {
     var user = user(r, project, false);

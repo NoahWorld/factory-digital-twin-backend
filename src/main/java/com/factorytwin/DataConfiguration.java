@@ -255,6 +255,7 @@ class DataController {
     this.runtime = runtime;
   }
 
+  @AuditRemark("查看资产或数据源")
   @GetMapping("/{type:assets|data-sources}")
   Object list(
       @PathVariable String project,
@@ -305,6 +306,7 @@ class DataController {
         more ? offset + size : null);
   }
 
+  @AuditRemark("新增资产或数据源")
   @PostMapping("/{type:assets|data-sources}")
   @ResponseStatus(HttpStatus.CREATED)
   Object create(
@@ -317,6 +319,7 @@ class DataController {
         d.save(d.p.auth.require(r), project, type, null, b));
   }
 
+  @AuditRemark("修改资产或数据源")
   @PatchMapping("/{type:assets|data-sources}/{id}")
   Object patch(
       @PathVariable String project,
@@ -329,6 +332,7 @@ class DataController {
         d.save(d.p.auth.require(r), project, type, id, b));
   }
 
+  @AuditRemark("测试数据源连接")
   @PostMapping({"/data-sources/{id}/probe", "/data-sources/{id}/test"})
   Object probe(@PathVariable String project, @PathVariable String id, HttpServletRequest r) {
     var u = d.p.auth.require(r);
@@ -341,6 +345,7 @@ class DataController {
 
   // Unlike a dataset projection, a function may need the complete upstream JSON.
   // Restrict this to editors, like the source probe. Share links never grant that right.
+  @AuditRemark("获取组件样本")
   @PostMapping("/data-sources/{id}/component-sample")
   ObjectNode componentSample(@PathVariable String project, @PathVariable String id, HttpServletRequest r) {
     var u = d.p.auth.require(r);
@@ -368,6 +373,7 @@ class DataController {
     return Json.obj().set("sample", result);
   }
 
+  @AuditRemark("查看数据绑定")
   @GetMapping("/assets/{asset}/data-bindings")
   Object bindings(@PathVariable String project, @PathVariable String asset, HttpServletRequest r) {
     var u = d.p.auth.require(r);
@@ -377,6 +383,7 @@ class DataController {
         "dataBindings", d.bindingRows(u, project, asset).stream().map(d::binding).toList());
   }
 
+  @AuditRemark("创建数据绑定")
   @PostMapping("/assets/{asset}/data-bindings")
   @ResponseStatus(HttpStatus.CREATED)
   Object createBinding(
@@ -387,6 +394,7 @@ class DataController {
     return Json.obj("dataBinding", d.saveBinding(d.p.auth.require(r), project, asset, null, b));
   }
 
+  @AuditRemark("修改数据绑定")
   @PatchMapping("/assets/{asset}/data-bindings/{id}")
   Object updateBinding(
       @PathVariable String project,
@@ -397,6 +405,7 @@ class DataController {
     return Json.obj("dataBinding", d.saveBinding(d.p.auth.require(r), project, asset, id, b));
   }
 
+  @AuditRemark("删除数据绑定")
   @DeleteMapping("/assets/{asset}/data-bindings/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void deleteBinding(
@@ -419,11 +428,13 @@ class DataController {
     });
   }
 
+  @AuditRemark("获取设备状态")
   @GetMapping("/assets/{asset}/runtime-state")
   Object state(@PathVariable String project, @PathVariable String asset, HttpServletRequest r) {
     return Json.obj("runtimeState", runtime.asset(d.p.auth.require(r), project, asset));
   }
 
+  @AuditRemark("获取运行快照")
   @GetMapping("/runtime/snapshot")
   Object snapshot(@PathVariable String project, HttpServletRequest r) {
     var u = d.p.auth.require(r);

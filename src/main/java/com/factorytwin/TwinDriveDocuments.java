@@ -342,12 +342,15 @@ class TwinDriveController {
   final Auth auth;
   final ApiMotionSources sources;
   TwinDriveController(TwinDriveDocuments documents, Auth auth, ApiMotionSources sources) { this.documents = documents; this.auth = auth; this.sources = sources; }
+  @AuditRemark("查看孪生驱动配置")
   @GetMapping Object read(@PathVariable String project, HttpServletRequest request) {
     return documents.read(auth.require(request), project);
   }
+  @AuditRemark("保存孪生驱动配置")
   @PutMapping Object save(@PathVariable String project, @RequestBody ObjectNode input, HttpServletRequest request) {
     return documents.save(auth.require(request), project, input);
   }
+  @AuditRemark("测试驱动数据源")
   @PostMapping("/test-source") Object test(@PathVariable String project, @RequestBody ObjectNode input, HttpServletRequest request) {
     Json.fields(input, "connection");
     var user = auth.require(request);

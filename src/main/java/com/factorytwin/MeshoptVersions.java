@@ -182,6 +182,7 @@ class MeshoptVersionController {
 
   MeshoptVersionController(MeshoptVersions versions) { this.versions = versions; }
 
+  @AuditRemark("生成轻量化模型")
   @PostMapping("/{sourceId}/meshopt-versions")
   @ResponseStatus(HttpStatus.CREATED)
   Object generate(@PathVariable String project, @PathVariable String sourceId, HttpServletRequest request)

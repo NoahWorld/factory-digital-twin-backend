@@ -62,6 +62,7 @@ class PlantRuns {
     return out;
   }
 
+  @AuditRemark("查看计算记录列表")
   @GetMapping
   Object list(@PathVariable String project, @RequestParam(required=false) String version,
       @RequestParam(defaultValue="false") boolean includeDrafts, HttpServletRequest request) {
@@ -74,6 +75,7 @@ class PlantRuns {
     return Json.obj("runs",rows.stream().map(this::run).toList());
   }
 
+  @AuditRemark("查看计算记录详情")
   @GetMapping("/{id}")
   Object get(@PathVariable String project, @PathVariable String id, HttpServletRequest request) {
     projects.access(auth.require(request), project, false, false);
@@ -102,6 +104,7 @@ class PlantRuns {
   // Each change has a unique (frameId, objectId, key). Mutual JSONB containment
   // compares the exact set regardless of edit order or numeric spelling.
   // Live preview only changes how samples are delivered, not the simulated configuration.
+  @AuditRemark("匹配已有仿真结果")
   @PostMapping("/match")
   Object match(@PathVariable String project, @RequestBody JsonNode body, HttpServletRequest request) {
     projects.access(auth.require(request), project, false, false);
@@ -121,6 +124,7 @@ class PlantRuns {
 
   // Worker output is a temporary preview until an editor explicitly keeps it.
   // The result itself never makes a round trip through the client on save.
+  @AuditRemark("保存计算记录")
   @PostMapping("/{id}/save")
   Object save(@PathVariable String project, @PathVariable String id, HttpServletRequest request) {
     var user = auth.require(request);
@@ -150,6 +154,7 @@ class PlantRuns {
     return new ApiException(409,"plant_record_changed","记录仍在计算、已变更或已删除，请刷新后重试。");
   }
 
+  @AuditRemark("修改计算记录名称")
   @PutMapping("/{id}/name")
   Object rename(@PathVariable String project, @PathVariable String id, @RequestBody JsonNode body,
                 HttpServletRequest request) {
@@ -161,6 +166,10 @@ class PlantRuns {
         || Character.getType(c) == Character.SURROGATE), "请填写有效的记录名称。");
     return tx.execute(st -> {
       projects.access(user,project,true,true);
+      var old = db.queryForList("""
+          SELECT r.display_name FROM plant_runs r JOIN plant_versions v ON v.id=r.version_id
+          WHERE r.id=? AND v.project_id=? FOR UPDATE OF r
+          """,String.class,id,project);
       int changed = db.update("""
           UPDATE plant_runs r SET display_name=?,record_revision=record_revision+1
           FROM plant_versions v WHERE v.id=r.version_id AND v.project_id=? AND r.id=?
@@ -168,11 +177,12 @@ class PlantRuns {
             AND (r.draft_until IS NULL OR r.draft_until>clock_timestamp())
           """, name,project,id,revision);
       if (changed != 1) throw staleRecord();
-      auth.audit(user,project,"plant.run.rename",Json.obj("runId",id,"revision",revision+1));
+      auth.audit(user,project,"plant.run.rename",Json.obj("runId",id,"previousName",old.getFirst(),"name",name,"revision",revision+1));
       return Json.obj("id",id,"name",name,"revision",revision+1);
     });
   }
 
+  @AuditRemark("删除计算记录")
   @DeleteMapping("/{id}")
   Object remove(@PathVariable String project, @PathVariable String id, @RequestParam long revision,
                 HttpServletRequest request) {
@@ -199,6 +209,7 @@ class PlantRuns {
     });
   }
 
+  @AuditRemark("调整仿真时钟")
   @PostMapping("/{id}/clock")
   Object clock(@PathVariable String project, @PathVariable String id, @RequestBody JsonNode body, HttpServletRequest request) {
     var user = auth.require(request);
@@ -218,6 +229,7 @@ class PlantRuns {
     });
   }
 
+  @AuditRemark("取消仿真计算")
   @PostMapping("/{id}/cancel")
   Object cancel(@PathVariable String project, @PathVariable String id, HttpServletRequest request) {
     var user = auth.require(request);
@@ -240,6 +252,7 @@ class PlantRuns {
     });
   }
 
+  @AuditRemark("提交仿真计算")
   @PostMapping
   @ResponseStatus(HttpStatus.ACCEPTED)
   Object create(@PathVariable String project, @RequestBody JsonNode body, HttpServletRequest request) {
@@ -256,12 +269,14 @@ class PlantRuns {
       var row = versions.getFirst();
       if (!"ready".equals(row.get("status")))
         throw new ApiException(409,"plant_version_not_ready","请先完成该版本的模型解析。");
-      new PlantRunSpec(Json.parse((String)row.get("frames"))).checkChanges(selected, changes);
+      var spec = new PlantRunSpec(Json.parse((String)row.get("frames")));
+      spec.checkChanges(selected,changes);
       projects.reserve(user);
       String id = "run-" + Json.id();
       db.update("INSERT INTO plant_runs(id,version_id,frame_id,seconds,changes,live,stage,live_speed) VALUES(?,?,?,?,?::jsonb,?,?,?)",
           id, row.get("id"), selected, seconds, changes.toString(), input.live(), projects.queue.stage, input.speed());
-      auth.audit(user, project, "plant.run", Json.obj("runId",id,"version",version,"frameId",selected,"live",input.live()));
+      auth.audit(user, project, "plant.run", Json.obj("runId",id,"version",version,"frameId",selected,"live",input.live(),
+          "seconds",seconds,"parameters",spec.parameterAudit(changes)));
       return detail(project,id);
     });
   }

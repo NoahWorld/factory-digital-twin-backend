@@ -29,7 +29,7 @@ class PlantBindings {
     Json.require(version.matches("[1-9][0-9]{0,8}"),"版本号无效。");
     var rows = db.queryForList("""
         SELECT v.id,v.status,coalesce(b.revision,0) AS revision,
-        """ + (withFrames ? "v.frames::text AS frames" : "b.bindings::text AS bindings") + """
+        """ + (withFrames ? "v.frames::text AS frames,jsonb_array_length(b.bindings) AS previous_count" : "b.bindings::text AS bindings") + """
          FROM plant_versions v LEFT JOIN plant_version_bindings b ON b.version_id=v.id
          WHERE v.project_id=? AND v.version=?
         """,projectId,Integer.parseInt(version));
@@ -40,6 +40,7 @@ class PlantBindings {
     return row;
   }
 
+  @AuditRemark("查看设备绑定")
   @GetMapping
   ObjectNode get(@PathVariable String projectId, @PathVariable String version, HttpServletRequest request) {
     projects.access(auth.require(request),projectId,false,false);
@@ -48,6 +49,7 @@ class PlantBindings {
         ? Json.M.createArrayNode() : Json.parse((String)row.get("bindings")));
   }
 
+  @AuditRemark("保存设备绑定")
   @PutMapping
   ObjectNode put(@PathVariable String projectId, @PathVariable String version,
       @RequestBody JsonNode body,HttpServletRequest request) {
@@ -70,7 +72,8 @@ class PlantBindings {
           """,row.get("id"),revision+1,normalized.toString(),revision);
       if (changed != 1) throw stale();
       auth.audit(user,projectId,"plant.bindings",Json.obj(
-          "version",Integer.parseInt(version),"revision",revision+1,"count",normalized.size()));
+          "version",Integer.parseInt(version),"revision",revision+1,"count",normalized.size(),
+          "previousCount",row.get("previous_count")==null ? 0 : row.get("previous_count")));
       return Json.obj("revision",revision+1,"bindings",normalized);
     });
   }

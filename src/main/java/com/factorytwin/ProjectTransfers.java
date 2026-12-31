@@ -29,12 +29,18 @@ class ProjectTransfers {
     return user;
   }
 
+  @AuditRemark("导出工程包")
   @GetMapping("/projects/{id}/export")
   ObjectNode export(@PathVariable String id, HttpServletRequest request) {
     var user = p.auth.require(request);
-    return p.tx.execute(status -> archives.snapshot(user, id));
+    return p.tx.execute(status -> {
+      var archive = archives.snapshot(user,id);
+      p.auth.audit(user,id,"project.export",Json.obj("name",archive.path("name"),"format","dtproject"));
+      return archive;
+    });
   }
 
+  @AuditRemark("复制工程")
   @PostMapping("/projects/{id}/copy")
   @ResponseStatus(HttpStatus.CREATED)
   ObjectNode copy(@PathVariable String id, @RequestBody ObjectNode body, HttpServletRequest request) {
@@ -44,6 +50,7 @@ class ProjectTransfers {
     return p.tx.execute(status -> archives.restore(user, name, archives.snapshot(user, id)));
   }
 
+  @AuditRemark("导入工程包")
   @PostMapping("/projects/import")
   @ResponseStatus(HttpStatus.CREATED)
   ObjectNode restore(@RequestBody ObjectNode body, HttpServletRequest request) {
@@ -52,6 +59,7 @@ class ProjectTransfers {
     return p.tx.execute(status -> archives.restore(user, Json.text(body, "name", 2, 100), body.path("archive")));
   }
 
+  @AuditRemark("查看模板列表")
   @GetMapping("/project-templates")
   ObjectNode list(HttpServletRequest request) {
     var user = creator(request);
@@ -70,6 +78,7 @@ class ProjectTransfers {
     return rows.getFirst();
   }
 
+  @AuditRemark("保存工程模板")
   @PostMapping("/project-templates")
   @ResponseStatus(HttpStatus.CREATED)
   ObjectNode save(@RequestBody ObjectNode body, HttpServletRequest request) {
@@ -96,6 +105,7 @@ class ProjectTransfers {
     });
   }
 
+  @AuditRemark("更新工程模板")
   @PatchMapping("/project-templates/{id}")
   ObjectNode update(@PathVariable String id, @RequestBody ObjectNode body, HttpServletRequest request) {
     var user = creator(request);
@@ -120,6 +130,7 @@ class ProjectTransfers {
     });
   }
 
+  @AuditRemark("根据模板创建工程")
   @PostMapping("/project-templates/{id}/create")
   @ResponseStatus(HttpStatus.CREATED)
   ObjectNode instantiate(@PathVariable String id, @RequestBody ObjectNode body, HttpServletRequest request) {
@@ -139,6 +150,7 @@ class ProjectTransfers {
     });
   }
 
+  @AuditRemark("删除工程模板")
   @DeleteMapping("/project-templates/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void remove(@PathVariable String id, @RequestParam(defaultValue = "") String revision, HttpServletRequest request) {

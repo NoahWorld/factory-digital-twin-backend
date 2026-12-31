@@ -242,7 +242,7 @@ class PlantProjects {
         throw new ApiException(403, "project_owner_required", "仅项目所有者可删除项目。");
       int n = db.update("DELETE FROM plant_projects WHERE tenant_id=? AND id=?", user.tenant(), id);
       if (n != 1) throw missing();
-      auth.audit(user, id, "plant.delete", Json.obj());
+      auth.audit(user, id, "plant.delete", Json.obj("name",project.get("name")));
     });
   }
 }
@@ -257,40 +257,47 @@ class PlantProjectController {
     this.auth = auth;
   }
 
+  @AuditRemark("查看仿真项目列表")
   @GetMapping
   Object list(HttpServletRequest r) {
     return service.list(auth.require(r));
   }
 
+  @AuditRemark("查看仿真项目详情")
   @GetMapping("/{id}")
   Object get(@PathVariable String id, @RequestParam(required=false) String version, HttpServletRequest r) {
     return service.detail(auth.require(r), id, version);
   }
 
+  @AuditRemark("上传仿真模型")
   @PostMapping(consumes="multipart/form-data")
   @ResponseStatus(HttpStatus.ACCEPTED)
   Object create(@RequestParam String name, @RequestParam MultipartFile file, HttpServletRequest r) throws IOException {
     return service.upload(auth.require(r), null, name, file);
   }
 
+  @AuditRemark("导入仿真模型新版本")
   @PostMapping(value="/{id}/versions", consumes="multipart/form-data")
   @ResponseStatus(HttpStatus.ACCEPTED)
   Object upload(@PathVariable String id, @RequestParam MultipartFile file, HttpServletRequest r) throws IOException {
     return service.upload(auth.require(r), id, null, file);
   }
 
+  @AuditRemark("重新解析仿真模型")
   @PostMapping("/{id}/retry")
   @ResponseStatus(HttpStatus.ACCEPTED)
   Object retry(@PathVariable String id, HttpServletRequest r) throws IOException {
     return service.retry(auth.require(r), id);
   }
 
+  @AuditRemark("删除仿真项目")
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void delete(@PathVariable String id, HttpServletRequest r) {
     service.delete(auth.require(r), id);
   }
 
+  @AuditRemark("读取仿真框架模型")
   @GetMapping("/{id}/versions/{version}/frames/{frame}/model.glb")
   void model(@PathVariable String id, @PathVariable String version,
              @PathVariable String frame, HttpServletRequest r, HttpServletResponse response) throws IOException {

@@ -52,6 +52,7 @@ class EquipmentLibrary {
         },user.tenant(),project);
   }
 
+  @AuditRemark("查看设备库")
   @GetMapping
   ObjectNode list(HttpServletRequest request) {
     var user = access(request,false);
@@ -140,11 +141,13 @@ class EquipmentLibrary {
         user.tenant(),id).isEmpty(),"引用的产品或面板不存在。");
   }
 
+  @AuditRemark("新建设备产品或面板")
   @PostMapping("/{kind:products|panels}")
   ObjectNode create(@PathVariable String kind,@RequestBody JsonNode body,HttpServletRequest request) {
     return save(access(request,true),kind,null,body);
   }
 
+  @AuditRemark("更新设备产品或面板")
   @PutMapping("/{kind:products|panels}/{id}")
   ObjectNode update(@PathVariable String kind,@PathVariable String id,@RequestBody JsonNode body,HttpServletRequest request) {
     return save(access(request,true),kind,id,body);
@@ -203,6 +206,7 @@ class EquipmentLibrary {
     }
   }
 
+  @AuditRemark("删除设备产品或面板")
   @DeleteMapping("/{kind:products|panels}/{id}")
   ObjectNode remove(@PathVariable String kind,@PathVariable String id,@RequestParam int revision,HttpServletRequest request) {
     var user = access(request,true);
@@ -219,6 +223,7 @@ class EquipmentLibrary {
     }
   }
 
+  @AuditRemark("设置设备产品关联")
   @PostMapping("/projects/{project}/instances")
   ObjectNode assign(@PathVariable String project,@RequestBody JsonNode body,HttpServletRequest request) {
     var user = access(request,false);

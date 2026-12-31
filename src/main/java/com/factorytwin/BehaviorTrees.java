@@ -51,6 +51,7 @@ class BehaviorTrees {
     return user;
   }
 
+  @AuditRemark("查看行为树库")
   @GetMapping
   ObjectNode list(HttpServletRequest request) {
     var user = access(request, false);
@@ -61,6 +62,7 @@ class BehaviorTrees {
         """, ROW, user.tenant(), user.id(), scope));
   }
 
+  @AuditRemark("保存行为树")
   @PutMapping("/{id}")
   ObjectNode save(@PathVariable String id, @RequestBody JsonNode body, HttpServletRequest request) {
     var user = access(request, true);
@@ -94,6 +96,7 @@ class BehaviorTrees {
     });
   }
 
+  @AuditRemark("删除行为树")
   @DeleteMapping("/{id}")
   ObjectNode delete(@PathVariable String id, @RequestParam(defaultValue = "") String revision,
       HttpServletRequest request) {

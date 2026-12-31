@@ -168,6 +168,7 @@ class ProjectController {
     this.p = p;
   }
 
+  @AuditRemark("查看工程列表")
   @GetMapping
   Object list(
       HttpServletRequest r,
@@ -201,6 +202,7 @@ class ProjectController {
         more ? offset + size : null);
   }
 
+  @AuditRemark("创建工程")
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   Object create(@RequestBody JsonNode b, HttpServletRequest r) {
@@ -208,11 +210,13 @@ class ProjectController {
     return p.create(u, b);
   }
 
+  @AuditRemark("查看工程详情")
   @GetMapping("/{id}")
   Object get(@PathVariable String id, HttpServletRequest r) {
     return Json.obj("project", p.access(p.auth.require(r), id, false));
   }
 
+  @AuditRemark("修改工程名称")
   @PatchMapping("/{id}")
   Object rename(@PathVariable String id, @RequestBody JsonNode b, HttpServletRequest r) {
     var u = p.auth.require(r);
@@ -220,17 +224,18 @@ class ProjectController {
     return p.tx.execute(
         st -> {
           p.lock(u, id);
-          p.access(u, id, true);
+          String previous = p.access(u, id, true).path("name").asText();
           p.db.update(
               "UPDATE projects SET name=?,updated_at=now() WHERE id=? AND tenant_id=?",
               name,
               id,
               u.tenant());
-          p.auth.audit(u, id, "project.rename", Json.obj("name", name));
+          p.auth.audit(u, id, "project.rename", Json.obj("previousName", previous, "name", name));
           return Json.obj("project", p.access(u, id, false));
         });
   }
 
+  @AuditRemark("查看工程成员")
   @GetMapping("/{id}/members")
   Object members(@PathVariable String id, HttpServletRequest r) {
     var u = p.auth.require(r);
@@ -244,6 +249,7 @@ class ProjectController {
             id));
   }
 
+  @AuditRemark("设置工程成员权限")
   @PutMapping("/{id}/members/{userId}")
   Object member(
       @PathVariable String id,
@@ -258,6 +264,8 @@ class ProjectController {
           p.lock(u, id);
           p.owner(u, id);
           Json.require(!u.id().equals(userId), "Use another owner to change your own membership.");
+          var previous = p.db.queryForList("SELECT role FROM project_members WHERE tenant_id=? AND project_id=? AND user_id=?",
+              String.class,u.tenant(),id,userId);
           p.db.update(
               "INSERT INTO project_members(tenant_id,project_id,user_id,role) VALUES(?,?,?,?) ON"
                   + " CONFLICT(project_id,user_id) DO UPDATE SET role=excluded.role",
@@ -265,11 +273,12 @@ class ProjectController {
               id,
               userId,
               role);
-          p.auth.audit(u, id, "member.set", Json.obj("userId", userId, "role", role));
+          p.auth.audit(u, id, "member.set", Json.obj("userId", userId, "previousRole", previous.isEmpty() ? null : previous.getFirst(), "role", role));
           return Json.obj("userId", userId, "role", role);
         });
   }
 
+  @AuditRemark("移除工程成员")
   @DeleteMapping("/{id}/members/{userId}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   void remove(@PathVariable String id, @PathVariable String userId, HttpServletRequest r) {

@@ -190,28 +190,33 @@ class EngineeringImportController {
   final EngineeringImports s;
   EngineeringImportController(EngineeringImports s) { this.s = s; }
 
+  @AuditRemark("查看工程导入能力")
   @GetMapping("/api/v1/engineering-imports/capabilities")
   Object capabilities(HttpServletRequest r) {
     s.p.auth.require(r);
     return s.capabilities();
   }
 
+  @AuditRemark("查看导入任务")
   @GetMapping("/api/v1/projects/{project}/engineering-imports")
   Object list(@PathVariable String project, HttpServletRequest r) {
     return Json.obj("imports", s.list(s.p.auth.require(r), project));
   }
 
+  @AuditRemark("查看导入任务")
   @GetMapping("/api/v1/projects/{project}/engineering-imports/{id}")
   Object get(@PathVariable String project, @PathVariable String id, HttpServletRequest r) {
     return Json.obj("import", s.present(s.row(s.p.auth.require(r), project, id)));
   }
 
+  @AuditRemark("上传工程文件")
   @PostMapping(value = "/api/v1/projects/{project}/engineering-imports", consumes = "multipart/form-data")
   @ResponseStatus(HttpStatus.ACCEPTED)
   Object upload(@PathVariable String project, @RequestParam String name, @RequestParam("file") MultipartFile file, HttpServletRequest r) throws IOException {
     return Json.obj("import", s.upload(s.p.auth.require(r), project, name, file));
   }
 
+  @AuditRemark("转换工程文件")
   @PostMapping("/api/v1/projects/{project}/engineering-imports/{id}/convert")
   @ResponseStatus(HttpStatus.ACCEPTED)
   Object convert(@PathVariable String project, @PathVariable String id, @RequestBody JsonNode input, HttpServletRequest r) {

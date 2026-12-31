@@ -76,6 +76,7 @@ class PlantMonitor {
     Json.require("demo".equals(source) || "monitor".equals(source),"请选择监控或演示来源。");
   }
 
+  @AuditRemark("写入监控采样")
   @PostMapping("/samples")
   ObjectNode capture(@PathVariable String projectId,@RequestBody JsonNode body,HttpServletRequest request) {
     var user = auth.require(request);
@@ -107,6 +108,7 @@ class PlantMonitor {
     });
   }
 
+  @AuditRemark("读取监控采样")
   @GetMapping("/samples")
   ObjectNode samples(@PathVariable String projectId,@RequestParam int version,
       @RequestParam(required=false) String source,@RequestParam(required=false) String from,
@@ -157,6 +159,7 @@ class PlantMonitor {
     return result;
   }
 
+  @AuditRemark("查看监控历史")
   @GetMapping("/records")
   ObjectNode records(@PathVariable String projectId,@RequestParam int version,HttpServletRequest request) {
     var id = model(auth.require(request),projectId,version,false).get("id");

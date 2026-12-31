@@ -45,6 +45,7 @@ public class Operations implements ApplicationRunner {
     log.info("backend_ready mode={} version=0.1.0", mode);
   }
 
+  @AuditRemark("检查服务健康状态")
   @GetMapping("/health")
   ResponseEntity<?> health() {
     Map<String, String> checks = new LinkedHashMap<>();
@@ -88,6 +89,7 @@ public class Operations implements ApplicationRunner {
                 checks));
   }
 
+  @AuditRemark("查看平台能力")
   @GetMapping("/api/v1/capabilities")
   Object capabilities(HttpServletRequest r) {
     p.auth.require(r);
@@ -114,20 +116,9 @@ public class Operations implements ApplicationRunner {
         true);
   }
 
-  @GetMapping("/api/v1/audit-events")
-  Object audit(@RequestParam(defaultValue = "0") long before, HttpServletRequest r) {
-    var u = p.auth.admin(r);
-    return Json.obj(
-        "events",
-        p.db.queryForList(
-            "SELECT id,user_id AS \"userId\",project_id AS \"projectId\",action,request_id AS"
-                + " \"requestId\",details::text,created_at AS \"createdAt\" FROM audit_events WHERE"
-                + " tenant_id=? AND (?=0 OR id<?) ORDER BY id DESC LIMIT 100",
-            u.tenant(),
-            before,
-            before));
-  }
 
+
+  @AuditRemark("生成场景背景")
   @PostMapping("/api/v1/projects/{id}/scene-backgrounds")
   Object background(@PathVariable String id, HttpServletRequest r) {
     p.access(p.auth.require(r), id, true);
@@ -137,6 +128,7 @@ public class Operations implements ApplicationRunner {
         "Image-to-GLB background generation has not yet migrated to the Java worker.");
   }
 
+  @AuditRemark("删除工程")
   @DeleteMapping("/api/v1/projects/{id}")
   Object delete(@PathVariable String id, HttpServletRequest r) {
     var u = p.auth.require(r);
@@ -185,8 +177,9 @@ public class Operations implements ApplicationRunner {
           p.db.update("DELETE FROM resources WHERE tenant_id=? AND project_id=? AND source_model_id IS NOT NULL",
               u.tenant(), id);
           p.db.update("DELETE FROM resources WHERE tenant_id=? AND project_id=?", u.tenant(), id);
-          p.db.update("DELETE FROM projects WHERE tenant_id=? AND id=?", u.tenant(), id);
-          p.auth.audit(u, id, "project.delete", Json.obj("resources", objects.size()));
+          String deletedName = p.db.queryForObject(
+              "DELETE FROM projects WHERE tenant_id=? AND id=? RETURNING name",String.class,u.tenant(),id);
+          p.auth.audit(u, id, "project.delete", Json.obj("name",deletedName,"resources", objects.size()));
           return Json.obj(
               "deletedProjectId",
               id,

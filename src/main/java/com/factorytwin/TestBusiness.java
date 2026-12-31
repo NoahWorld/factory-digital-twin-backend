@@ -210,5 +210,6 @@ public class TestBusiness {
 class TestBusinessController {
   final TestBusiness business;
   TestBusinessController(TestBusiness business) { this.business = business; }
+  @AuditRemark("查看业务运行状态")
   @GetMapping("/api/v1/test-business/handling-cell/state") Object state() { return business.state(); }
 }

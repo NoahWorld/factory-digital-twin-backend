@@ -429,16 +429,19 @@ class PublicationController {
     this.auth = auth;
   }
 
+  @AuditRemark("查看发布草稿")
   @GetMapping("/draft")
   Object draft(@PathVariable String project, HttpServletRequest request) {
     return publications.draft(auth.require(request), project);
   }
 
+  @AuditRemark("查看发布版本")
   @GetMapping
   Object list(@PathVariable String project, HttpServletRequest request) {
     return publications.list(auth.require(request), project);
   }
 
+  @AuditRemark("创建发布版本")
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
   Object create(@PathVariable String project, @RequestBody ObjectNode body, HttpServletRequest request) {
@@ -449,16 +452,19 @@ class PublicationController {
     return publications.create(auth.require(request), project, title, hash);
   }
 
+  @AuditRemark("查看当前发布版本")
   @GetMapping("/active")
   Object active(@PathVariable String project, HttpServletRequest request) {
     return publications.active(auth.require(request), project);
   }
 
+  @AuditRemark("查看发布版本")
   @GetMapping("/{id}")
   Object version(@PathVariable String project, @PathVariable String id, HttpServletRequest request) {
     return publications.version(auth.require(request), project, id);
   }
 
+  @AuditRemark("切换发布版本")
   @PostMapping("/{id}/activate")
   Object activate(@PathVariable String project, @PathVariable String id,
       @RequestBody ObjectNode body, HttpServletRequest request) {
@@ -467,6 +473,7 @@ class PublicationController {
     return publications.activate(auth.require(request), project, id, expected);
   }
 
+  @AuditRemark("读取发布资源")
   @GetMapping("/{id}/resources/{resourceId}/content")
   ResponseEntity<Void> content(@PathVariable String project, @PathVariable String id,
       @PathVariable String resourceId, HttpServletRequest request) {
@@ -474,6 +481,7 @@ class PublicationController {
     return ResponseEntity.status(302).header("Location", url).build();
   }
 
+  @AuditRemark("读取发布设备状态")
   @GetMapping("/{id}/projects/{snapshotProjectId}/assets/{assetId}/runtime-state")
   Object runtime(@PathVariable String project, @PathVariable String id,
       @PathVariable String snapshotProjectId, @PathVariable String assetId, HttpServletRequest request) {

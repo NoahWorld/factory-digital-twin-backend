@@ -428,11 +428,13 @@ class ResourceController {
     this.s = s;
   }
 
+  @AuditRemark("查看资源列表")
   @GetMapping("/{kind:model|image|media}-assets")
   Object list(@PathVariable String project, @PathVariable String kind, HttpServletRequest r) {
     return Json.obj(kind + "Assets", s.list(s.p.auth.require(r), project, kind));
   }
 
+  @AuditRemark("上传资源")
   @PostMapping("/{kind:model|image|media}-assets")
   @ResponseStatus(HttpStatus.CREATED)
   Object upload(
@@ -445,6 +447,7 @@ class ResourceController {
         kind + "Asset", s.upload(s.p.auth.require(r), project, kind, filename, r.getInputStream()));
   }
 
+  @AuditRemark("读取资源文件")
   @GetMapping("/{kind:model|image|media}-assets/{id}/content")
   ResponseEntity<?> download(
       @PathVariable String project,
@@ -466,6 +469,7 @@ class ResourceController {
         .build();
   }
 
+  @AuditRemark("删除资源")
   @DeleteMapping("/{kind:model|image|media}-assets/{id}")
   Object delete(
       @PathVariable String project,
@@ -475,12 +479,14 @@ class ResourceController {
     return s.delete(s.p.auth.require(r), project, id, confirmReferenced);
   }
 
+  @AuditRemark("创建上传任务")
   @PostMapping("/uploads")
   @ResponseStatus(HttpStatus.CREATED)
   Object multipart(@PathVariable String project, @RequestBody JsonNode b, HttpServletRequest r) {
     return s.multipart(s.p.auth.require(r), project, b);
   }
 
+  @AuditRemark("上传文件分片")
   @PostMapping("/uploads/{id}/parts/{number}")
   Object part(
       @PathVariable String project,
@@ -490,18 +496,21 @@ class ResourceController {
     return s.part(s.p.auth.require(r), project, id, number);
   }
 
+  @AuditRemark("完成资源上传")
   @PostMapping("/uploads/{id}/complete")
   @ResponseStatus(HttpStatus.ACCEPTED)
   Object complete(@PathVariable String project, @PathVariable String id, HttpServletRequest r) {
     return s.complete(s.p.auth.require(r), project, id);
   }
 
+  @AuditRemark("查看上传进度")
   @GetMapping("/uploads/{id}")
   Object status(@PathVariable String project, @PathVariable String id, HttpServletRequest r) {
     var u = s.p.auth.require(r);
     return Json.obj("resource", s.present(u, s.row(u, project, id)));
   }
 
+  @AuditRemark("查看处理任务")
   @GetMapping("/jobs/{id}")
   Object job(@PathVariable String project, @PathVariable String id, HttpServletRequest r) {
     var u = s.p.auth.require(r);

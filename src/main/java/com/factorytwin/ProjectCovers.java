@@ -95,6 +95,7 @@ class ProjectCoverController {
     this.covers = covers;
   }
 
+  @AuditRemark("更新工程封面")
   @PutMapping(value = "/cover", consumes = MediaType.IMAGE_PNG_VALUE)
   Object upload(@PathVariable String id, @RequestParam(required = false) String sourceRevision,
       @RequestParam(required = false) String expectedCoverRevision, HttpServletRequest r)
@@ -136,6 +137,7 @@ class ProjectCoverController {
     return revision;
   }
 
+  @AuditRemark("读取工程封面")
   @GetMapping(value = "/cover.png", produces = MediaType.IMAGE_PNG_VALUE)
   ResponseEntity<byte[]> cover(@PathVariable String id, HttpServletRequest r) {
     var user = projects.auth.require(r);

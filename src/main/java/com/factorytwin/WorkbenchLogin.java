@@ -43,6 +43,7 @@ class WorkbenchLogin {
     res.setHeader("Referrer-Policy", "no-referrer");
   }
 
+  @AuditRemark("工作台授权登录")
   @GetMapping("/login")
   void login(HttpServletResponse res) {
     noStore(res);
@@ -55,6 +56,7 @@ class WorkbenchLogin {
     res.setHeader("Location", oauth.authorize(state));
   }
 
+  @AuditRemark("工作台授权登录")
   @GetMapping("/callback")
   void callback(@RequestParam(defaultValue = "") String state, @RequestParam(defaultValue = "") String code,
       @RequestParam(defaultValue = "") String error, @CookieValue(value=STATE_COOKIE, defaultValue="") String nonce,

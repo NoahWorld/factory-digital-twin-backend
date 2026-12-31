@@ -228,37 +228,44 @@ class PublicShareController {
     this.publication = publication;
   }
 
+  @AuditRemark("查看发布状态")
   @GetMapping("/api/v1/projects/{id}/publication")
   Object info(@PathVariable String id, HttpServletRequest request) {
     return publication.info(publication.projects.auth.require(request), id);
   }
 
+  @AuditRemark("发布工程")
   @PostMapping("/api/v1/projects/{id}/publication")
   Object publish(@PathVariable String id, HttpServletRequest request) {
     return publication.publish(publication.projects.auth.require(request), id);
   }
 
+  @AuditRemark("取消工程发布")
   @DeleteMapping("/api/v1/projects/{id}/publication")
   Object revoke(@PathVariable String id, HttpServletRequest request) {
     return publication.revoke(publication.projects.auth.require(request), id);
   }
 
+  @AuditRemark("查看公开发布列表")
   @GetMapping("/api/v1/publications")
   Object publicInfo(@RequestParam String share) {
     var active = publication.active(share);
     return Json.obj("project", publication.publicProject(share, active.project()));
   }
 
+  @AuditRemark("查看公开工程列表")
   @GetMapping("/api/v1/publications/projects")
   Object projects(@RequestParam String share) {
     return publication.publicProjects(share);
   }
 
+  @AuditRemark("查看已发布画布或场景")
   @GetMapping("/api/v1/publications/projects/{id}/{kind:canvas|scene}")
   Object document(@PathVariable String id, @PathVariable String kind, @RequestParam String share) {
     return publication.documents.read(publication.reader(share, id), id, kind);
   }
 
+  @AuditRemark("查看已发布资产")
   @GetMapping("/api/v1/publications/projects/{id}/assets")
   Object assets(@PathVariable String id, @RequestParam String share) {
     Auth.User reader = publication.reader(share, id);
@@ -271,11 +278,13 @@ class PublicShareController {
         "nextOffset", null);
   }
 
+  @AuditRemark("读取已发布资产状态")
   @GetMapping("/api/v1/publications/projects/{id}/assets/{asset}/runtime-state")
   Object runtime(@PathVariable String id, @PathVariable String asset, @RequestParam String share) {
     return Json.obj("runtimeState", publication.runtime.asset(publication.reader(share, id), id, asset));
   }
 
+  @AuditRemark("查看已发布资源")
   @GetMapping("/api/v1/publications/projects/{id}/{kind:model|image|media}-assets")
   Object resources(@PathVariable String id, @PathVariable String kind, @RequestParam String share) {
     Auth.User reader = publication.reader(share, id);
@@ -284,6 +293,7 @@ class PublicShareController {
         .filter(resource -> allowed.contains(resource.path("id").asText())).toList());
   }
 
+  @AuditRemark("读取已发布资源文件")
   @GetMapping("/api/v1/publications/projects/{project}/{kind:model|image|media}-assets/{id}/content")
   ResponseEntity<?> content(@PathVariable String project, @PathVariable String kind,
       @PathVariable String id, @RequestParam String share) {
@@ -302,6 +312,7 @@ class PublicShareController {
         publication.resources.store.download((String) row.get("object_key"))).build();
   }
 
+  @AuditRemark("读取已发布工程封面")
   @GetMapping(value = "/api/v1/publications/projects/{id}/cover.png",
       produces = MediaType.IMAGE_PNG_VALUE)
   ResponseEntity<byte[]> cover(@PathVariable String id, @RequestParam String share) {
@@ -311,6 +322,7 @@ class PublicShareController {
         .cacheControl(CacheControl.noStore()).body(cover.png());
   }
 
+  @AuditRemark("读取已发布驱动配置")
   @GetMapping("/api/v1/publications/projects/{id}/twin-drive")
   Object twinDrive(@PathVariable String id, @RequestParam String share) {
     var document = publication.twinDrive.read(publication.reader(share, id), id);

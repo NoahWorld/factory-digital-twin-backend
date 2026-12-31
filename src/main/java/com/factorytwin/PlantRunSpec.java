@@ -206,6 +206,21 @@ final class PlantRunSpec {
     Json.require(!schedule || !conflict,"订单排产不能同时使用行为树或手动投料数量。");
   }
 
+  // Called after validation. Only numeric device overrides, never scripts or full manifests.
+  JsonNode parameterAudit(JsonNode changes) {
+    var result=Json.M.createArrayNode();
+    for (var change:changes) {
+      String key=change.path("key").asText();
+      if (!Set.of("Number","ProcTime","SetupTime","Interval","Capacity","Length","Speed").contains(key)) continue;
+      String frame=change.path("frameId").asText(), object=change.path("objectId").asText();
+      for (var p:node(frame,object).path("parameters")) {
+        if (key.equals(p.path("key").asText()))
+          result.add(Json.obj("frame",frame,"device",object,"key",key,
+              "before",Double.parseDouble(p.path("value").asText().strip()),"after",change.path("value")));
+      }
+    }
+    return result;
+  }
 
   void checkOutlet(String selected, String frame, String object) {
     var controllers = controllers(selected);

@@ -447,11 +447,13 @@ class DocumentController {
     this.contracts = contracts;
   }
 
+  @AuditRemark("打开画布或场景")
   @GetMapping("/{kind:canvas|scene}")
   Object read(@PathVariable String id, @PathVariable String kind, HttpServletRequest r) {
     return d.read(projects.auth.require(r), id, kind);
   }
 
+  @AuditRemark("保存画布或场景")
   @PatchMapping("/{kind:canvas|scene}")
   Object patch(
       @PathVariable String id,
@@ -461,6 +463,7 @@ class DocumentController {
     return d.patch(projects.auth.require(r), id, kind, b);
   }
 
+  @AuditRemark("查看工程资源清单")
   @GetMapping("/manifest")
   Object manifest(@PathVariable String id, HttpServletRequest r) {
     var u = projects.auth.require(r);
@@ -483,6 +486,7 @@ class DocumentController {
     return row;
   }
 
+  @AuditRemark("读取工程组件")
   @GetMapping("/document-items")
   Object chunks(
       @PathVariable String id,

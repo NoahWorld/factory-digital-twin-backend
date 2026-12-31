@@ -76,6 +76,7 @@ class PlantWorker {
     });
   }
 
+  @AuditRemark("领取计算任务")
   @PostMapping("/claim")
   Object claim(@RequestBody(required=false) JsonNode body) {
     String lease = Json.id();
@@ -148,6 +149,7 @@ class PlantWorker {
     return rows.getFirst();
   }
 
+  @AuditRemark("读取仿真源文件")
   @GetMapping("/{id}/source")
   void source(@PathVariable String id, HttpServletRequest r, HttpServletResponse response) throws IOException {
     var row = current(id, r, false);
@@ -155,12 +157,14 @@ class PlantWorker {
         "application/octet-stream", response);
   }
 
+  @AuditRemark("更新实时仿真状态")
   @PostMapping("/{id}/live")
   Object preview(@PathVariable String id, @RequestBody JsonNode body, HttpServletRequest r) {
     Json.require(isRun(id), "仅仿真任务允许实时预览。");
     return Json.obj("accepted", live.publish(id, r.getHeader("X-Plant-Lease"), body));
   }
 
+  @AuditRemark("上报仿真节点心跳")
   @PostMapping("/{id}/heartbeat")
   Object heartbeat(@PathVariable String id, @RequestBody JsonNode body, HttpServletRequest r) {
     Json.fields(body, "stage", "applied", "pauseAt");
@@ -195,6 +199,7 @@ class PlantWorker {
     return Json.obj("ok", true);
   }
 
+  @AuditRemark("上传仿真框架")
   @PutMapping(value="/{id}/frames/{frame}", consumes="application/octet-stream")
   Object upload(@PathVariable String id, @PathVariable String frame, HttpServletRequest r) throws IOException {
     Json.require(!isRun(id), "仿真任务不能上传模型。");
@@ -346,6 +351,7 @@ class PlantWorker {
     }
   }
 
+  @AuditRemark("提交计算结果")
   @PostMapping("/{id}/complete")
   Object complete(@PathVariable String id, @RequestBody JsonNode body, HttpServletRequest r) {
     if (isRun(id)) {
@@ -382,6 +388,7 @@ class PlantWorker {
     });
   }
 
+  @AuditRemark("上报计算失败")
   @PostMapping("/{id}/fail")
   Object fail(@PathVariable String id, @RequestBody JsonNode body, HttpServletRequest r) {
     Json.fields(body, "message");
