@@ -36,7 +36,7 @@ class PlantOrdersTest {
       """);
 
   private PlantOrders controller(JdbcTemplate jdbc, TransactionTemplate transactions) {
-    return new PlantOrders(new PlantProjects(jdbc,transactions,auth,mock(PlantFiles.class)),auth,jdbc,transactions);
+    return new PlantOrders(new PlantProjects(jdbc,transactions,auth,mock(PlantFiles.class)),auth,jdbc,transactions,new TwinProtection(""));
   }
 
   private void as(String role) {
@@ -140,6 +140,24 @@ class PlantOrdersTest {
     assertThrows(ApiException.class,()->spec.checkChanges("all",Json.parse(ALLOCATION)));
     assertThrows(ApiException.class,()->spec.checkChanges("root",Json.parse(ALLOCATION.replace("A20","A21"))));
     assertThrows(ApiException.class,()->spec.checkChanges("root",Json.parse(ALLOCATION.replace("A2","A1"))));
+  }
+
+  @Test void viewerGetsNoRawOrderIdentifiersOrNotes() {
+    role("viewer");
+    as("viewer");
+    var row=new HashMap<String,Object>();
+    row.put("created_at",java.time.Instant.EPOCH);
+    row.put("updated_at",java.time.Instant.EPOCH);
+    row.put("changes","[]");
+    row.put("number","DEMO-ORDER-2468");
+    row.put("plan_name","private-plan");
+    row.put("note","private-note");
+    when(db.queryForList(contains("WITH targets"),eq("v"),eq(true),eq(""))).thenReturn(List.of(row));
+    var order=api.list("p","1",request).at("/orders/0");
+    assertTrue(order.path("restricted").asBoolean());
+    assertEquals("****2468",order.path("number").asText());
+    assertFalse(order.toString().contains("private"));
+    assertFalse(order.has("note"));
   }
 
   @Test void requiresProjectAccessAndDeletionRights() {

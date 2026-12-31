@@ -86,6 +86,7 @@ final class IndustrialProfiles {
 
   IndustrialClient.Target resolve(String tenant, String project, String protocol, JsonNode config) {
     String resource = validate(protocol, config);
+    TwinTransport.requireSecureSource(config.path("url").asText(),TwinTransport.STRICT);
     var registered = profiles.get(new Key(tenant, project, config.path("credentialRef").asText()));
     if (registered == null || !registered.url().equals(config.path("url").asText()) || !registered.resource().equals(resource))
       throw new ApiException(403, "source_profile_denied", "This source is not authorized for this project.");

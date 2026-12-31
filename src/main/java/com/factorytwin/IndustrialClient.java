@@ -36,6 +36,7 @@ final class IndustrialClient {
       validateResource(mqtt, resource);
     }
     long deadline() {
+      TwinTransport.requireSecureSource(url,TwinTransport.STRICT);
       Json.require(timeoutMs > 0 && timeoutMs <= 30000, "Invalid industrial source timeout.");
       return System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs);
     }
@@ -85,6 +86,7 @@ final class IndustrialClient {
   private static ObjectNode readView(Target target) {
     var props = new Properties();
     props.setProperty("user", target.username);
+    if(TwinTransport.STRICT) props.setProperty("sslmode","verify-full");
     if (target.password != null) props.setProperty("password", target.password);
     for (String key : new String[]{"loginTimeout", "connectTimeout", "socketTimeout"})
       props.setProperty(key, Integer.toString(target.seconds()));
@@ -146,6 +148,7 @@ final class IndustrialClient {
 
   private static Subscription subscribe(Target target, Consumer<ObjectNode> samples, Consumer<Throwable> errors, long deadline) {
     Json.require(target.url.startsWith("mqtt"), "Only MQTT endpoints support subscriptions.");
+    TwinTransport.requireSecureSource(target.url,TwinTransport.STRICT);
     var options = new MqttConnectOptions();
     options.setMqttVersion(MqttConnectOptions.MQTT_VERSION_3_1_1);
     options.setConnectionTimeout(target.seconds());

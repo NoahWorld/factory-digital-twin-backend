@@ -22,7 +22,10 @@ class PlantOrders {
   private final JdbcTemplate db;
   private final TransactionTemplate tx;
 
-  PlantOrders(PlantProjects projects, Auth auth, JdbcTemplate db, TransactionTemplate tx) {
+  private final TwinProtection protection;
+
+  PlantOrders(PlantProjects projects, Auth auth, JdbcTemplate db, TransactionTemplate tx, TwinProtection protection) {
+    this.protection=protection;
     this.projects = projects;
     this.auth = auth;
     this.db = db;
@@ -74,7 +77,7 @@ class PlantOrders {
       ORDER BY o.updated_at DESC,o.id DESC
       """;
 
-  private static ObjectNode order(String project, int version, Map<String,Object> row) {
+  private ObjectNode order(String project, int version, Map<String,Object> row,boolean full) {
     var out = Json.obj("id",row.get("id"),"projectId",project,"version",version,
         "number",row.get("number"),"quantity",row.get("quantity"),"planName",row.get("plan_name"),
         "frameId",row.get("frame_id"),"seconds",row.get("seconds"),
@@ -83,7 +86,13 @@ class PlantOrders {
         "revision",row.get("revision"),"createdAt",Json.timestamp(row.get("created_at")),
         "updatedAt",Json.timestamp(row.get("updated_at")));
     if (row.get("due_at") != null) out.put("dueAt", Json.timestamp(row.get("due_at")));
-    if (row.get("note") != null) out.put("note", (String)row.get("note"));
+    if (!full) {
+      out.put("number",TwinProtection.maskNumber(out.path("number").asText()));
+      out.put("planName","已脱敏").put("restricted",true);
+    } else if (row.get("sealed_note") instanceof byte[] ciphertext) {
+      out.put("note",protection.open(TwinProtection.note(row.get("version_id"),row.get("id")),
+          (String)row.get("note_key_id"),ciphertext));
+    } else if (row.get("note") != null) out.put("note", (String)row.get("note"));
     if (row.get("run_id") != null) {
       var latest = Json.obj("id",row.get("run_id"),"status",row.get("run_status"),
           "stage",row.get("run_stage"),"message",row.get("run_message"),"createdAt",Json.timestamp(row.get("run_created_at")));
@@ -109,12 +118,15 @@ class PlantOrders {
   @AuditRemark("查看生产订单")
   @GetMapping
   ObjectNode list(@PathVariable String project, @RequestParam String version, HttpServletRequest request) {
-    projects.access(auth.require(request),project,false,false);
+    var user=auth.require(request);
+    var member=projects.access(user,project,false,false);
+    // Order editors need the original fields to avoid persisting display masks on edit.
+    boolean full=user.admin() || Set.of("editor","owner").contains(user.projectRole((String)member.get("role")));
     Json.require(version.matches("[1-9][0-9]{0,8}"),"版本号无效。");
     int v = Integer.parseInt(version);
     var row = version(project,v,false);
     var rows = db.queryForList(QUERY,row.get("id"),true,"");
-    return Json.obj("orders", rows.stream().map(item -> order(project,v,item)).toList());
+    return Json.obj("orders", rows.stream().map(item -> order(project,v,item,full)).toList());
   }
 
   private static String text(JsonNode body, String key, int max, boolean optional) {
@@ -195,29 +207,32 @@ class PlantOrders {
       Json.require(planned==0 || (included && planned==quantity),"订单数量和成品出口必须与排产明细一致。");
       var versionId = row.get("id");
       String id = create ? "order-" + Json.id() : existing;
+      byte[] sealed=note!=null && protection.enabled()?protection.seal(TwinProtection.note(versionId,id),note):null;
+      String noteKey=sealed==null?null:protection.keyId();
+      String plain=sealed==null?note:null;
       var previous = create ? List.of() : db.queryForList(
           "SELECT quantity,seconds FROM plant_orders WHERE id=? AND version_id=? FOR UPDATE",id,versionId);
       try {
         if (create) {
           db.update("""
               INSERT INTO plant_orders(id,version_id,number,quantity,due_at,plan_name,frame_id,seconds,
-                changes,outlet_frame,outlet_object,note) VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?,?)
-              """, id,versionId,number,quantity,due,plan,selected,seconds,changes.toString(),frame,object,note);
+                changes,outlet_frame,outlet_object,note,sealed_note,note_key_id) VALUES (?,?,?,?,?,?,?,?,?::jsonb,?,?,?,?,?)
+              """, id,versionId,number,quantity,due,plan,selected,seconds,changes.toString(),frame,object,plain,sealed,noteKey);
         } else {
           int n = db.update("""
               UPDATE plant_orders SET number=?,quantity=?,due_at=?,plan_name=?,frame_id=?,seconds=?,
-                changes=?::jsonb,outlet_frame=?,outlet_object=?,note=?,revision=revision+1,updated_at=now()
+                changes=?::jsonb,outlet_frame=?,outlet_object=?,note=?,sealed_note=?,note_key_id=?,revision=revision+1,updated_at=now()
               WHERE id=? AND version_id=? AND revision=?
-              """,number,quantity,due,plan,selected,seconds,changes.toString(),frame,object,note,id,versionId,revision);
+              """,number,quantity,due,plan,selected,seconds,changes.toString(),frame,object,plain,sealed,noteKey,id,versionId,revision);
           if (n != 1) throw stale();
         }
       } catch (DuplicateKeyException e) {
         throw new ApiException(409,"plant_order_duplicate","此版本已有相同订单编号，请更换编号。");
       }
       auth.audit(user,project,create ? "plant.order.create" : "plant.order.update",
-          Json.obj("id",id,"orderNumber",number,"version",v,"revision",revision+1,"before",previous.isEmpty()?null:previous.getFirst(),
+          Json.obj("id",id,"orderNumber",TwinProtection.maskNumber(number),"version",v,"revision",revision+1,"before",previous.isEmpty()?null:previous.getFirst(),
               "after",Json.obj("quantity",quantity,"seconds",seconds)));
-      return Json.obj("order",order(project,v,db.queryForMap(QUERY,versionId,false,id)));
+      return Json.obj("order",order(project,v,db.queryForMap(QUERY,versionId,false,id),true));
     });
   }
 

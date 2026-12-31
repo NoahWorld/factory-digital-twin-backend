@@ -21,7 +21,10 @@ class PlantMonitor {
   private final JdbcTemplate db;
   private final TransactionTemplate tx;
 
-  PlantMonitor(PlantProjects projects, Auth auth, JdbcTemplate db, TransactionTemplate tx) {
+  private final TwinProtection protection;
+
+  PlantMonitor(PlantProjects projects, Auth auth, JdbcTemplate db, TransactionTemplate tx, TwinProtection protection) {
+    this.protection = protection;
     this.projects = projects;
     this.auth = auth;
     this.db = db;
@@ -29,13 +32,15 @@ class PlantMonitor {
   }
 
   private Map<String,Object> model(Auth.User user,String project,int version,boolean write) {
-    projects.access(user,project,write,write);
+    var member = projects.access(user,project,write,write);
     var rows = db.queryForList("SELECT id,status" + (write ? ",frames::text AS frames" : "")
         + " FROM plant_versions WHERE project_id=? AND version=?", project, version);
     if (rows.isEmpty()) throw PlantProjects.missing();
     if (!"ready".equals(rows.getFirst().get("status")))
       throw new ApiException(409,"plant_version_not_ready","请先完成该版本的模型解析。");
-    return rows.getFirst();
+    var model=new HashMap<>(rows.getFirst());
+    model.put("privileged",TwinProtection.privileged(user,member));
+    return model;
   }
 
   static Timestamp time(String value) {
@@ -95,14 +100,23 @@ class PlantMonitor {
       String payload = points.toString();
       int bytes = payload.getBytes(StandardCharsets.UTF_8).length;
       Json.require(bytes <= 2_097_152,"采样帧超过 2 MiB。");
+      var id=model.get("id");
+      String scope=TwinProtection.frame(id,source,at);
+      byte[] cipher=protection.enabled()?protection.seal(scope,payload):null;
       int written = db.update("""
-          INSERT INTO plant_monitor_samples(version_id,source,captured_at,points,payload_bytes,captured_by,received_at)
-          VALUES(?,?,?,?::jsonb,?,?,now()) ON CONFLICT DO NOTHING
-          """,model.get("id"),source,at,payload,bytes,user.id());
+          INSERT INTO plant_monitor_samples(version_id,source,captured_at,points,payload_bytes,captured_by,received_at,
+            sealed_points,key_id) VALUES(?,?,?,?::jsonb,?,?,now(),?,?) ON CONFLICT DO NOTHING
+          """,id,source,at,cipher==null?payload:null,bytes,user.id(),cipher,protection.keyId());
+      // Random IVs make ciphertext comparison invalid. Compare normalized JSON only on conflict.
       if (written == 0 && !Boolean.TRUE.equals(db.queryForObject("""
-          SELECT points=?::jsonb FROM plant_monitor_samples
+          SELECT points::text,sealed_points,key_id FROM plant_monitor_samples
           WHERE version_id=? AND source=? AND captured_at=?
-          """,Boolean.class,payload,model.get("id"),source,at)))
+          """,(rs,i)->{
+            String stored=rs.getString(1);
+            if(stored==null)stored=protection.open(scope,rs.getString(3),rs.getBytes(2));
+            return Json.parse(stored).equals((a,b)->a.isNumber()&&b.isNumber()
+                ? a.decimalValue().compareTo(b.decimalValue()) : a.equals(b)?0:1,points);
+          },id,source,at)))
         throw new ApiException(409,"sample_conflict","此时刻已有不同的采样，未覆盖历史数据。");
       return Json.obj("at",ISO.format(at.toInstant()),"source",source,"count",points.size());
     });
@@ -113,7 +127,9 @@ class PlantMonitor {
   ObjectNode samples(@PathVariable String projectId,@RequestParam int version,
       @RequestParam(required=false) String source,@RequestParam(required=false) String from,
       @RequestParam(required=false) String to,HttpServletRequest request) {
-    var id = model(auth.require(request),projectId,version,false).get("id");
+    var model=model(auth.require(request),projectId,version,false);
+    var id=model.get("id");
+    boolean full=Boolean.TRUE.equals(model.get("privileged"));
     var params = new ArrayList<>(List.of(id));
     String where = " WHERE version_id=?";
     String selected = source == null ? "monitor" : source;
@@ -131,7 +147,7 @@ class PlantMonitor {
       params.add(end);
     }
     // Bound both bytes and rows before fetching JSON from Postgres.
-    String query = "SELECT captured_at,source,points::text FROM plant_monitor_samples" + where
+    String query = "SELECT captured_at,source,points::text,sealed_points,key_id FROM plant_monitor_samples" + where
         + " ORDER BY captured_at DESC,source DESC LIMIT 1";
     if (!latest) query = """
         WITH batch AS (
@@ -141,22 +157,92 @@ class PlantMonitor {
         ), budget AS (
           SELECT *,sum(payload_bytes) OVER (ORDER BY captured_at,source) AS bytes FROM batch
         )
-        SELECT captured_at,source,CASE WHEN bytes <= 16777216 THEN points::text END
+        SELECT captured_at,source,CASE WHEN bytes <= 16777216 THEN points::text END,
+          CASE WHEN bytes <= 16777216 THEN sealed_points END,key_id
         FROM budget JOIN plant_monitor_samples USING(version_id,source,captured_at)
         ORDER BY captured_at,source
         """;
-    var result = Json.obj("truncated",false);
+    var result = Json.obj("truncated",false,"restricted",!full);
     var samples = result.putArray("samples");
     db.query(query, rs -> {
       String payload = rs.getString(3);
-      if (payload == null || samples.size() >= 3601) {
+      var at=rs.getTimestamp(1);
+      String sourceName=rs.getString(2);
+      byte[] sealed=rs.getBytes(4);
+      if ((payload==null && sealed==null) || samples.size()>=3601) {
         result.put("truncated",true);
-      } else {
-        samples.addObject().put("at",ISO.format(rs.getTimestamp(1).toInstant()))
-            .put("source",rs.getString(2)).set("points",Json.parse(payload));
+        return;
       }
+      boolean encrypted=payload==null;
+      if(encrypted)payload=protection.open(TwinProtection.frame(id,sourceName,at),rs.getString(5),sealed);
+      samples.addObject().put("at",ISO.format(at.toInstant())).put("source",sourceName)
+          .put("restricted",!full).put("encrypted",encrypted)
+          .set("points",TwinProtection.projectPoints(Json.parse(payload),full));
     }, params.toArray());
     return result;
+  }
+
+  @AuditRemark("查看孪生数据保护状态")
+  @GetMapping("/protection")
+  ObjectNode protection(@PathVariable String projectId,@RequestParam int version,HttpServletRequest request) {
+    var user=auth.require(request);
+    var model=model(user,projectId,version,false);
+    var id=model.get("id");
+    boolean full=Boolean.TRUE.equals(model.get("privileged"));
+    var stats=db.queryForMap("""
+        SELECT count(*) AS total, count(*) FILTER(WHERE key_id IS NOT NULL) AS encrypted,
+          (SELECT count(note) FROM plant_orders WHERE version_id=?) AS pending_notes,
+          (SELECT count(sealed_note) FROM plant_orders WHERE version_id=?) AS protected_notes,
+          (SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()) AS db_tls
+        FROM plant_monitor_samples WHERE version_id=?
+        """,id,id,id);
+    // Compare a synthetic fixture only. No client-supplied role or project data in the preview.
+    var sample=Json.M.createArrayNode()
+        .add(Json.obj("kind","state","value","working"))
+        .add(Json.obj("kind","count","value",1280))
+        .add(Json.obj("kind","variable","value","218 °C"))
+        .add(Json.obj("kind","display","value","LOT-DEMO-26"));
+    return Json.obj("stats",stats,"enabled",protection.enabled(),"https",request.isSecure(),
+        "strict",TwinTransport.STRICT,"canMigrate",user.admin()&&protection.enabled(),
+        "full",full,"current",TwinProtection.projectPoints(sample.deepCopy(),full),
+        "viewer",TwinProtection.projectPoints(sample,false));
+  }
+
+  @AuditRemark("加密存量孪生数据")
+  @PostMapping("/protection/migrate")
+  ObjectNode migrate(@PathVariable String projectId,@RequestParam int version,HttpServletRequest request){
+    var user=auth.admin(request);
+    if(!protection.enabled())throw new ApiException(409,"twin_key_unavailable","请先配置数据密钥。");
+    return tx.execute(st->{
+      var id=model(user,projectId,version,true).get("id");
+      // Small transactions limit peak memory even for 2 MiB frames. Reruns skip sealed rows.
+      var rows=db.queryForList("""
+          SELECT captured_at,source,points::text AS body FROM plant_monitor_samples
+          WHERE version_id=? AND points IS NOT NULL ORDER BY captured_at,source LIMIT 8 FOR UPDATE
+          """,id);
+      for(var row:rows){
+        String source=(String)row.get("source");
+        var at=(Timestamp)row.get("captured_at");
+        byte[] cipher=protection.seal(TwinProtection.frame(id,source,at),(String)row.get("body"));
+        db.update("""
+            UPDATE plant_monitor_samples SET sealed_points=?,key_id=?,points=NULL
+            WHERE version_id=? AND source=? AND captured_at=? AND points IS NOT NULL
+            """,cipher,protection.keyId(),id,source,at);
+      }
+      var notes=db.queryForList("""
+          SELECT id,note FROM plant_orders WHERE version_id=? AND note IS NOT NULL
+          ORDER BY id LIMIT 100 FOR UPDATE
+          """,id);
+      for(var order:notes){
+        var key=order.get("id");
+        var data=protection.seal(TwinProtection.note(id,key),(String)order.get("note"));
+        db.update("UPDATE plant_orders SET sealed_note=?,note_key_id=?,note=NULL WHERE version_id=? AND id=?",
+            data,protection.keyId(),id,key);
+      }
+      auth.audit(user,projectId,"plant.protection.migrate",
+          Json.obj("version",version,"frames",rows.size(),"notes",notes.size()));
+      return Json.obj("frames",rows.size(),"notes",notes.size(),"more",rows.size()==8||notes.size()==100);
+    });
   }
 
   @AuditRemark("查看监控历史")

@@ -43,6 +43,8 @@ public class RequestFilter extends OncePerRequestFilter {
     long start = System.nanoTime();
     boolean failed = false;
     try {
+      if (TwinTransport.STRICT && !r.isSecure() && !r.getRequestURI().equals("/health"))
+        throw new ApiException(403,"twin_tls_required","安全模式要求使用 HTTPS。");
       boolean browse = mode.equals("online-browse");
       // A local HTTP API backed by the remote database and bucket. The production API
       // remains responsible for bucket CORS, scheduled collection and background cleanup.

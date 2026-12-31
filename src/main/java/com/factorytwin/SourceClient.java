@@ -49,6 +49,7 @@ public class SourceClient {
 
   public void validate(JsonNode cfg) {
     String origin = validateRestSyntax(cfg);
+    TwinTransport.requireSecureSource(cfg.path("url").asText(),TwinTransport.STRICT);
     if (!allowed.contains(origin))
       throw new ApiException(403, "source_origin_denied",
           "Source origin is not in RUNTIME_ALLOWED_ORIGINS: " + origin);

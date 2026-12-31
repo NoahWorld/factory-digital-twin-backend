@@ -129,7 +129,7 @@ public class Auth {
     this.tx = tx;
     this.bootstrapToken = token;
     this.defaultTenant = tenant;
-    this.secureCookie = secure;
+    this.secureCookie = secure || TwinTransport.STRICT;
     if (token.length() < 32)
       throw new IllegalStateException(
           "BOOTSTRAP_TOKEN must contain at least 32 random characters.");

@@ -117,6 +117,7 @@ public class ApiMotionSources {
     return allowedEndpoint(connection.path("url").asText(), port, allowed);
   }
   static URI allowedEndpoint(String address, int port, Set<String> allowed) {
+    TwinTransport.requireSecureSource(address,TwinTransport.STRICT);
     if (address.equals(REST_PATH)) return URI.create("http://127.0.0.1:" + port + REST_PATH);
     if (address.equals(WS_PATH)) return URI.create("ws://127.0.0.1:" + port + WS_PATH);
     URI uri = URI.create(address);
