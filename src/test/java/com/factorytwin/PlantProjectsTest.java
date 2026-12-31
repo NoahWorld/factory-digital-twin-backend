@@ -819,7 +819,7 @@ class PlantProjectsTest {
     request.addHeader("X-Plant-Lease",job.path("lease").asText());
     var body = Json.obj("result",testResult());
     when(db.queryForList(startsWith("SELECT v.object_key"),eq("run-test"),anyString()))
-        .thenReturn(List.of(Map.of("frame_id","f2","seconds",10,"frames",testFrames().toString())));
+        .thenReturn(List.of(Map.of("frame_id","f2","seconds",10,"changes","[]","frames",testFrames().toString())));
     assertEquals("plant_lease_expired", assertThrows(ApiException.class,
         () -> worker.complete("run-test",body,request)).code);
     when(db.update(startsWith("UPDATE plant_runs SET status='ready'"),anyString(),eq("run-test"),anyString()))

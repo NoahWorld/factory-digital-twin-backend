@@ -124,7 +124,7 @@ class PlantWorker {
     return Json.obj("kind", "run", "id", row.get("id"), "lease", lease, "bytes", row.get("source_bytes"),
         "frameId", row.get("frame_id"), "seconds", row.get("seconds"),
         "changes", Json.parse(row.get("changes").toString()), "frames", frames,
-        "acceptsReplay", true, "acceptsDynamics", true, "live", Boolean.TRUE.equals(row.get("live")));
+        "acceptsReplay", true, "acceptsDynamics", true, "acceptsSmtReport", true, "acceptsSmtCompletion", true, "live", Boolean.TRUE.equals(row.get("live")));
   }
 
   private static boolean isRun(String id) {
@@ -135,7 +135,8 @@ class PlantWorker {
     String lease = r.getHeader("X-Plant-Lease");
     if (lease == null || lease.isBlank()) throw expired();
     String sql = isRun(id) ? """
-        SELECT v.object_key,v.source_bytes,r.frame_id,r.seconds,v.frames
+        SELECT v.object_key,v.source_bytes,r.frame_id,r.seconds,v.frames,
+          r.changes
         FROM plant_runs r JOIN plant_versions v ON v.id=r.version_id
         WHERE r.id=? AND r.status='processing' AND r.lease_owner=? AND r.lease_until>clock_timestamp()
         """ + (lock ? " FOR UPDATE OF r" : "") : """
@@ -352,7 +353,7 @@ class PlantWorker {
       var row = current(id, r, false);
       var result = body.path("result");
       new PlantRunSpec(Json.parse(row.get("frames").toString()))
-          .checkResult((String)row.get("frame_id"), (int)row.get("seconds"), result);
+          .checkResult((String)row.get("frame_id"), (int)row.get("seconds"), result,Json.parse(row.get("changes").toString()));
       int n = db.update("""
           UPDATE plant_runs SET status='ready',stage='ready',message='仿真完成',result=?::jsonb,
             draft_until=clock_timestamp()+interval '24 hours',

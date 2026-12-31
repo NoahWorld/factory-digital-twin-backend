@@ -37,14 +37,20 @@ class PlantOrders {
       ), latest AS MATERIALIZED (
         SELECT o.id AS order_id, r.*
         FROM targets o CROSS JOIN LATERAL (
-          SELECT id,status,stage,message,created_at FROM plant_runs
+          SELECT id,status,stage,message,created_at,changes @> '[{"key":"SmtTarget"}]'::jsonb AS target_mode,
+            changes @> '[{"key":"SmtTarget","value":2}]'::jsonb AS until_complete
+          FROM plant_runs
           WHERE version_id=o.version_id AND frame_id=o.frame_id AND seconds=o.seconds AND draft_until IS NULL
-            AND changes @> o.changes AND changes <@ o.changes
+            AND changes @> o.changes AND (changes <@ o.changes OR
+              (jsonb_array_length(changes)=jsonb_array_length(o.changes)+1
+               AND changes @> '[{"key":"SmtTarget"}]'::jsonb))
           ORDER BY created_at DESC,id DESC LIMIT 1
         ) r
       ), scopes AS MATERIALIZED (
         SELECT r.id, s.value->'outputs' AS outputs,
-          bool_and((s.value->'seconds') IS NOT DISTINCT FROM to_jsonb(r.seconds))
+          (s.value->>'completedAt')::double precision AS completed_at,
+          bool_and((s.value->'seconds') IS NOT DISTINCT FROM to_jsonb(r.seconds)
+            OR COALESCE(s.value->'completedAt'=s.value->'seconds',false))
             OVER (PARTITION BY r.id) AS complete
         FROM plant_runs r CROSS JOIN LATERAL jsonb_array_elements(r.result->'scopes') s
         WHERE r.id IN (SELECT id FROM latest WHERE status='ready')
@@ -55,9 +61,16 @@ class PlantOrders {
         WHERE s.complete
       )
       SELECT o.*, l.id AS run_id, l.status AS run_status, l.stage AS run_stage, l.message AS run_message,
-        l.created_at AS run_created_at, c.quantity AS production_count
+        l.target_mode,l.until_complete,(SELECT max(completed_at) FROM scopes WHERE id=l.id) AS completed_at,l.created_at AS run_created_at, CASE WHEN p.lines=0 THEN c.quantity
+          WHEN p.lines=p.measured THEN p.total END AS production_count
       FROM targets o LEFT JOIN latest l ON l.order_id=o.id
       LEFT JOIN counts c ON c.id=l.id AND c.frame=o.outlet_frame AND c.object=o.outlet_object
+      LEFT JOIN LATERAL (
+        SELECT count(*) AS lines, count(d.quantity) AS measured, sum(d.quantity) AS total
+        FROM (SELECT DISTINCT a->>'frameId' AS fid, a->>'objectId' AS oid
+              FROM jsonb_array_elements(o.changes) a WHERE a->>'key' LIKE 'SmtA%') line
+        LEFT JOIN counts d ON d.id=l.id AND d.frame=line.fid AND d.object=line.oid
+      ) p ON true
       ORDER BY o.updated_at DESC,o.id DESC
       """;
 
@@ -75,6 +88,9 @@ class PlantOrders {
       var latest = Json.obj("id",row.get("run_id"),"status",row.get("run_status"),
           "stage",row.get("run_stage"),"message",row.get("run_message"),"createdAt",Json.timestamp(row.get("run_created_at")));
       if (row.get("production_count") instanceof Number count) latest.put("count",count.longValue());
+      if (Boolean.TRUE.equals(row.get("target_mode"))) latest.put("targetMode",true);
+      if (Boolean.TRUE.equals(row.get("until_complete"))) latest.put("untilComplete",true);
+      if (row.get("completed_at") instanceof Number time) latest.put("completedAt",time.doubleValue());
       out.set("latest",latest);
     }
     return out;
@@ -165,7 +181,15 @@ class PlantOrders {
       spec.checkChanges(selected,changes);
       for(var item:changes) Json.require(!"BehaviorFlow".equals(item.path("key").asText()) &&
           !PlantProgram.KEY.equals(item.path("key").asText()),"行为树请在产线内运行。");
+      for(var item:changes) Json.require(!"SmtTarget".equals(item.path("key").asText()),"执行模式仅在运行时选择。");
       spec.checkOutlet(selected,frame,object);
+      long planned=0;
+      boolean included=false;
+      for(var item:changes) if(item.path("key").asText().startsWith("SmtA")){
+        planned+=item.path("value").longValue();
+        included|=frame.equals(item.path("frameId").asText()) && object.equals(item.path("objectId").asText());
+      }
+      Json.require(planned==0 || (included && planned==quantity),"订单数量和成品出口必须与排产明细一致。");
       var versionId = row.get("id");
       String id = create ? "order-" + Json.id() : existing;
       try {

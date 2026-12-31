@@ -153,7 +153,9 @@ final class PlantRunSpec {
     var controllers = controllers(selected);
     Set<String> scope = "all".equals(selected) ? controllers : Set.of(selected);
     checkChangeShape(changes);
+    boolean schedule=false, conflict=false, targetMode=false;
     for (var change : changes) {
+      if (change.path("key").asText().startsWith("Behavior")) conflict=true;
       String frame = change.get("frameId").textValue(), object = change.get("objectId").textValue();
       String key = change.get("key").textValue();
       Json.require(within(frame, scope), "设备不属于所选框架及其子级。");
@@ -171,6 +173,25 @@ final class PlantRunSpec {
         continue;
       }
       var device = node(frame, object);
+      if ("SmtTarget".equals(key)) {
+        Json.require(!targetMode && selected.equals(frame) && "执行模式".equals(device.path("name").asText())
+            && "DataTable".equals(device.path("type").asText()),"请使用支持自动补料的双线工厂。");
+        Json.integer(change,"value",1,2);
+        targetMode=true;
+        continue;
+      }
+      if (key.matches("SmtA([1-9]|1[0-9]|20)")) {
+        schedule=true;
+        Json.require(frames.containsKey(selected) &&
+            ".模型.SMT_Orders".equals(frames.get(selected).path("path").asText()) &&
+            selected.equals(frames.get(frame).path("parentId").asText()) &&
+            frames.get(frame).path("name").asText().matches("line[12]") &&
+            "下板机".equals(device.path("name").asText()) && "Drain".equals(device.path("type").asText()),
+            "排产必须绑定 SMT 主场景下的产线成品出口。");
+        Json.integer(change,"value",1,1_000_000);
+        continue;
+      }
+      if ("Number".equals(key)) conflict=true;
       if ("BehaviorFlow".equals(key)) {
         Json.require("Source".equals(device.path("type").asText()),"上料控制只能使用供料源。");
         if ("waitCount".equals(change.at("/steps/0/kind").asText()))
@@ -181,7 +202,10 @@ final class PlantRunSpec {
       checkValue(device, key, change.path("value"));
       Json.require(hasNumericParameter(device, key), "未找到参数或其原值不是可修改的数值。");
     }
+    Json.require(!targetMode || schedule,"自动补料需要指定排产订单。");
+    Json.require(!schedule || !conflict,"订单排产不能同时使用行为树或手动投料数量。");
   }
+
 
   void checkOutlet(String selected, String frame, String object) {
     var controllers = controllers(selected);
@@ -310,27 +334,118 @@ final class PlantRunSpec {
   }
 
   void checkResult(String selected, int seconds, JsonNode result) {
+    checkResult(selected,seconds,result,Json.M.createArrayNode());
+  }
+
+  void checkResult(String selected,int seconds,JsonNode result,JsonNode changes) {
+    boolean target=false,until=false;
+    var cells=new HashMap<String,Integer>();
+    for(var c:changes){
+      String key=c.path("key").asText();
+      if("SmtTarget".equals(key)){
+        target=true;
+        until=c.path("value").asInt()==2;
+      } else if(key.startsWith("SmtA")){
+        cells.put(c.path("frameId").asText()+"/"+key.substring(4),c.path("value").asInt());
+      }
+    }
+    checkResult(selected,seconds,result,target);
+    for(var scope:result.path("scopes")){
+      boolean early=scope.path("seconds").asDouble()<seconds;
+      if(!scope.has("completedAt")){
+        Json.require(!early || cells.isEmpty(),"排产未达到目标，不能提前结束。");
+        continue;
+      }
+      double done=scope.path("completedAt").asDouble(), elapsed=scope.path("seconds").asDouble();
+      Json.require(!cells.isEmpty() && scope.path("completedAt").isNumber() && done>0 && done<=elapsed
+          && (until ? done==elapsed : !early),"订单完工时间与执行条件不一致。");
+      for(var line:scope.path("smtLines")) for(var p:line.path("products")){
+        var qty=cells.remove(line.path("frameId").asText()+"/"+p.path("product").asInt());
+        Json.require(qty!=null && qty==p.path("planned").asInt() && qty==p.path("good").asInt(),
+            "完工产品与订单不符。");
+      }
+      Json.require(cells.isEmpty(),"订单仍有产品未完成。");
+    }
+  }
+
+  private void checkResult(String selected, int seconds, JsonNode result, boolean target) {
     Json.fields(result,"scopes","warnings");
     var warnings = result.path("warnings");
     Json.require(warnings.isArray() && warnings.size() <= 1024, "仿真提示列表无效。");
     for (var msg : warnings)
       Json.require(msg.isTextual() && msg.textValue().length() <= 1024 && msg.textValue().chars().noneMatch(c -> c < 32),
           "仿真提示无效。");
-    checkScopes(selected, seconds, result.path("scopes"), false);
+    checkScopes(selected, seconds, result.path("scopes"), false,target);
   }
 
   void checkLiveScope(String selected, int seconds, JsonNode scope) {
     // A whole-scene job visits one controller at a time. A live snapshot is not the final result.
-    checkScopes(selected, seconds, Json.M.createArrayNode().add(scope), true);
+    checkScopes(selected, seconds, Json.M.createArrayNode().add(scope), true,false);
   }
 
-  private void checkScopes(String selected, int seconds, JsonNode scopes, boolean partial) {
+  private void checkSmtReport(JsonNode scope, String root, Set<String> allowed, boolean target) {
+    Set<String> expected=new HashSet<>();
+    frames.forEach((id,f)->{
+      if(root.equals(f.path("parentId").asText()) && f.path("name").asText().matches("line[12]") &&
+          within(id,allowed)) expected.add(id);
+    });
+    var lines=scope.path("smtLines");
+    Json.require(lines.isArray() && !expected.isEmpty() && lines.size()==expected.size(),"产能报告缺少产线。");
+    for(var report:lines){
+      Json.fields(report,"frameId","products","stations");
+      String id=identifier(report,"frameId");
+      Json.require(expected.remove(id),"产能报告中的产线重复或越界。");
+      var products=report.path("products");
+      Json.require(products.isArray() && products.size()<=20,"产品统计无效。");
+      Set<Long> seen=new HashSet<>();
+      long good=0,rejected=0;
+      for(var p:products){
+        Json.fields(p,"product","planned","fed","good","rejected","printRejects","placementRejects");
+        Json.require(seen.add(Json.integer(p,"product",1,20)),"重复的产品统计。");
+        long planned=Json.integer(p,"planned",1,1_000_000);
+        long fed=Json.integer(p,"fed",0,target ? Integer.MAX_VALUE : planned);
+        long ok=Json.integer(p,"good",0,fed);
+        long bad=Json.integer(p,"rejected",0,fed-ok);
+        Json.require(fed-bad<=planned,"扣除不良后的投料超出产品计划。");
+        long split=Json.integer(p,"printRejects",0,fed)+Json.integer(p,"placementRejects",0,fed);
+        Json.require(split>=bad && split<=fed-ok,"分流计数与投料数量不一致。");
+        good+=ok;
+        rejected+=bad;
+      }
+      var totals=new HashMap<>(Map.of("下板机",good,"不良品出口",rejected));
+      for(var output:scope.path("outputs")) if(id.equals(output.path("frameId").asText())){
+        String name=node(id,identifier(output,"objectId")).path("name").asText();
+        Json.require(Objects.equals(totals.remove(name),output.path("count").longValue()),"产品统计与出口计数不符。");
+      }
+      Json.require(totals.isEmpty(),"缺少产线出口。");
+      Set<String> stations=new HashSet<>();
+      nodes.get(id).forEach((key,n)->{if("Station".equals(n.path("type").asText()))stations.add(key);});
+      var entries=report.path("stations");
+      Json.require(entries.isArray() && entries.size()==stations.size() && entries.size()>=1 && entries.size()<=64,
+          "工位数量与模型不符。");
+      for(var row:entries){
+        Json.fields(row,"objectId","working","waiting","blocking","pausing","stopped","count");
+        Json.require(stations.remove(identifier(row,"objectId")),"统计工位重复或越界。");
+        Json.integer(row,"count",0,40_000_000);
+        double total=0;
+        for(String field:List.of("working","waiting","blocking","pausing","stopped")){
+          var time=row.path(field);
+          Json.require(time.isNumber() && time.doubleValue()>=0,"工位时长无效。");
+          total+=time.doubleValue();
+        }
+        Json.require(total<=scope.path("seconds").doubleValue()+0.001,"工位累计时长超过仿真时间。");
+      }
+    }
+  }
+
+  private void checkScopes(String selected, int seconds, JsonNode scopes, boolean partial, boolean target) {
     var remaining = new HashSet<>(controllers(selected));
     Json.require(scopes.isArray() && (partial || scopes.size() == remaining.size()), "仿真结果范围与任务不一致。");
     var budget = new ResultBudget();
     Set<List<String>> outputs = new HashSet<>();
     for (var scope : scopes) {
-      Json.fields(scope,"frameId","seconds","outputs","replay","dynamics");
+      Json.fields(scope,"frameId","seconds","outputs","replay","dynamics","smtLines","completedAt");
+      Json.require(!scope.has("completedAt") || (!partial && scope.has("smtLines")),"完工时间需要产能报告。");
       String id = identifier(scope,"frameId");
       Json.require(remaining.remove(id), "事件控制器重复或超出任务范围。");
       var elapsed = scope.path("seconds");
@@ -349,6 +464,11 @@ final class PlantRunSpec {
             "结果包含未识别的出口或超出仿真范围。");
         Json.require(outputs.add(List.of(frame,object)), "重复的出口记录。");
         Json.integer(output,"count",0,9_007_199_254_740_991L);
+      }
+      if(scope.has("smtLines")){
+        Json.require(!partial && ".模型.SMT_Orders".equals(frames.get(id).path("path").asText()),
+            "仅双线工厂的最终结果可附带产能报告。");
+        checkSmtReport(scope,id,allowed,target);
       }
     }
   }

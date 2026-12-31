@@ -65,6 +65,83 @@ class PlantOrdersTest {
         "outlet",Json.obj("frameId","line","objectId","d"));
   }
 
+  private static final String FACTORY = """
+    [{"id":"root","path":".模型.SMT_Orders","controller":true,"objects":[]},
+     {"id":"a","name":"line1","parentId":"root","objects":[{"id":"d","type":"Drain","name":"下板机"}]},
+     {"id":"b","name":"line2","parentId":"root","objects":[{"id":"d","type":"Drain","name":"下板机"}]}]
+    """;
+  private static final String ALLOCATION = """
+    [{"frameId":"a","objectId":"d","key":"SmtA1","value":4},
+     {"frameId":"a","objectId":"d","key":"SmtA2","value":3},
+     {"frameId":"b","objectId":"d","key":"SmtA20","value":5}]
+    """;
+
+  // Optional integration fixtures are exported by the Windows worker outside this repository.
+  @Test @EnabledIfEnvironmentVariable(named="TWIN_SMT_TRIALS",matches=".+")
+  void acceptsNativeWorkshopTrials() throws java.io.IOException {
+    var dir=java.nio.file.Path.of(System.getenv("TWIN_SMT_TRIALS"));
+    var spec=new PlantRunSpec(Json.parse(java.nio.file.Files.readString(dir.resolve("frames.json"))).path("frames"));
+    try(var files=java.nio.file.Files.list(dir)){
+      var results=files.filter(p->p.toString().endsWith(".result")).toList();
+      assertFalse(results.isEmpty());
+      for(var path:results){
+        var input=Json.parse(java.nio.file.Files.readString(dir.resolve(path.getFileName().toString().replace(".result",".json"))));
+        var result=Json.parse(java.nio.file.Files.readString(path));
+        assertTrue(result.at("/scopes/0/smtLines").isArray());
+        var changes=Json.M.createArrayNode();
+        for(var cell:input.path("schedule")){
+          changes.add(Json.obj("frameId","f"+(2+cell.path("line").asInt()),"key","SmtA"+cell.path("product").asInt(),
+              "value",cell.path("quantity").asInt()));
+        }
+        if(input.path("smtTarget").asBoolean())changes.add(Json.obj("key","SmtTarget","value",input.path("untilComplete").asBoolean()?2:1));
+        spec.checkResult(input.path("frameId").asText(),input.path("seconds").asInt(),result,changes);
+        if(result.at("/scopes/0").has("completedAt")){
+          ((ObjectNode)changes.get(0)).put("value",999999);
+          assertThrows(ApiException.class,()->spec.checkResult(input.path("frameId").asText(),input.path("seconds").asInt(),result,changes));
+        }
+      }
+    }
+  }
+
+  @Test void validatesWorkshopReportAgainstProductsStationsAndOutlets() {
+    var frames=(ArrayNode)Json.parse(FACTORY);
+    ((ArrayNode)frames.at("/1/objects"))
+        .add(Json.obj("id","r","type","Drain","name","不良品出口"))
+        .add(Json.obj("id","s","type","Station","name","PRINTER"));
+    var spec=new PlantRunSpec(frames);
+    String data="""
+      {"warnings":[],"scopes":[{"frameId":"root","seconds":60,"outputs":[
+       {"frameId":"a","objectId":"d","count":2},{"frameId":"a","objectId":"r","count":1}],
+       "smtLines":[{"frameId":"a","products":[{"product":1,"planned":10,"fed":4,"good":2,
+         "rejected":1,"printRejects":1,"placementRejects":0}],"stations":[{"objectId":"s","working":44,
+         "waiting":10,"blocking":6,"pausing":0,"stopped":0,"count":4}]}]}]}
+      """;
+    spec.checkResult("a",60,Json.parse(data));
+    for(var invalid: List.of(data.replace("44","45"),data.replace("fed\":4","fed\":2"),
+        data.replace("good\":2","good\":1"),data.replace("printRejects\":1","printRejects\":0"),
+        data.replace("\"s\"","\"d\""),data.replace("planned\":10","planned\":1")))
+      assertThrows(ApiException.class,()->spec.checkResult("a",60,Json.parse(invalid)));
+    assertThrows(ApiException.class,()->spec.checkResult("root",60,Json.parse(data)));
+  }
+
+  @Test void restrictsScheduleToWorkshopAndPositiveIntegerCells() {
+    var spec=new PlantRunSpec(Json.parse(FACTORY));
+    spec.checkChanges("root",Json.parse(ALLOCATION));
+    var target=Json.obj("frameId","root","objectId","mode","key","SmtTarget","value",1);
+    var changes=((ArrayNode)Json.parse(ALLOCATION)).add(target);
+    assertThrows(ApiException.class,()->spec.checkChanges("root",changes));
+    var workshop=Json.parse(FACTORY);
+    ((ArrayNode)workshop.at("/0/objects")).add(Json.obj("id","mode","type","DataTable","name","执行模式"));
+    var modern=new PlantRunSpec(workshop);
+    modern.checkChanges("root",changes);
+    assertThrows(ApiException.class,()->modern.checkChanges("root",Json.M.createArrayNode().add(target)));
+    for(String bad : List.of("0","-1","1.5","1000001"))
+      assertThrows(ApiException.class,()->spec.checkChanges("root",Json.parse(ALLOCATION.replace(":4",":"+bad))));
+    assertThrows(ApiException.class,()->spec.checkChanges("all",Json.parse(ALLOCATION)));
+    assertThrows(ApiException.class,()->spec.checkChanges("root",Json.parse(ALLOCATION.replace("A20","A21"))));
+    assertThrows(ApiException.class,()->spec.checkChanges("root",Json.parse(ALLOCATION.replace("A2","A1"))));
+  }
+
   @Test void requiresProjectAccessAndDeletionRights() {
     role("viewer");
     assertTrue(api.list("p","1",request).path("orders").isEmpty());
@@ -113,7 +190,7 @@ class PlantOrdersTest {
   @Test
   @EnabledIfEnvironmentVariable(named="TWIN_ORDER_TEST_JDBC_URL",
       matches="jdbc:postgresql://127[.]0[.]0[.]1:[0-9]+/orders_test")
-  void targetsTrackOnlyTheExactTrialAndOutletAcrossRevisions() {
+  void targetsTrackOnlyTheExactTrialAndOutletAcrossRevisions() throws java.io.IOException {
     var source = new DriverManagerDataSource(System.getenv("TWIN_ORDER_TEST_JDBC_URL"),
         "postgres",System.getenv("TWIN_ORDER_TEST_PASSWORD"));
     var jdbc = new JdbcTemplate(source);
@@ -236,5 +313,47 @@ class PlantOrdersTest {
     assertTrue(orders.list("p","1",request).path("orders").isEmpty());
     assertEquals(1,orders.list("p","2",request).path("orders").size());
     assertEquals(8,jdbc.queryForObject("SELECT count(*) FROM plant_runs",Integer.class));
+
+    // The optional browser fixture saves the unmodified three-product SPP schedule.
+    String trials=System.getenv("TWIN_SMT_TRIALS");
+    if(trials!=null && java.nio.file.Files.exists(java.nio.file.Path.of(trials,"order-save.json"))){
+      var dir=java.nio.file.Path.of(trials);
+      var manifest=Json.parse(java.nio.file.Files.readString(dir.resolve("frames.json")));
+      jdbc.update("UPDATE plant_versions SET frames=?::jsonb WHERE id='v1'",manifest.path("frames").toString());
+      var body=Json.parse(java.nio.file.Files.readString(dir.resolve("order-save.json")));
+      var browserOrder=orders.create("p",body,request).path("order");
+      assertEquals(36,browserOrder.path("quantity").asInt());
+      assertEquals(body.path("changes"),browserOrder.path("changes"));
+      orders.deleteOrder("p",browserOrder.path("id").asText(),"1",request);
+    }
+    jdbc.update("UPDATE plant_versions SET frames=?::jsonb WHERE id='v1'",FACTORY);
+    var schedule=input().put("frameId","root").put("quantity",12);
+    schedule.set("changes",Json.parse(ALLOCATION));
+    schedule.set("outlet",Json.obj("frameId","a","objectId","d"));
+    assertThrows(ApiException.class,()->orders.create("p",schedule.deepCopy().put("quantity",11),request));
+    orders.create("p",schedule,request);
+    String completed="""
+      {"scopes":[{"frameId":"root","seconds":3600,"outputs":[
+        {"frameId":"a","objectId":"d","count":7},{"frameId":"b","objectId":"d","count":5}]}]}
+      """;
+    jdbc.update(run,"sm1","v1","root",3600,ALLOCATION,completed);
+    assertEquals(12,orders.list("p","1",request).at("/orders/0/latest/count").asInt());
+    var withMode=((ArrayNode)Json.parse(ALLOCATION)).add(Json.obj("frameId","root","objectId","mode","key","SmtTarget","value",1));
+    jdbc.update(run,"sm1-target","v1","root",3600,withMode.toString(),completed);
+    var targetResult=orders.list("p","1",request).at("/orders/0/latest");
+    assertTrue(targetResult.path("targetMode").asBoolean());
+    assertEquals(12,targetResult.path("count").asInt());
+    ((ObjectNode)withMode.get(3)).put("value",2);
+    jdbc.update(run,"sm1-until","v1","root",3600,withMode.toString(),
+        completed.replace("3600","25.25,\"completedAt\":25.25"));
+    var stopped=orders.list("p","1",request).at("/orders/0/latest");
+    assertTrue(stopped.path("untilComplete").asBoolean());
+    assertEquals(25.25,stopped.path("completedAt").asDouble());
+    assertEquals(12,stopped.path("count").asInt());
+    withMode.add(Json.obj("frameId","a","objectId","printer","key","ProcTime","value",21));
+    jdbc.update(run,"sm1-modified","v1","root",3600,withMode.toString(),completed);
+    assertEquals("sm1-until",orders.list("p","1",request).at("/orders/0/latest/id").asText());
+    jdbc.update(run,"sm2","v1","root",3600,ALLOCATION,completed.replace("\"b\"","\"other\""));
+    assertTrue(orders.list("p","1",request).at("/orders/0/latest/count").isMissingNode());
   }
 }
